@@ -11,7 +11,7 @@ format: md
 
 Invoke a registered Fibe tool that is hidden by the current tool tier. Prefer direct tool calls when the concrete tool is advertised; use fibe_tools_catalog/fibe_schema only when the hidden tool name or args are unclear.
 
-This guide uses the released SDK **v0.3.3** input contract. The installation’s Native API routes and authorization determine which server operations are available.
+This guide uses the released SDK **v0.3.13** input contract. The installation’s Native API routes and authorization determine which server operations are available.
 
 ## Inputs
 
@@ -28,6 +28,6 @@ The [complete tool schemas](https://whats.fibe.gg/native/sdk-tool-schemas.json) 
 ## Notes
 
 - Prefer a directly advertised tool. Use `tool` and `args` to reach a registered hidden tool; `confirm` is forwarded to it.
-- Discover names and input schemas with `fibe_tools_catalog`.
+- Discover names and input schemas with `fibe_tools_catalog`. In Community edition mode, generic tools refuse known unavailable operations before sending an API operation request.
 
 Read-only: **no**. Destructive: **no**. Idempotent: **no**. These are the released tool’s annotations; operation-specific guards still apply.

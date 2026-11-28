@@ -11,7 +11,7 @@ format: md
 
 Display detailed CLI help documentation for a specific Fibe command path. Extremely useful to look up flag descriptions or expected payload shapes.
 
-This guide uses the released SDK **v0.3.3** input contract. The installation’s Native API routes and authorization determine which server operations are available.
+This guide uses the released SDK **v0.3.13** input contract. The installation’s Native API routes and authorization determine which server operations are available.
 
 ## Inputs
 
@@ -25,6 +25,6 @@ The [complete tool schemas](https://whats.fibe.gg/native/sdk-tool-schemas.json) 
 
 ## Notes
 
-- `path` is a space-separated CLI command path such as `playgrounds create`; omit it for root help.
+- `path` is a space-separated CLI command path such as `playgrounds create`; omit it for root help. In Community edition mode, help reports the edition and omits known unsupported operations.
 
 Read-only: **yes**. Destructive: **no**. Idempotent: **yes**. These are the released tool’s annotations; operation-specific guards still apply.

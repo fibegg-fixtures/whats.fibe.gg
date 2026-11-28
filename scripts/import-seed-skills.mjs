@@ -15,6 +15,7 @@ const RAW_PATH = 'source-contracts/native/tool-skill-seeds.json';
 const SOURCE_DIR = 'crates/fibe-kernel/src/operations/skill_seeds';
 const CHECK = process.argv.includes('--check');
 const CHECK_SOURCE = process.argv.includes('--check-source');
+const SDK_ONLY = process.argv.includes('--sdk-only');
 const API_REPO = process.env.FIBE_API_PATH || path.resolve(ROOT, '..', 'fibe-api');
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 const json = value => `${JSON.stringify(value, null, 2)}\n`;
@@ -43,7 +44,7 @@ function sourceSeeds() {
 // its parameter names differ from the released SDK. Never copy it over reviewed
 // public guidance. --check is deliberately offline for the Pages checkout.
 let raw;
-if (CHECK || CHECK_SOURCE) {
+if (CHECK || CHECK_SOURCE || SDK_ONLY) {
   raw = readJson(RAW_PATH);
   if (CHECK_SOURCE) assert.deepEqual(raw, sourceSeeds(), 'Pinned Native seed snapshot is stale');
 } else {
@@ -135,7 +136,7 @@ const publicSchema = {
   api_revision: SOURCES.api.revision,
   release_archive_sha256: CAPTURE.release_archive_sha256,
   source_schema_snapshot_sha256: hash(fs.readFileSync(path.join(ROOT, 'source-contracts/sdk/tool-schemas.json'))),
-  qualification: 'Input schemas captured offline from the released SDK, with reviewed Native product descriptions. No product-operation execution is implied.',
+  qualification: 'Input schemas from the tagged public SDK MCP contract, with reviewed descriptions. No product-operation execution is implied.',
   tools,
 };
 
@@ -148,7 +149,7 @@ function catalogPage() {
     if (!selected.length) return '';
     return `## ${title}\n\n| Tool | Purpose |\n| --- | --- |\n${selected.map(tool => `| [${code(tool.name)}](/reference/tools/${tool.name.replace(/^fibe_/, '').replaceAll('_', '-')}/) | ${mdText(tool.description)}${tool.hidden ? ' Hidden advanced tool; invoke through `fibe_call`.' : ''} |`).join('\n')}`;
   }).filter(Boolean);
-  return `---\ntitle: Tools catalog\ndescription: Reviewed public tool guides and exact input schemas for the released SDK ${SOURCES.sdk_release}.\nslug: /sdk/tools-catalog\nsidebar_position: 7\nsidebar_label: Tools catalog\nimage: /img/og/sdk-tools-catalog.png\nkeywords: [MCP tools, fibe tools, tool catalog, resource_mutate, greenfield_create, pipeline]\n---\n\nThese **53 public tool guides** describe the released SDK **${SOURCES.sdk_release}** input contracts. Their parameter names, required fields, enums, and nested schemas are generated from an offline inspection of that release. Reviewed descriptions follow the current Native product scope. Server availability and permissions still depend on your installation.\n\nUse the [complete JSON tool schemas](https://whats.fibe.gg/native/sdk-tool-schemas.json) for machine-readable contracts. To discover every registered tool on your running MCP server, including tools without a guide here, call \`fibe_tools_catalog\` with \`include_schema: true\`. A hidden tool can be reached with \`fibe_call\` using its \`tool\` and \`args\` fields.\n\n${sections.join('\n\n')}\n\n## Input and confirmation rules\n\nEach guide lists the actual input fields. Resource-specific identifiers and filters may belong inside a payload or \`params\` object rather than at the top level. Consult \`fibe_schema\` for resource-operation payloads.\n\nDestructive tools require explicit confirmation unless the MCP confirmation gate has been disabled. Where a release’s advertised tool schema omits the confirmation field, use \`fibe_call\` with top-level \`confirm: true\` to forward confirmation. The read-only, destructive, and idempotent annotations describe the tool; they do not grant authority or establish a successful remote result.\n\nSee [Common workflows](/sdk/workflows/) for launch, template switching, pipelines, and monitoring examples.\n`;
+  return `---\ntitle: Tools catalog\ndescription: Reviewed public SDK tool guides, input schemas and runtime MCP discovery.\nslug: /sdk/tools-catalog\nsidebar_position: 7\nsidebar_label: Tools catalog\nimage: /img/og/sdk-tools-catalog.png\nkeywords: [MCP tools, fibe tools, tool catalog, resource_mutate, greenfield_create, pipeline]\n---\n\nThese **53 public tool guides** describe the released SDK **${SOURCES.sdk_release}** input contracts. Their parameter names, required fields, enums and nested schemas come from the tagged SDK contract. Availability on a running MCP server depends on its transport, tool tiers and edition mode.\n\n## Discover tools at runtime\n\nUse the [complete JSON tool schemas](https://whats.fibe.gg/native/sdk-tool-schemas.json) for machine-readable contracts. Call \`fibe_tools_catalog\` with \`include_schema: true\` for the running server’s tool list and input contracts. Check \`advertised\` and \`hidden\` to see which tools are listed directly. Available tools outside the advertised tiers can be invoked through \`fibe_call\` or \`fibe_pipeline\`.\n\nCommunity’s runtime catalog omits tools whose routes the server manifest shows are absent. See [Runtime edition discovery](/sdk/mcp-server/#runtime-edition-discovery) for the default mode and the full-tier override.\n\n${sections.join('\n\n')}\n\n## Input and confirmation rules\n\nEach guide lists the actual input fields. Resource-specific identifiers and filters may belong inside a payload or \`params\` object rather than at the top level. Consult \`fibe_schema\` for resource-operation payloads.\n\nDestructive tools require explicit confirmation unless the MCP confirmation gate has been disabled. Where a release’s advertised tool schema omits the confirmation field, use \`fibe_call\` with top-level \`confirm: true\` to forward confirmation. The read-only, destructive, and idempotent annotations describe the tool; they do not grant authority or establish a successful remote result.\n\nSee [Common workflows](/sdk/workflows/) for launch, template switching, pipelines, and monitoring examples.\n`;
 }
 
 const outputs = new Map([

@@ -1,6 +1,6 @@
 ---
 title: Tools catalog
-description: Reviewed public tool guides and exact input schemas for the released SDK v0.3.3.
+description: Reviewed public SDK tool guides, input schemas and runtime MCP discovery.
 slug: /sdk/tools-catalog
 sidebar_position: 7
 sidebar_label: Tools catalog
@@ -8,9 +8,13 @@ image: /img/og/sdk-tools-catalog.png
 keywords: [MCP tools, fibe tools, tool catalog, resource_mutate, greenfield_create, pipeline]
 ---
 
-These **53 public tool guides** describe the released SDK **v0.3.3** input contracts. Their parameter names, required fields, enums, and nested schemas are generated from an offline inspection of that release. Reviewed descriptions follow the current Native product scope. Server availability and permissions still depend on your installation.
+These **53 public tool guides** describe the released SDK **v0.3.13** input contracts. Their parameter names, required fields, enums and nested schemas come from the tagged SDK contract. Availability on a running MCP server depends on its transport, tool tiers and edition mode.
 
-Use the [complete JSON tool schemas](https://whats.fibe.gg/native/sdk-tool-schemas.json) for machine-readable contracts. To discover every registered tool on your running MCP server, including tools without a guide here, call `fibe_tools_catalog` with `include_schema: true`. A hidden tool can be reached with `fibe_call` using its `tool` and `args` fields.
+## Discover tools at runtime
+
+Use the [complete JSON tool schemas](https://whats.fibe.gg/native/sdk-tool-schemas.json) for machine-readable contracts. Call `fibe_tools_catalog` with `include_schema: true` for the running server’s tool list and input contracts. Check `advertised` and `hidden` to see which tools are listed directly. Available tools outside the advertised tiers can be invoked through `fibe_call` or `fibe_pipeline`.
+
+Community’s runtime catalog omits tools whose routes the server manifest shows are absent. See [Runtime edition discovery](/sdk/mcp-server/#runtime-edition-discovery) for the default mode and the full-tier override.
 
 ## Discovery and orchestration
 
@@ -81,7 +85,7 @@ Use the [complete JSON tool schemas](https://whats.fibe.gg/native/sdk-tool-schem
 | [`fibe_agents_messages`](/reference/tools/agents-messages/) | Read agent messages, optionally scoped to a conversation. |
 | [`fibe_agents_runtime_status`](/reference/tools/agents-runtime-status/) | Check agent reachability, authentication, queue, and processing state. |
 | [`fibe_agents_send_message`](/reference/tools/agents-send-message/) | Send one text message to an agent chat. |
-| [`fibe_agents_start_chat`](/reference/tools/agents-start-chat/) | Start or reconnect an agent chat on the current Host. |
+| [`fibe_agents_start_chat`](/reference/tools/agents-start-chat/) | Start or reconnect an agent chat on host_id_or_name, or on the current Host. |
 | [`fibe_monitor_follow`](/reference/tools/monitor-follow/) | Stream agent-produced events as live MCP progress notifications |
 | [`fibe_monitor_list`](/reference/tools/monitor-list/) | List agent-produced monitor events |
 | [`fibe_mutters_get`](/reference/tools/mutters-get/) | Retrieve an agent's mutter stream by id_or_name, with optional query/status/severity/playground filters. |
@@ -92,8 +96,8 @@ Use the [complete JSON tool schemas](https://whats.fibe.gg/native/sdk-tool-schem
 | --- | --- |
 | [`fibe_auth_set`](/reference/tools/auth-set/) | Set the API key and domain for this MCP session. |
 | [`fibe_find_github_repos`](/reference/tools/find-github-repos/) | Search Personal installations or a selected verified Team installation. |
-| [`fibe_get_github_token`](/reference/tools/get-github-token/) | Get the server-provided GitHub credential for an authorized repository. |
-| [`fibe_repo_status_check`](/reference/tools/repo-status-check/) | Check Git repository access and readiness for the configured installation. |
+| [`fibe_get_github_token`](/reference/tools/get-github-token/) | Request a GitHub credential for the named repository. The server selects the credential. |
+| [`fibe_repo_status_check`](/reference/tools/repo-status-check/) | Verify repository readiness. Results describe repository access and may include runtime writability or fork and mirror guidance. |
 
 ## Input and confirmation rules
 

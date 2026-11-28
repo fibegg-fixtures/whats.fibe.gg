@@ -8,9 +8,7 @@ image: /img/og/sdk-mcp-server.png
 keywords: [MCP, Model Context Protocol, Claude Code, Cursor, AI agent, fibe mcp serve, Antigravity, Codex]
 ---
 
-The released `fibe` binary can expose MCP tools to an AI client. The available tools and transports depend on SDK v0.3.3; server support is determined by the native OpenAPI contract and current credential authority.
-
-The released client exposes MCP tools from its own command surface. The list is release-specific; a tool appearing here does not establish that its server-side workflow is supported by every native installation. See the [Tools catalog](/sdk/tools-catalog/) and compare with the installation OpenAPI document. The [Tools catalog](/sdk/tools-catalog/) page is the catalog, which documents the client surface.
+The `fibe` binary can expose MCP tools to an AI client over stdio or HTTP. The running server’s tool list depends on the configured tool tiers, the API server’s edition and the transport. API credentials determine which operations you can perform.
 
 ## Run the server
 
@@ -19,13 +17,13 @@ The released client exposes MCP tools from its own command surface. The list is 
 fibe mcp serve
 
 # SSE — Server-Sent Events over HTTP. Multi-tenant capable.
-fibe mcp serve --http :4400
+fibe mcp serve --http "$MCP_LISTEN_ADDR" --require-auth
 
 # Streamable HTTP — JSON-RPC over HTTP. Multi-tenant capable.
-fibe mcp serve --http :4400 --streamable
+fibe mcp serve --http "$MCP_LISTEN_ADDR" --streamable --require-auth
 ```
 
-The server inherits your active CLI profile by default. For multi-tenant deployments, see "Multi-tenant auth" below.
+The server inherits your active CLI profile by default. For HTTP, set `MCP_LISTEN_ADDR` to the desired listen address. Non-loopback listeners require authentication.
 
 Tool errors reflect the API response from the configured Fibe installation. Use the endpoint contract and returned error code when deciding whether a failed call can be retried.
 
@@ -43,6 +41,18 @@ fibe mcp install --client codex
 ```
 
 If your client isn't on that list, the snippet is small enough to write by hand. The `mcp install` command also prints what it added: copy-paste it into a config file the client picks up.
+
+For stdio, `fibe mcp install` records the selected edition mode in the client configuration. Use `--edition full` to opt out of edition filtering for that client.
+
+```sh
+fibe mcp install --client codex --profile default --edition full
+```
+
+For a URL-backed client, configure edition mode when starting the HTTP MCP server. Set `MCP_URL` to that server’s MCP endpoint.
+
+```sh
+fibe mcp install --client antigravity --transport streamable-http --url "$MCP_URL"
+```
 
 ### Manual configuration (Claude Code example)
 
@@ -63,15 +73,27 @@ Restart the client; it picks up the server on start. Tools appear as `fibe_*` in
 
 ## Tool surface filters
 
-60+ tools is a lot for an agent to keep in working memory. You can narrow the surface:
+Select tool tiers with `--tools` or `FIBE_MCP_TOOLS`.
 
 ```sh
-FIBE_MCP_TOOLS=core fibe mcp serve         # day-to-day surface (~40 tools: meta + base + greenfield + brownfield)
-FIBE_MCP_TOOLS=full fibe mcp serve         # everything (default)
+FIBE_MCP_TOOLS=core fibe mcp serve         # meta, base, greenfield and brownfield
+FIBE_MCP_TOOLS=full fibe mcp serve         # all tiers (default)
 FIBE_MCP_TOOLS=meta,base fibe mcp serve    # specific tiers
 ```
 
 The tier names are `meta`, `base`, `greenfield`, `brownfield`, `overseer`, `local`, and `other`, plus the shortcuts `core` and `full`. An unknown tier makes the server refuse to start. The categories are listed on the [Tools catalog](/sdk/tools-catalog/) page. Most agents do fine with `core` for everyday work and `full` only when they need the deeper escape hatches.
+
+## Runtime edition discovery
+
+Starting with SDK `v0.3.13`, the default `--edition auto` reads the API server’s public `/route-manifest.json` for both MCP transports. On Community, MCP filters the selected tiers to omit tools and operations when the manifest shows their routes are unavailable. Operations whose routes are uncertain stay available. Generic tools refuse known unavailable operations before sending an API operation request.
+
+Enterprise and servers without a readable manifest offer the complete configured tiers. Set `--edition full` or `FIBE_MCP_EDITION=full` to use the complete configured tiers on Community as well.
+
+```sh
+fibe mcp serve --profile default --tools core --edition full
+```
+
+Edition discovery follows the API target when a client switches profiles or domains. If Community discovery succeeds after a fallback, MCP sends a tool-list change notification to clients that received the fallback list.
 
 ## What the tools cover
 
@@ -89,7 +111,7 @@ Each family has its own group on the [Tools catalog](/sdk/tools-catalog/) page, 
 | **Pipelines** | `fibe_pipeline`, `_pipeline_result` (multi-step composition) |
 | **Repos** | `fibe_find_github_repos`, `_get_github_token`, `_repo_status_check` |
 
-The full annotated list is on [Tools catalog](/sdk/tools-catalog/).
+The [Tools catalog](/sdk/tools-catalog/) lists the tools with public guides and shows how to inspect the runtime catalog.
 
 Tools that act on a Host require that Host to be reachable and enabled for the requested operation. Confirm the server response and current Host state before retrying.
 
@@ -106,7 +128,7 @@ Three options stack:
 Force the multi-tenant model with:
 
 ```sh
-FIBE_MCP_REQUIRE_AUTH=1 fibe mcp serve --http :4400   # or pass --require-auth
+FIBE_MCP_REQUIRE_AUTH=1 fibe mcp serve --http "$MCP_LISTEN_ADDR"
 ```
 
 With that env var set, the server refuses any request that doesn't carry credentials. No accidental privilege escalation from the host's default profile.
@@ -140,12 +162,12 @@ See [Common workflows → Pipelines](/sdk/workflows/) for an example.
 The agent itself can introspect:
 
 ```
-fibe_tools_catalog        # list every tool with descriptions
+fibe_tools_catalog        # list available tools with descriptions
 fibe_schema               # JSON Schema for a resource operation's payload (resource=list for the catalog)
 fibe_help <command>       # CLI help for an equivalent command
 ```
 
-These are first-class tools so an agent that doesn't know what you're asking can figure it out.
+On Community, the catalog, schema and help report the edition and omit known unsupported operations.
 
 ## Troubleshooting
 
@@ -160,4 +182,4 @@ These are first-class tools so an agent that doesn't know what you're asking can
 
 ## Next step
 
-The [Tools catalog](/sdk/tools-catalog/) is the table of contents for every tool. From there, each tool's detail page is one click away.
+Find the reviewed input guides and runtime discovery options in the [Tools catalog](/sdk/tools-catalog/).

@@ -1,12 +1,12 @@
 ---
 name: fibe-tool-get-github-token
-description: "Get the server-provided GitHub credential for an authorized repository."
+description: "Request a GitHub credential for the named repository. The server selects the credential."
 ---
 # fibe_get_github_token
 
-Get the server-provided GitHub credential for an authorized repository.
+Request a GitHub credential for the named repository. The server selects the credential.
 
-This guide uses the released SDK **v0.3.3** input contract. The installation’s Native API routes and authorization determine which server operations are available.
+This guide uses the released SDK **v0.3.13** input contract. The installation’s Native API routes and authorization determine which server operations are available.
 
 ## Inputs
 
@@ -20,7 +20,7 @@ The [complete tool schemas](https://whats.fibe.gg/native/sdk-tool-schemas.json) 
 
 ## Notes
 
-- Use `repo` in `owner/repo` form. The credential comes from the installation’s authorized GitHub connection.
+- Use `repo` in `owner/repo` form. The server selects the credential.
 - Never print, log, or commit the returned credential; use it only for the intended Git operation.
 
 Read-only: **no**. Destructive: **no**. Idempotent: **yes**. These are the released tool’s annotations; operation-specific guards still apply.

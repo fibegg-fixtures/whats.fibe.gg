@@ -6,7 +6,7 @@ description: "Replace the authenticated user's agent default overrides. Use the 
 
 Replace the authenticated user's agent default overrides. Use the same agent_defaults JSON shape as the profile UI.
 
-This guide uses the released SDK **v0.3.3** input contract. The installation’s Native API routes and authorization determine which server operations are available.
+This guide uses the released SDK **v0.3.13** input contract. The installation’s Native API routes and authorization determine which server operations are available.
 
 ## Inputs
 

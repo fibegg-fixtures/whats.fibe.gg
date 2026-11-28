@@ -1,18 +1,16 @@
 {
   "schema_version": 1,
-  "sdk_release": "v0.3.3",
+  "sdk_release": "v0.3.13",
   "repository": "https://github.com/fibegg/sdk",
-  "release_archive": "fibe_0.3.3_darwin_arm64.tar.gz",
-  "release_archive_sha256": "4a302ed69e781e2edbf71783c380ec6204e07ef3404abef794c9a6b46ef93dba",
-  "source_archive_sha256": "1701add8c92768a66645372b235683a3ca24bd8463cde9b9bb53c1c8090aba5c",
-  "captured_at": "2026-11-02",
-  "capture": "Released binary, isolated empty XDG configuration, no API credentials; MCP initialize, tools/list, and fibe_tools_catalog(include_schema:true). No product-operation tools called.",
+  "release_archive": "fibe_0.3.13_darwin_arm64.tar.gz",
+  "release_archive_sha256": "a2a4caf109ddaa4a2b9c2073718f7363f77fef20807e916c082f4b28245ace69",
+  "source_contract_sha256": "e627e0c3d810c834f7c9197e5abd8338269f659ab8d253fb06d9151787a21666",
+  "capture": "Tagged public SDK MCP contract. The archive checksum is from the published release manifest.",
   "tools": [
     {
       "name": "fibe_agent_defaults_get",
       "description": "[MODE:DIALOG] Read the authenticated player's agent default overrides.",
       "tier": "base",
-      "advertised": true,
       "read_only": true,
       "idempotent": true,
       "input_schema": {
@@ -25,7 +23,6 @@
       "name": "fibe_agent_defaults_reset",
       "description": "[MODE:SIDEEFFECTS] Clear all player agent default overrides so admin defaults apply.",
       "tier": "base",
-      "advertised": true,
       "input_schema": {
         "properties": {},
         "required": [],
@@ -36,7 +33,6 @@
       "name": "fibe_agent_defaults_update",
       "description": "[MODE:SIDEEFFECTS] Replace the authenticated player's agent default overrides. Use the same agent_defaults JSON shape as the profile UI.",
       "tier": "base",
-      "advertised": true,
       "input_schema": {
         "properties": {
           "agent_defaults": {
@@ -66,7 +62,6 @@
       "name": "fibe_agents_activity",
       "description": "[MODE:OVERSEER] Read agent activity, optionally scoped to a conversation.",
       "tier": "overseer",
-      "advertised": true,
       "read_only": true,
       "idempotent": true,
       "input_schema": {
@@ -111,7 +106,6 @@
       "name": "fibe_agents_create_conversation",
       "description": "[MODE:SIDEEFFECTS] Create or upsert an agent conversation.",
       "tier": "overseer",
-      "advertised": true,
       "input_schema": {
         "additionalProperties": false,
         "properties": {
@@ -159,7 +153,6 @@
       "name": "fibe_agents_delete_conversation",
       "description": "[MODE:SIDEEFFECTS] Delete an agent conversation.",
       "tier": "overseer",
-      "advertised": true,
       "destructive": true,
       "input_schema": {
         "additionalProperties": false,
@@ -204,7 +197,6 @@
       "name": "fibe_agents_duplicate",
       "description": "[MODE:OVERSEER] Duplicate an agent configuration.",
       "tier": "overseer",
-      "advertised": true,
       "idempotent": true,
       "input_schema": {
         "additionalProperties": false,
@@ -244,7 +236,6 @@
       "name": "fibe_agents_interrupt",
       "description": "[MODE:SIDEEFFECTS] Interrupt a running agent turn.",
       "tier": "overseer",
-      "advertised": true,
       "input_schema": {
         "additionalProperties": false,
         "properties": {
@@ -287,7 +278,6 @@
       "name": "fibe_agents_live_state",
       "description": "[MODE:OVERSEER] Check conversation-scoped agent live stream state.",
       "tier": "overseer",
-      "advertised": true,
       "read_only": true,
       "idempotent": true,
       "input_schema": {
@@ -332,7 +322,6 @@
       "name": "fibe_agents_messages",
       "description": "[MODE:OVERSEER] Read agent messages, optionally scoped to a conversation.",
       "tier": "overseer",
-      "advertised": true,
       "read_only": true,
       "idempotent": true,
       "input_schema": {
@@ -375,9 +364,8 @@
     },
     {
       "name": "fibe_agents_runtime_status",
-      "description": "[MODE:OVERSEER] Check agent reachability, authentication, queue, and processing state. Live checks fail with HOST_NOT_FUNDED when unpaid.",
+      "description": "[MODE:OVERSEER] Check agent reachability, authentication, queue, and processing state.",
       "tier": "overseer",
-      "advertised": true,
       "read_only": true,
       "idempotent": true,
       "input_schema": {
@@ -416,9 +404,8 @@
     },
     {
       "name": "fibe_agents_send_message",
-      "description": "[MODE:OVERSEER] Send one text message to an agent chat. Fails with HOST_NOT_FUNDED when the chat Host is unpaid.",
+      "description": "[MODE:OVERSEER] Send one text message to an agent chat.",
       "tier": "overseer",
-      "advertised": true,
       "input_schema": {
         "additionalProperties": false,
         "properties": {
@@ -490,12 +477,24 @@
     },
     {
       "name": "fibe_agents_start_chat",
-      "description": "[MODE:SIDEEFFECTS] Start or reconnect an agent chat on the current Host. Requires a funded Host; unpaid Hosts fail with HOST_NOT_FUNDED.",
+      "description": "[MODE:SIDEEFFECTS] Start or reconnect an agent chat on host_id_or_name, or on the current Host.",
       "tier": "overseer",
-      "advertised": true,
       "input_schema": {
         "additionalProperties": false,
         "properties": {
+          "host_id_or_name": {
+            "description": "Target Host ID or name. Optional; defaults to the current Host from FIBE_HOST_ID.",
+            "oneOf": [
+              {
+                "minimum": 1,
+                "type": "integer"
+              },
+              {
+                "minLength": 1,
+                "type": "string"
+              }
+            ]
+          },
           "id_or_name": {
             "description": "Agent ID or name.",
             "oneOf": [
@@ -531,7 +530,6 @@
       "name": "fibe_artefact_upload",
       "description": "[MODE:SIDEEFFECTS] Upload and save an artefact. Useful when Player asks to create something, implicitly or explicitly",
       "tier": "base",
-      "advertised": true,
       "input_schema": {
         "properties": {
           "agent_id_or_name": {
@@ -600,7 +598,6 @@
       "name": "fibe_auth_set",
       "description": "[MODE:SIDEEFFECTS] Set the API key and domain for this MCP session.",
       "tier": "other",
-      "advertised": true,
       "input_schema": {
         "properties": {
           "api_key": {
@@ -635,7 +632,6 @@
       "name": "fibe_call",
       "description": "[MODE:SIDEEFFECTS] Invoke a registered Fibe tool that is hidden by the current tool tier. Prefer direct tool calls when the concrete tool is advertised; use fibe_tools_catalog/fibe_schema only when the hidden tool name or args are unclear.",
       "tier": "meta",
-      "advertised": true,
       "input_schema": {
         "properties": {
           "args": {
@@ -673,7 +669,6 @@
       "name": "fibe_doctor",
       "description": "[MODE:DIALOG] Run self-diagnostic checks: verify API key, connectivity, and display user profile",
       "tier": "meta",
-      "advertised": true,
       "read_only": true,
       "idempotent": true,
       "input_schema": {
@@ -686,7 +681,6 @@
       "name": "fibe_feedbacks_get",
       "description": "[MODE:OVERSEER] Get one feedback entry for an agent, including player comments about artefacts or mutters.",
       "tier": "brownfield",
-      "advertised": true,
       "read_only": true,
       "idempotent": true,
       "input_schema": {
@@ -718,7 +712,6 @@
       "name": "fibe_feedbacks_list",
       "description": "[MODE:OVERSEER] List all feedback entries associated with an agent.",
       "tier": "brownfield",
-      "advertised": true,
       "read_only": true,
       "idempotent": true,
       "input_schema": {
@@ -790,7 +783,6 @@
       "name": "fibe_find_github_repos",
       "description": "[MODE:DIALOG] Search Personal installations or a selected verified Team installation.",
       "tier": "other",
-      "advertised": true,
       "read_only": true,
       "idempotent": true,
       "input_schema": {
@@ -832,9 +824,8 @@
     },
     {
       "name": "fibe_get_github_token",
-      "description": "[MODE:SIDEEFFECTS] Get the server-provided GitHub credential for a repository. Enterprise resolves an installation; standalone Core returns its configured credential.",
+      "description": "[MODE:SIDEEFFECTS] Request a GitHub credential for the named repository. The server selects the credential.",
       "tier": "other",
-      "advertised": true,
       "idempotent": true,
       "input_schema": {
         "properties": {
@@ -864,7 +855,6 @@
       "name": "fibe_gitea_repos_create",
       "description": "[MODE:GREENFIELD] Create a managed Gitea repo and matching Repository. For multi-service switches, batch independent repo creation with fibe_pipeline before seeding source and applying fibe_playgrounds_switch_template.",
       "tier": "greenfield",
-      "advertised": true,
       "input_schema": {
         "additionalProperties": false,
         "properties": {
@@ -915,7 +905,6 @@
       "name": "fibe_github_repos_create",
       "description": "[MODE:GREENFIELD] Register and connect a new GitHub repository",
       "tier": "greenfield",
-      "advertised": true,
       "input_schema": {
         "additionalProperties": false,
         "properties": {
@@ -969,9 +958,8 @@
     },
     {
       "name": "fibe_greenfield_create",
-      "description": "[MODE:GREENFIELD] Create one or more repositories/Repositories, an app-owned template version, deployed playground, wait for running, and link it locally. Deployment requires a funded Host.",
+      "description": "[MODE:GREENFIELD] Create one or more repositories/Repositories, an app-owned template version, deployed playground, wait for running, and link it locally.",
       "tier": "greenfield",
-      "advertised": true,
       "input_schema": {
         "properties": {
           "config_path": {
@@ -1000,7 +988,7 @@
             "type": "string"
           },
           "host_id_or_name": {
-            "description": "Target host ID or name. Optional; defaults to the current Host from FIBE_HOST_ID. Must be funded.",
+            "description": "Target host ID or name. Optional; defaults to the current Host from FIBE_HOST_ID.",
             "type": "string"
           },
           "name": {
@@ -1070,7 +1058,6 @@
       "name": "fibe_help",
       "description": "[MODE:DIALOG] Display detailed CLI help documentation for a specific Fibe command path. Extremely useful to look up flag descriptions or expected payload shapes.",
       "tier": "meta",
-      "advertised": true,
       "read_only": true,
       "idempotent": true,
       "input_schema": {
@@ -1097,9 +1084,8 @@
     },
     {
       "name": "fibe_launch",
-      "description": "[MODE:GREENFIELD] Launch from exactly one source: template, template version, spec, compose YAML, or repository config. Deployment requires a funded Host; unpaid Hosts return HOST_NOT_FUNDED.",
+      "description": "[MODE:GREENFIELD] Launch from exactly one source: template, template version, spec, compose YAML, or repository config.",
       "tier": "greenfield",
-      "advertised": true,
       "input_schema": {
         "properties": {
           "compose_yaml": {
@@ -1268,7 +1254,6 @@
       "name": "fibe_local_playgrounds_info",
       "description": "[MODE:BROWNFIELD] Inspect local playground names, current link state, repo roots, URLs, mounts, or details from /opt/fibe/playgrounds or HOST_ROOT.",
       "tier": "brownfield",
-      "advertised": true,
       "read_only": true,
       "idempotent": true,
       "input_schema": {
@@ -1315,7 +1300,6 @@
       "name": "fibe_local_playgrounds_link",
       "description": "[MODE:BROWNFIELD] Link local playground mounts into a working directory.",
       "tier": "brownfield",
-      "advertised": true,
       "idempotent": true,
       "input_schema": {
         "properties": {
@@ -1347,7 +1331,6 @@
       "name": "fibe_logs_follow",
       "description": "[MODE:BROWNFIELD] Stream live playground or task logs as progress notifications. Omitting service streams all services.",
       "tier": "brownfield",
-      "advertised": true,
       "read_only": true,
       "idempotent": true,
       "input_schema": {
@@ -1404,7 +1387,6 @@
       "name": "fibe_memorize",
       "description": "[MODE:SIDEEFFECTS] Create or update agent-generated memories grounded in one local source conversation.",
       "tier": "base",
-      "advertised": true,
       "idempotent": true,
       "input_schema": {
         "additionalProperties": false,
@@ -1524,7 +1506,6 @@
       "name": "fibe_monitor_follow",
       "description": "[MODE:OVERSEER] Stream agent-produced events as live MCP progress notifications",
       "tier": "overseer",
-      "advertised": true,
       "read_only": true,
       "idempotent": true,
       "input_schema": {
@@ -1583,7 +1564,6 @@
       "name": "fibe_monitor_list",
       "description": "[MODE:OVERSEER] List agent-produced monitor events",
       "tier": "overseer",
-      "advertised": true,
       "read_only": true,
       "idempotent": true,
       "input_schema": {
@@ -1639,7 +1619,6 @@
       "name": "fibe_mutter",
       "description": "[MODE:SIDEEFFECTS] Create one short mutter for an agent: a visible internal note used for progress, proof, blocker, or problem updates.",
       "tier": "base",
-      "advertised": true,
       "input_schema": {
         "additionalProperties": false,
         "properties": {
@@ -1687,7 +1666,6 @@
       "name": "fibe_mutters_get",
       "description": "[MODE:OVERSEER] Retrieve an agent's mutter stream by id_or_name, with optional query/status/severity/playground filters.",
       "tier": "overseer",
-      "advertised": true,
       "read_only": true,
       "idempotent": true,
       "input_schema": {
@@ -1763,7 +1741,6 @@
       "name": "fibe_pipeline",
       "description": "[MODE:SIDEEFFECTS] Execute multiple tool calls in one round trip and pass results between them with JSONPath bindings. Use it to reduce round trips when creating and waiting for jobs.",
       "tier": "meta",
-      "advertised": true,
       "input_schema": {
         "properties": {
           "cache": {
@@ -1954,7 +1931,6 @@
       "name": "fibe_pipeline_result",
       "description": "[MODE:DIALOG] Look up a cached result from an earlier pipeline execution.",
       "tier": "meta",
-      "advertised": true,
       "read_only": true,
       "idempotent": true,
       "input_schema": {
@@ -1987,9 +1963,8 @@
     },
     {
       "name": "fibe_playgrounds_action",
-      "description": "[MODE:SIDEEFFECTS] Run one playground lifecycle action: rollout, hard_restart, stop, start, retry_compose, enable_maintenance, or disable_maintenance. Actions that use the Host fail with HOST_NOT_FUNDED when unpaid; stop cleanup remains allowed.",
+      "description": "[MODE:SIDEEFFECTS] Run one playground lifecycle action: rollout, hard_restart, stop, start, retry_compose, enable_maintenance, or disable_maintenance.",
       "tier": "brownfield",
-      "advertised": true,
       "destructive": true,
       "idempotent": true,
       "input_schema": {
@@ -2042,7 +2017,6 @@
       "name": "fibe_playgrounds_debug",
       "description": "[MODE:DIALOG] Retrieve Playground service, container, port, path, label, status, URL, and recent-log diagnostics.",
       "tier": "brownfield",
-      "advertised": true,
       "read_only": true,
       "idempotent": true,
       "input_schema": {
@@ -2092,9 +2066,8 @@
     },
     {
       "name": "fibe_playgrounds_logs",
-      "description": "[MODE:DIALOG] Retrieve playground logs. Omitting service returns all services. Live refresh fails with HOST_NOT_FUNDED when the Host is unpaid.",
+      "description": "[MODE:DIALOG] Retrieve playground logs. Omitting service returns all services.",
       "tier": "brownfield",
-      "advertised": true,
       "read_only": true,
       "idempotent": true,
       "input_schema": {
@@ -2132,9 +2105,8 @@
     },
     {
       "name": "fibe_playgrounds_switch_template",
-      "description": "[MODE:BROWNFIELD] Switch a deployed playground end-to-end: preserve the playground id, swap it onto a new template shape, provision missing private Gitea/GitHub-backed Repositories for new repos, roll it out, wait, and diagnose failures. Single-call brownfield analog of fibe_greenfield_create. Apply mode requires a funded Host and fails with HOST_NOT_FUNDED when unpaid.",
+      "description": "[MODE:BROWNFIELD] Switch a deployed playground end-to-end: preserve the playground id, swap it onto a new template shape, provision missing private Gitea/GitHub-backed Repositories for new repos, roll it out, wait, and diagnose failures. Single-call brownfield analog of fibe_greenfield_create.",
       "tier": "brownfield",
-      "advertised": true,
       "input_schema": {
         "additionalProperties": false,
         "properties": {
@@ -2305,7 +2277,6 @@
       "name": "fibe_playgrounds_wait",
       "description": "[MODE:DIALOG] Block and poll until a playground reaches a specified target state and, for running playgrounds by default, reported services are ready.",
       "tier": "brownfield",
-      "advertised": true,
       "read_only": true,
       "idempotent": true,
       "input_schema": {
@@ -2351,9 +2322,8 @@
     },
     {
       "name": "fibe_repo_status_check",
-      "description": "[MODE:DIALOG] Verify repository readiness. Enterprise may include writability and fork/mirror guidance; standalone Core verifies Git read access.",
+      "description": "[MODE:DIALOG] Verify repository readiness. Results describe repository access and may include runtime writability or fork and mirror guidance.",
       "tier": "other",
-      "advertised": true,
       "read_only": true,
       "idempotent": true,
       "input_schema": {
@@ -2387,7 +2357,6 @@
       "name": "fibe_resource_delete",
       "description": "[MODE:SIDEEFFECTS] Delete a supported flat Fibe resource by ID, name, or key where supported.",
       "tier": "base",
-      "advertised": true,
       "destructive": true,
       "idempotent": true,
       "input_schema": {
@@ -2502,7 +2471,6 @@
       "name": "fibe_resource_get",
       "description": "[MODE:DIALOG] Get a supported Fibe resource by ID, name, or key where supported. Playground reads include service_urls and service runtime status. Use artefact_attachment or agent_attachment to download attached runtime file content.",
       "tier": "base",
-      "advertised": true,
       "read_only": true,
       "idempotent": true,
       "input_schema": {
@@ -2619,7 +2587,6 @@
       "name": "fibe_resource_list",
       "description": "[MODE:DIALOG] List a supported flat Fibe resource. Use fibe_schema with resource=list to discover resource names, aliases, and list params.",
       "tier": "base",
-      "advertised": true,
       "read_only": true,
       "idempotent": true,
       "input_schema": {
@@ -2724,9 +2691,8 @@
     },
     {
       "name": "fibe_resource_mutate",
-      "description": "[MODE:SIDEEFFECTS] Create, update, or run a supported resource-scoped mutation with a payload validated against fibe_schema before any API request. Actions that use a Host require it to be funded.",
+      "description": "[MODE:SIDEEFFECTS] Create, update, or run a supported resource-scoped mutation with a payload validated against fibe_schema before any API request.",
       "tier": "base",
-      "advertised": true,
       "input_schema": {
         "additionalProperties": false,
         "properties": {
@@ -2855,7 +2821,6 @@
       "name": "fibe_run",
       "description": "[MODE:SIDEEFFECTS] Last-resort escape hatch: invoke an arbitrary Fibe CLI command when no dedicated MCP tool fits. Use sparingly.",
       "tier": "meta",
-      "advertised": true,
       "input_schema": {
         "properties": {
           "args": {
@@ -2896,7 +2861,6 @@
       "name": "fibe_schema",
       "description": "[MODE:DIALOG] Return JSON Schema definitions and the schema resource catalog.",
       "tier": "meta",
-      "advertised": true,
       "read_only": true,
       "idempotent": true,
       "input_schema": {
@@ -3064,7 +3028,6 @@
       "name": "fibe_status",
       "description": "[MODE:DIALOG] Show resource counts, quotas, and rate limits for the account.",
       "tier": "meta",
-      "advertised": true,
       "read_only": true,
       "idempotent": true,
       "input_schema": {
@@ -3075,9 +3038,8 @@
     },
     {
       "name": "fibe_templates_change",
-      "description": "[MODE:BROWNFIELD] Advanced template change primitive: preview or apply template patches/overwrites, switch specs/playgrounds/tasks to existing template versions, and optionally roll out or trigger a fresh task run. Rollout/trigger actions require a funded Host and fail with HOST_NOT_FUNDED when unpaid.",
+      "description": "[MODE:BROWNFIELD] Advanced template change primitive: preview or apply template patches/overwrites, switch specs/playgrounds/tasks to existing template versions, and optionally roll out or trigger a fresh task run.",
       "tier": "brownfield",
-      "advertised": false,
       "hidden": true,
       "input_schema": {
         "additionalProperties": false,
@@ -3287,7 +3249,6 @@
       "name": "fibe_templates_search",
       "description": "[MODE:GREENFIELD] Search the import-template catalog by text or PostgreSQL regex. Regex mode requires a 3+ character literal token for indexed prefiltering.",
       "tier": "greenfield",
-      "advertised": true,
       "read_only": true,
       "idempotent": true,
       "input_schema": {
@@ -3324,7 +3285,6 @@
       "name": "fibe_tools_catalog",
       "description": "[MODE:DIALOG] List every registered Fibe MCP tool, including hidden tools that cannot all be advertised directly.",
       "tier": "meta",
-      "advertised": true,
       "read_only": true,
       "idempotent": true,
       "input_schema": {
@@ -3373,7 +3333,6 @@
       "name": "fibe_update_name",
       "description": "[MODE:DIALOG] Update your own agent name.",
       "tier": "base",
-      "advertised": true,
       "input_schema": {
         "properties": {
           "name": {

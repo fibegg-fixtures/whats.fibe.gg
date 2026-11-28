@@ -6,7 +6,7 @@ description: "Stream agent-produced events as live MCP progress notifications"
 
 Stream agent-produced events as live MCP progress notifications
 
-This guide uses the released SDK **v0.3.3** input contract. The installation’s Native API routes and authorization determine which server operations are available.
+This guide uses the released SDK **v0.3.13** input contract. The installation’s Native API routes and authorization determine which server operations are available.
 
 ## Inputs
 

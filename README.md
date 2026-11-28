@@ -54,13 +54,26 @@ the published static files. The public API projection follows approved product s
 even when source cleanup is incomplete. `static/native/public-contract.json` records
 both source and published hashes; the source identity and Compose schema retain
 upstream bytes. The public `fibe-tool-*` set follows the Native API seed inventory. Public tool
-inputs are generated from the captured SDK v0.3.3 schemas and reviewed Native
+inputs are generated from the tagged public SDK MCP contract and reviewed Native
 guidance; exact upstream seed text stays source-only because its parameter names
 can lag the release. Offline `node scripts/import-seed-skills.mjs --check` checks
 the generated guides, tool catalogue and public schema. `--check-source` also
 compares the private seed snapshot with the pinned API. These checks do not prove
 each tool operation succeeds on every installation. Runtime prompts are excluded. When advancing a source pin,
 review product prose and examples as well as regenerating these mirrors.
+
+## Refresh the public SDK tool capture
+
+Run this command with the public SDK release tag from the site checkout:
+
+```sh
+node scripts/refresh-sdk-tools.mjs <sdk-release-tag>
+```
+
+The refresh reads the SDK’s tagged MCP contract and published checksum manifest.
+It updates the SDK provenance, regenerates the existing selection of tool guides
+and schemas, and syncs the reference pages. Review the capture changes and the
+notes in `source-contracts/sdk/tool-guidance.json` before building.
 
 ## Files and generated content
 

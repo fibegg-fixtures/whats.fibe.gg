@@ -6,7 +6,7 @@ description: "Create one or more repositories and Fibe Repositories, an app-owne
 
 Create one or more repositories and Fibe Repositories, an app-owned template version, deployed playground, wait for running, and link it locally.
 
-This guide uses the released SDK **v0.3.3** input contract. The installation’s Native API routes and authorization determine which server operations are available.
+This guide uses the released SDK **v0.3.13** input contract. The installation’s Native API routes and authorization determine which server operations are available.
 
 ## Inputs
 
@@ -17,7 +17,7 @@ This guide uses the released SDK **v0.3.3** input contract. The installation’s
 | `github_account` | No | string | GitHub App installation account owner to use when multiple installations are connected. |
 | `github_installation_id` | No | number | GitHub App installation ID to use when multiple installations are connected. Minimum: 1. |
 | `github_ref` | No | string | Git branch, tag, or commit for the config file. Optional. |
-| `host_id_or_name` | No | string | Target host ID or name. Optional; defaults to the current Host from FIBE_HOST_ID. The Host must be reachable and authorized for the operation. |
+| `host_id_or_name` | No | string | Target host ID or name. Optional; defaults to the current Host from FIBE_HOST_ID. |
 | `name` | No | string | Repository/app name; must be unique. Optional when repository_url is provided; inferred from repo name. |
 | `only` | No | array of string | Fields to keep in each result item. Example: ["uuid","title","project"]. Envelope metadata remains. |
 | `output_path` | No | string | JSONPath into the tool result, not a filesystem path. Example: "$.conversations[0].uuid" returns the first UUID; "$.conversations" returns only the array. |

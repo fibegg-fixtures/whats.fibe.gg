@@ -1,10 +1,8 @@
 {
   "schema_version": 1,
-  "sdk_release": "v0.3.3",
-  "reviewed_at": "2026-11-02",
+  "sdk_release": "v0.3.13",
+  "reviewed_at": "2026-11-28",
   "description_overrides": {
-    "fibe_repo_status_check": "Check Git repository access and readiness for the configured installation.",
-    "fibe_get_github_token": "Get the server-provided GitHub credential for an authorized repository.",
     "fibe_artefact_upload": "Upload and save an artefact from inline text or file content.",
     "fibe_templates_search": "Search available Templates by text or a bounded regular expression."
   },
@@ -47,7 +45,7 @@
       "Message acceptance is asynchronous. Read messages or live state to observe the reply."
     ],
     "fibe_agents_start_chat": [
-      "The tool reads its Host from `FIBE_HOST_ID`; it does not accept an initial message. Start the chat, then use `fibe_agents_send_message` to send text."
+      "Use `host_id_or_name` to select the Host. If omitted, the tool uses `FIBE_HOST_ID`. Start the chat, then use `fibe_agents_send_message` to send text."
     ],
     "fibe_artefact_upload": [
       "`name` is required. Supply body text with `body`/`content_text`, or file content with `content_base64`/`content_path`.",
@@ -59,7 +57,7 @@
     ],
     "fibe_call": [
       "Prefer a directly advertised tool. Use `tool` and `args` to reach a registered hidden tool; `confirm` is forwarded to it.",
-      "Discover names and input schemas with `fibe_tools_catalog`."
+      "Discover names and input schemas with `fibe_tools_catalog`. In Community edition mode, generic tools refuse known unavailable operations before sending an API operation request."
     ],
     "fibe_doctor": [
       "Inspects the configured client environment and API connectivity. Run it against your own installation origin."
@@ -74,7 +72,7 @@
       "The search text field is `q`. Use `github_installation_id` when a particular connected installation is required."
     ],
     "fibe_get_github_token": [
-      "Use `repo` in `owner/repo` form. The credential comes from the installation’s authorized GitHub connection.",
+      "Use `repo` in `owner/repo` form. The server selects the credential.",
       "Never print, log, or commit the returned credential; use it only for the intended Git operation."
     ],
     "fibe_gitea_repos_create": [
@@ -88,7 +86,7 @@
       "Source selectors are mutually exclusive where described by the schema. Deployment needs an accessible Host and the required repository permissions."
     ],
     "fibe_help": [
-      "`path` is a space-separated CLI command path such as `playgrounds create`; omit it for root help."
+      "`path` is a space-separated CLI command path such as `playgrounds create`; omit it for root help. In Community edition mode, help reports the edition and omits known unsupported operations."
     ],
     "fibe_launch": [
       "Choose exactly one source: `template_id_or_name`, `template_version_id`, `spec_id_or_name`, `compose_yaml`/`compose_yaml_path`, or `repository_url`.",
@@ -166,7 +164,7 @@
       "Prefer a dedicated tool when available. Destructive CLI operations retain the confirmation gate."
     ],
     "fibe_schema": [
-      "Omit `resource` to discover resources. Supply `resource` and `operation` for the specific operation schema; `payload` can be checked against it."
+      "Omit `resource` to discover resources. Supply `resource` and `operation` for the specific operation schema; `payload` can be checked against it. In Community edition mode, the response reports the edition and omits known unsupported operations."
     ],
     "fibe_status": [
       "Reads the configured account’s server-reported dashboard information. It does not prove that remote workloads are healthy."
@@ -180,7 +178,7 @@
       "Native regex search is case-insensitive, accepts at most 160 characters, and requires a literal token of at least three characters."
     ],
     "fibe_tools_catalog": [
-      "Set `include_schema: true` to return exact input contracts, including hidden tools. `tier` and `name_pattern` narrow the results."
+      "Set `include_schema: true` to include the input contracts in the runtime catalog. Use `tier` or `name_pattern` to narrow the results. In Community edition mode, the catalog omits known unavailable tools."
     ],
     "fibe_update_name": [
       "Renames the current Agent identified by `FIBE_AGENT_ID`; it does not take an arbitrary Agent identifier."

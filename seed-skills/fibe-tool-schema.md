@@ -6,7 +6,7 @@ description: "Return JSON Schema definitions and the schema resource catalog."
 
 Return JSON Schema definitions and the schema resource catalog.
 
-This guide uses the released SDK **v0.3.3** input contract. The installation’s Native API routes and authorization determine which server operations are available.
+This guide uses the released SDK **v0.3.13** input contract. The installation’s Native API routes and authorization determine which server operations are available.
 
 ## Inputs
 
@@ -22,6 +22,6 @@ The [complete tool schemas](https://whats.fibe.gg/native/sdk-tool-schemas.json) 
 
 ## Notes
 
-- Omit `resource` to discover resources. Supply `resource` and `operation` for the specific operation schema; `payload` can be checked against it.
+- Omit `resource` to discover resources. Supply `resource` and `operation` for the specific operation schema; `payload` can be checked against it. In Community edition mode, the response reports the edition and omits known unsupported operations.
 
 Read-only: **yes**. Destructive: **no**. Idempotent: **yes**. These are the released tool’s annotations; operation-specific guards still apply.

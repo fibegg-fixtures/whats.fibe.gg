@@ -6,7 +6,7 @@ description: "Create or update agent-generated memories grounded in one local so
 
 Create or update agent-generated memories grounded in one local source conversation.
 
-This guide uses the released SDK **v0.3.3** input contract. The installation’s Native API routes and authorization determine which server operations are available.
+This guide uses the released SDK **v0.3.13** input contract. The installation’s Native API routes and authorization determine which server operations are available.
 
 ## Inputs
 

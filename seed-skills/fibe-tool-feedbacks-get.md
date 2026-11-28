@@ -6,7 +6,7 @@ description: "Get one feedback entry for an agent, including user comments about
 
 Get one feedback entry for an agent, including user comments about artefacts or mutters.
 
-This guide uses the released SDK **v0.3.3** input contract. The installation’s Native API routes and authorization determine which server operations are available.
+This guide uses the released SDK **v0.3.13** input contract. The installation’s Native API routes and authorization determine which server operations are available.
 
 ## Inputs
 

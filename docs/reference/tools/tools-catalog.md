@@ -11,7 +11,7 @@ format: md
 
 List every registered Fibe MCP tool, including hidden tools that cannot all be advertised directly.
 
-This guide uses the released SDK **v0.3.3** input contract. The installation’s Native API routes and authorization determine which server operations are available.
+This guide uses the released SDK **v0.3.13** input contract. The installation’s Native API routes and authorization determine which server operations are available.
 
 ## Inputs
 
@@ -27,6 +27,6 @@ The [complete tool schemas](https://whats.fibe.gg/native/sdk-tool-schemas.json) 
 
 ## Notes
 
-- Set `include_schema: true` to return exact input contracts, including hidden tools. `tier` and `name_pattern` narrow the results.
+- Set `include_schema: true` to include the input contracts in the runtime catalog. Use `tier` or `name_pattern` to narrow the results. In Community edition mode, the catalog omits known unavailable tools.
 
 Read-only: **yes**. Destructive: **no**. Idempotent: **yes**. These are the released tool’s annotations; operation-specific guards still apply.

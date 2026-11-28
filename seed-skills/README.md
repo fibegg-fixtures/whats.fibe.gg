@@ -1,6 +1,6 @@
 # Reviewed public tool guides
 
-These 53 guides use the released SDK v0.3.3 input schemas and
+These 53 guides use the released SDK v0.3.13 input schemas and
 reviewed Native descriptions. The schema capture and editorial notes live in
 `source-contracts/sdk/`; the public schema projection is
 `static/native/sdk-tool-schemas.json`.

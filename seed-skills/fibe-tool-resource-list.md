@@ -6,7 +6,7 @@ description: "List a supported flat Fibe resource. Use fibe_schema with resource
 
 List a supported flat Fibe resource. Use fibe_schema with resource=list to discover resource names, aliases, and list params.
 
-This guide uses the released SDK **v0.3.3** input contract. The installation’s Native API routes and authorization determine which server operations are available.
+This guide uses the released SDK **v0.3.13** input contract. The installation’s Native API routes and authorization determine which server operations are available.
 
 ## Inputs
 

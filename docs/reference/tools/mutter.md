@@ -11,7 +11,7 @@ format: md
 
 Create one short mutter for an agent: a visible internal note used for progress, proof, blocker, or problem updates.
 
-This guide uses the released SDK **v0.3.3** input contract. The installation’s Native API routes and authorization determine which server operations are available.
+This guide uses the released SDK **v0.3.13** input contract. The installation’s Native API routes and authorization determine which server operations are available.
 
 ## Inputs
 

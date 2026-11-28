@@ -8,7 +8,7 @@ image: /img/og/sdk-install.png
 keywords: [fibe install, brew, go install, release binaries, fibe doctor, shell completion]
 ---
 
-The same `fibe` executable works as a CLI, a Go library dependency, and an MCP server. Pick the install method that fits your environment.
+The `fibe` executable runs as a CLI or an MCP server. To use Fibe in Go code, see the [Go library](/sdk/go-library/).
 
 ## Homebrew (macOS, Linux)
 
@@ -42,7 +42,7 @@ For systems without Homebrew or Go, download a binary from the project's [releas
 
 - macOS: amd64, arm64
 - Linux: amd64, arm64
-- Windows: amd64
+- Windows: amd64, arm64
 
 Pick the archive for your platform. Asset names include the version, such as `fibe_<version>_linux_amd64.tar.gz`; Windows uses `.zip`. There is no stable "latest" asset URL, so resolve the latest tag from the releases page or GitHub CLI first:
 
@@ -52,6 +52,16 @@ gh release download --repo fibegg/sdk --pattern '*_linux_amd64.tar.gz' --output 
 sudo mv fibe /usr/local/bin/
 fibe version
 ```
+
+## Install the MCP integration
+
+SDK `v0.3.13` supports MCP edition discovery. After installing the CLI, use its MCP helper to configure your client.
+
+```sh
+fibe mcp install --client codex --profile default
+```
+
+A stdio client starts the local executable. For a client that connects over Streamable HTTP, use the URL of the separately managed MCP server. See [Install into a client](/sdk/mcp-server/#install-into-a-client) for the transport and edition options.
 
 ## Docker
 

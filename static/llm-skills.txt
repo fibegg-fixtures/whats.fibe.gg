@@ -271,7 +271,7 @@ fibe-tool-agents-send-message: Send one text message to an agent chat.
   web:   https://whats.fibe.gg/seed-skills/fibe-tool-agents-send-message.md
   local: ./seed-skills/fibe-tool-agents-send-message.md
 
-fibe-tool-agents-start-chat: Start or reconnect an agent chat on the current Host.
+fibe-tool-agents-start-chat: Start or reconnect an agent chat on host_id_or_name, or on the current Host.
   web:   https://whats.fibe.gg/seed-skills/fibe-tool-agents-start-chat.md
   local: ./seed-skills/fibe-tool-agents-start-chat.md
 
@@ -303,7 +303,7 @@ fibe-tool-find-github-repos: Search Personal installations or a selected verifie
   web:   https://whats.fibe.gg/seed-skills/fibe-tool-find-github-repos.md
   local: ./seed-skills/fibe-tool-find-github-repos.md
 
-fibe-tool-get-github-token: Get the server-provided GitHub credential for an authorized repository.
+fibe-tool-get-github-token: Request a GitHub credential for the named repository. The server selects the credential.
   web:   https://whats.fibe.gg/seed-skills/fibe-tool-get-github-token.md
   local: ./seed-skills/fibe-tool-get-github-token.md
 
@@ -387,7 +387,7 @@ fibe-tool-playgrounds-wait: Block and poll until a playground reaches a specifie
   web:   https://whats.fibe.gg/seed-skills/fibe-tool-playgrounds-wait.md
   local: ./seed-skills/fibe-tool-playgrounds-wait.md
 
-fibe-tool-repo-status-check: Check Git repository access and readiness for the configured installation.
+fibe-tool-repo-status-check: Verify repository readiness. Results describe repository access and may include runtime writability or fork and mirror guidance.
   web:   https://whats.fibe.gg/seed-skills/fibe-tool-repo-status-check.md
   local: ./seed-skills/fibe-tool-repo-status-check.md
 

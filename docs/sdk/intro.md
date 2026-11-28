@@ -1,6 +1,6 @@
 ---
 title: The Fibe SDK
-description: Released SDK v0.3.3 CLI, Go library, and MCP client entry points for self-hosted Fibe installations.
+description: CLI, Go library and MCP entry points for self-hosted Fibe installations.
 slug: /sdk/intro
 sidebar_position: 1
 sidebar_label: Overview
@@ -8,13 +8,13 @@ image: /img/og/sdk-intro.png
 keywords: [Fibe SDK, fibe CLI, MCP server, Go library, automation, AI agent]
 ---
 
-The released Fibe SDK v0.3.3 provides a Go binary with CLI, library, and MCP entry points. Its available operations are defined by that release; the native server OpenAPI document is the authoritative inventory of server endpoints.
+The Fibe SDK provides a Go library and a binary that runs as a CLI or an MCP server. The server OpenAPI document lists the available API endpoints.
 
 - **CLI**: you, at a terminal. `fibe playgrounds list`, `fibe agent chat`, `fibe tasks trigger`.
 - **Go library**: programs you write in Go that embed Fibe directly. Automate deployments, build a custom dashboard, write a control plane.
 - **MCP server**: AI agents (Claude Code, Cursor, Antigravity, anything that speaks the Model Context Protocol). Agents call `fibe_*` tools and Fibe responds.
 
-The CLI, library, and MCP server are entry points to the released client. Their operation set and behavior are versioned with SDK v0.3.3 and are not a guarantee that every native server workflow is available.
+The CLI, library, and MCP server are entry points to the released client. Each SDK release defines its operation set and behavior. Check the server contract for workflow support.
 
 ## When to use which mode
 
@@ -27,7 +27,7 @@ The CLI, library, and MCP server are entry points to the released client. Their 
 | Automating a self-hosted installation | The CLI or Go library with a scoped API key |
 
 :::info Released client scope
-The SDK v0.3.3 release is a separate API consumer. A command or MCP tool existing in the client does not mean the corresponding native server workflow is available or qualified. Check the server OpenAPI contract and use `fibe --help` for the released command set.
+The SDK is a separate API consumer. A command or MCP tool existing in the client does not mean the corresponding native server workflow is available or qualified. Check the server OpenAPI contract and use `fibe --help` for the released command set.
 :::
 
 ## The 60-second tour
@@ -66,7 +66,7 @@ So the SDK is what gets you those resources from a script, an agent, or a CI job
 fibe <resource> <action> [flags]
 ```
 
-The released command tree is versioned with SDK v0.3.3. Run `fibe --help` or `fibe <resource> --help` to see its actual commands and options; do not infer server support from the command name alone.
+The command tree is versioned with the SDK. Run `fibe --help` or `fibe <resource> --help` to see its actual commands and options; do not infer server support from the command name alone.
 
 Read on: [Install the CLI](/sdk/install/), [Authentication](/sdk/authentication/), [CLI reference](/sdk/cli-reference/).
 
@@ -79,7 +79,7 @@ client := fibe.NewClient(fibe.WithAPIKey(os.Getenv("FIBE_API_KEY")))
 pg, _ := client.Playgrounds.Create(ctx, &fibe.PlaygroundCreateParams{Name: "demo", SpecIdentifier: "5"})
 ```
 
-The package exposes typed client methods for the resources included in SDK v0.3.3. Exact signatures and behavior are release-specific; see the package documentation and compare each operation with the native OpenAPI contract.
+The package exposes typed client methods for the resources included in the installed SDK version. Exact signatures and behavior are release-specific; see the package documentation and compare each operation with the native OpenAPI contract.
 
 Read on: [Go library](/sdk/go-library/).
 
@@ -90,7 +90,7 @@ fibe mcp serve                       # see the installed client help for transpo
 fibe mcp install --client claude-code
 ```
 
-The released binary can also serve MCP. Its exact transport and tool surface are defined by SDK v0.3.3. See the [Tools catalog](/sdk/tools-catalog/) and verify server-side support in the installation OpenAPI document.
+The CLI can also serve MCP. See [Runtime edition discovery](/sdk/mcp-server/#runtime-edition-discovery) for how it adapts the tool list to the API target.
 
 Read on: [MCP server](/sdk/mcp-server/), [Tools catalog](/sdk/tools-catalog/).
 

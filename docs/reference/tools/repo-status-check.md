@@ -1,6 +1,6 @@
 ---
 title: "Repo Status Check"
-description: "Check Git repository access and readiness for the configured installation."
+description: "Verify repository readiness. Results describe repository access and may include runtime writability or fork and mirror guidance."
 slug: /reference/tools/repo-status-check
 sidebar_label: "Repo Status Check"
 image: /img/og/reference-tools-repo-status-check.png
@@ -9,9 +9,9 @@ tags: ["reference", "tool", "tool"]
 format: md
 ---
 
-Check Git repository access and readiness for the configured installation.
+Verify repository readiness. Results describe repository access and may include runtime writability or fork and mirror guidance.
 
-This guide uses the released SDK **v0.3.3** input contract. The installation’s Native API routes and authorization determine which server operations are available.
+This guide uses the released SDK **v0.3.13** input contract. The installation’s Native API routes and authorization determine which server operations are available.
 
 ## Inputs
 
