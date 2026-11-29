@@ -66,5 +66,5 @@ for (const file of [...paths].sort()) {
   entries.push({path: file, disposition: changed ? (previous ? 'updated' : 'added') : 'retained', sha256: createHash('sha256').update(bytes).digest('hex'), review});
 }
 const summary = Object.fromEntries(['updated', 'added', 'retained', 'removed'].map(key => [key, entries.filter(entry => entry.disposition === key).length]));
-fs.writeFileSync(path.join(root, 'content-review.json'), JSON.stringify({reviewed_at: sources.reviewed_at, source_checkout: base, sources, summary, files: entries, generated_review_outputs: ['CONTENT-REVIEW.md', 'content-review.json'], qualification: 'Individual content review plus structural/source checks; no Native runtime qualification.'}, null, 2) + '\n');
+fs.writeFileSync(path.join(root, 'content-review.json'), JSON.stringify({reviewed_at: sources.reviewed_at, source_checkout: base, sources, summary, files: entries, generated_review_outputs: ['content-review.json'], qualification: 'Individual content review plus structural/source checks; no Native runtime qualification.'}, null, 2) + '\n');
 console.log(JSON.stringify({files: entries.length, ...summary}));

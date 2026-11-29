@@ -1,14 +1,15 @@
 # Native FIBE public guide
 
 Source for [whats.fibe.gg](https://whats.fibe.gg), the Native self-hosted FIBE guide
-and public product skills. The application is Rust and SQLite with durable native
-jobs and a React UI, distributed as one application image. Operators supply their
-own installation URL, Hosts and optional integrations.
+and public product skills. Each edition distributes the Rust API and React UI
+in one application image. Community uses SQLite. Enterprise uses PostgreSQL,
+Redis and S3. Operators supply their own installation URL, Hosts and integrations.
 
 ## Content authority
 
-[content-sources.json](content-sources.json) records the exact API and UI commits
-reviewed on November 2, 2026, and the released SDK consumer version. Current product
+[content-sources.json](content-sources.json) records the reviewed API and UI
+commits and the selected released SDK. [content-review.json](content-review.json)
+records dispositions and file hashes from the original Native content review. Current product
 vocabulary is Host, Spec, Repository, Team, Task, Agent, Library, Audit Logs and
 long-running Playground. Owner-scoped quotas and access controls are part of the product.
 
@@ -32,8 +33,9 @@ npm run check-candidate
 ```
 
 `npm run build` fails on broken links. It also generates search, LLM documents and
-per-page social cards. The established CSS, component classes, icons and layouts
-are retained during this content refresh.
+per-page social cards. The candidate check verifies canonical routes, Native
+contract digests and generated mirrors. Example schema checks establish shape.
+Provider, Host and application behavior require their own runtime checks.
 
 ## Refresh committed Native contracts
 
@@ -90,7 +92,6 @@ notes in `source-contracts/sdk/tool-guidance.json` before building.
 - `static/llm-skills.txt`: deterministic public skills index; raw Markdown mirrors
   are generated locally under `static/skills/` and `static/seed-skills/`.
 - `plugins/`: search-adjacent LLM text and social-card generation.
-- `CONTENT-REVIEW.md`: review scope, checks and preserved non-content files.
 
 ## Publication
 
