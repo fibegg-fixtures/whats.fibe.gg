@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /** Record every file in the content refresh, including deliberately retained styles. */
 import assert from 'node:assert/strict';
-import {execFileSync} from 'node:child_process';
+import {execFileSync, spawnSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -29,6 +29,14 @@ for (const file of ['.audit-guides.json', '.audit-skills.json']) {
 const paths = new Set(git('ls-files', '-z', '--cached', '--others', '--exclude-standard').toString().split('\0').filter(Boolean));
 const oldPaths = new Set(git('ls-tree', '-r', '--name-only', '-z', base).toString().split('\0').filter(Boolean));
 for (const file of oldPaths) paths.add(file);
+const references = [...paths].filter(file => file.startsWith('docs/reference/'));
+const ignored = spawnSync('git', ['check-ignore', '--no-index', '-z', '--stdin'], {
+  cwd: root,
+  input: references.map(file => file + '\0').join(''),
+  encoding: 'utf8',
+});
+assert(ignored.status === 0 || ignored.status === 1, ignored.stderr || ignored.error?.message);
+for (const file of ignored.stdout.split('\0')) paths.delete(file);
 for (const file of ['CONTENT-REVIEW.md', 'content-review.json']) paths.delete(file);
 const entries = [];
 for (const file of [...paths].sort()) {

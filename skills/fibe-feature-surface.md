@@ -19,7 +19,7 @@ Repositories provide source code and Compose files. A Spec describes the environ
 
 Choose a Playground for an environment that should stay available. Choose a Task for work expected to finish, such as a test or a scheduled operation. Both run against a Host; use the resource's own status and logs to understand what happened.
 
-Compose services communicate over their Compose network. Fibe's supported service labels describe routing and other Fibe-specific behavior. The [Compose schema](../reference/json-schema.md) and [label guide](reference-fibe-labels.md) are the source of truth for accepted fields.
+Compose services communicate over their Compose network. Fibe's supported service labels describe routing and other Fibe-specific behavior. The [Compose schema](https://whats.fibe.gg/reference/json-schema/) and [label guide](reference-fibe-labels.md) are the source of truth for accepted fields.
 
 ## Teams, Agents, and Library
 

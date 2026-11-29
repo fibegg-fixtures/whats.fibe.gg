@@ -9,11 +9,17 @@ const SKILLS_SRC = path.join(ROOT, 'skills');
 const SEED_SRC = path.join(ROOT, 'seed-skills');
 const DST = path.join(ROOT, 'docs', 'reference');
 const TOOLS_DST = path.join(DST, 'tools');
+const GENERATED = 'generated_by: sync-skills.mjs';
 
-fs.mkdirSync(DST, {recursive: true});
-
-fs.rmSync(TOOLS_DST, {recursive: true, force: true});
-fs.mkdirSync(TOOLS_DST, {recursive: true});
+for (const dir of [DST, TOOLS_DST]) {
+  fs.mkdirSync(dir, {recursive: true});
+  for (const entry of fs.readdirSync(dir, {withFileTypes: true})) {
+    if (!entry.isFile() || !entry.name.endsWith('.md')) continue;
+    const file = path.join(dir, entry.name);
+    const frontmatter = fs.readFileSync(file, 'utf8').match(/^---\n([\s\S]*?)\n---\n?/);
+    if (frontmatter?.[1].split('\n').includes(GENERATED)) fs.unlinkSync(file);
+  }
+}
 
 function parseFrontmatter(source) {
   const m = source.match(/^---\n([\s\S]*?)\n---\n?/);
@@ -107,6 +113,7 @@ function transform(file, src, info) {
     `keywords: [${keywordParts.map(yq).join(', ')}]`,
     `tags: [${tags.map(yq).join(', ')}]`,
     'format: md',
+    GENERATED,
     '---',
   ].join('\n');
 
@@ -125,20 +132,27 @@ function listMd(dir) {
   return fs.readdirSync(dir).filter((f) => f.endsWith('.md') && f !== 'README.md');
 }
 
+function writePage(file, sourceDir) {
+  const info = route(file, sourceDir);
+  if (fs.existsSync(info.dstPath)) {
+    throw new Error(`Refusing to overwrite a reference page that is not generated: ${info.dstPath}`);
+  }
+  fs.writeFileSync(info.dstPath, transform(file, sourceDir, info));
+  return info;
+}
+
 let skillsCount = 0;
 let toolsCount = 0;
 let foundationsCount = 0;
 let otherSeedCount = 0;
 
 for (const file of listMd(SKILLS_SRC)) {
-  const info = route(file, SKILLS_SRC);
-  fs.writeFileSync(info.dstPath, transform(file, SKILLS_SRC, info));
+  writePage(file, SKILLS_SRC);
   skillsCount++;
 }
 
 for (const file of listMd(SEED_SRC)) {
-  const info = route(file, SEED_SRC);
-  fs.writeFileSync(info.dstPath, transform(file, SEED_SRC, info));
+  const info = writePage(file, SEED_SRC);
   if (info.category === 'Tool') toolsCount++;
   else if (info.category === 'Foundation') foundationsCount++;
   else otherSeedCount++;

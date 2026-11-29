@@ -51,7 +51,7 @@ The selected owner scopes the resources and access. A Team is a shared owner; pe
 
 ## Compose and service routing
 
-Fibe Specs use Compose-based service definitions with Fibe configuration layered onto the Compose document. Consult the current [Fibe Compose schema](../reference/json-schema.md) and [label reference](reference-fibe-labels.md) for supported fields. Keep service-to-service traffic on the Compose network. Configure user-facing routes with the supported Fibe labels rather than relying on host port bindings.
+Fibe Specs use Compose-based service definitions with Fibe configuration layered onto the Compose document. Consult the current [Fibe Compose schema](https://whats.fibe.gg/reference/json-schema/) and [label reference](reference-fibe-labels.md) for supported fields. Keep service-to-service traffic on the Compose network. Configure user-facing routes with the supported Fibe labels rather than relying on host port bindings.
 
 ## Related skills
 
