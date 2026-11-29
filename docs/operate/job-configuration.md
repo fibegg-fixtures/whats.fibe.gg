@@ -7,16 +7,17 @@ image: /img/og/operate-job-configuration.png
 keywords: [job_mode, task, watched service, job result, ttl]
 ---
 
-Job-mode templates run as one-shot Tasks. Use them for tests, backups, data syncs, migrations, report generation, and other work that should finish.
+Enterprise job-mode templates run as one-shot Tasks. Use them for tests, backups,
+data syncs, migrations, report generation, and other work that should finish.
 
 ## Required settings
 
-A job-mode template needs both pieces:
-
-- `x-fibe.gg.metadata.job_mode: true`
-- `fibe.gg/job_watch: "true"` on at least one service
-
-The watched service is the service whose exit status defines the result. Use a command that exits when the work is done. Do not watch a dev server, `sleep` loop, or process supervisor.
+Set `x-fibe.gg.metadata.job_mode: true`. Mark each service whose exit defines
+the result with `fibe.gg/job_watch: "true"` and give it a command that finishes.
+When a job-mode Spec has any explicit watch flags, only the services set to
+`true` are watched. With no flags, all services in the Spec are watched. Use
+explicit flags when the Task has long-running helpers. A normal Task trigger
+refuses a selection with no watched service.
 
 ## Result rules
 

@@ -18,11 +18,9 @@ The API contract includes resource routes for Hosts, Repositories, Specs, Playgr
 
 ## Compose and Spec configuration
 
-Fibe adds a supported label namespace to Compose service definitions. The Native parser recognizes these 21 labels:
-
-`repo_url`, `source_mount`, `job_watch`, `dockerfile`, `env_file`, `start_command`, `port`, `visibility`, `production`, `zerodowntime`, `branch`, `subdomain`, `path_rule`, `build_target`, `build_args`, `healthcheck_path`, `healthcheck_interval`, `healthcheck_timeout`, `healthcheck_retries`, and `healthcheck_start_period`.
-
-Unknown labels in the configured Fibe namespace fail parsing. Fibe validates values and cross-field rules before generating runtime Compose. Use the [label guide](/reference/reference-fibe-labels) for examples and the [versioned schema](https://whats.fibe.gg/schemas/fibe-compose.v1.schema.json) for the accepted shape.
+Fibe validates `fibe.gg/` labels and cross-field rules before generating
+runtime Compose. Unknown labels in this namespace fail parsing.
+[Supported labels and schema](/reference/json-schema/#supported-label-set)
 
 Compose variables are declared under `x-fibe.gg.variables` and can bind values to YAML paths. Native validation checks variable names, references, defaults, and target service paths. See [template variables](/reference/reference-template-variables) and the [validation pipeline](/reference/reference-validation-pipeline).
 
@@ -50,10 +48,12 @@ Hosts are configured by the installation operator. The API provides Host connect
 
 ## Audit and authorization
 
-The Native API exposes read operations for Audit Logs. Access to resources is checked against their personal or Team owner. A resource identifier alone does not grant access; use credentials authorized for the owner and operation.
+Enterprise exposes read operations for Audit Logs. Access to resources follows
+their Personal or Team ownership. Use credentials authorized for the owner and
+operation.
 
 ## Contract pins and evidence
 
-The source manifest pins the API and UI revisions reviewed for this reference. The consumer SDK release is separately identified there as v0.3.3. No released-consumer tool conformance is implied by the published source contracts.
-
-For the full service label semantics, see [Fibe labels](/reference/reference-fibe-labels). For public guides corresponding to built-in tools, see [tool references](/reference/tools/tools-catalog).
+The source manifest records the reviewed API and UI revisions and the SDK
+release used by the tool guides. Consumer runtime results are verified
+separately. [Source manifest](https://whats.fibe.gg/content-sources.json) · [SDK tool catalog](/sdk/tools-catalog/)

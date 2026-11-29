@@ -63,11 +63,8 @@ Schema validation catches malformed Compose shape and invalid Fibe-specific valu
 
 ## Supported label set
 
-The Native Compose label parser recognizes 21 Fibe labels:
-
-`repo_url`, `source_mount`, `job_watch`, `dockerfile`, `env_file`, `start_command`, `port`, `visibility`, `production`, `zerodowntime`, `branch`, `subdomain`, `path_rule`, `build_target`, `build_args`, `healthcheck_path`, `healthcheck_interval`, `healthcheck_timeout`, `healthcheck_retries`, and `healthcheck_start_period`.
-
-For meanings, defaults, and examples, see [Fibe labels](/reference/reference-fibe-labels). The schema file remains authoritative for accepted field shapes.
+The versioned schema defines the supported `fibe.gg/` labels and their accepted
+values. [Label meanings, defaults and examples](/reference/reference-fibe-labels/)
 
 ## Variables
 

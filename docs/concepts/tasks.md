@@ -7,7 +7,8 @@ image: /img/og/concepts-tasks.png
 keywords: [Task, job mode, scheduled job, cron, VCS trigger, CI, Job ENV, watched service]
 ---
 
-A **Task** is a one-shot Compose run with services, logs, and a terminal. Each service gets one replica, does not restart after exit, and watched-service exit codes decide success.
+An Enterprise **Task** is a one-shot Compose run with services, logs, and a
+terminal. Watched-service exit codes decide success.
 
 Use Tasks for **work that should finish**: tests, migrations, backups, scheduled jobs, CI.
 
@@ -31,11 +32,9 @@ Use a Task for finite work and a [Playground](/concepts/playgrounds/) for long-r
 
 ## How a Task decides success
 
-Mark one service as the **watched service** with `fibe.gg/job_watch: "true"`. Its exit defines the result. Zero = success. Non-zero = failure.
-
-Repository-backed services are watched automatically. Add `fibe.gg/job_watch` to plain-image services or set it to `"false"` to exclude a repository-backed helper. Every watched service must exit 0.
-
-Supporting services (databases, caches, queues) start alongside. When the watched service exits, Fibe stops them.
+Mark each service whose exit determines the outcome with `fibe.gg/job_watch: "true"`.
+Every watched service must exit 0. The example watches the test process and runs
+PostgreSQL as a helper. [Watch selection and results](/operate/job-configuration/#required-settings)
 
 After cleanup, the Task record keeps its status, watched-service exit codes, and the last 5,000 log lines from each watched service. Terminal lifecycle status alone does not mean success; the saved result and exit codes decide it. Removing or expiring the Task also removes this record.
 
@@ -70,17 +69,8 @@ x-fibe.gg:
 
 ## What Fibe applies
 
-Fibe applies one-shot rules. You don't write these:
-
-- Every service set to **one replica**.
-- Every service set to `restart: no`.
-- Routing and exposure labels removed: a Task never gets a URL. Fibe's own bookkeeping labels stay on the containers as run metadata.
-- Routing labels such as `fibe.gg/port` are stripped before launch.
-
-What you write:
-
-- A service that **actually exits** when done. No idle loops, no `sleep infinity`.
-- The watched-service marker on the one whose exit decides the outcome.
+Fibe starts one replica per service, disables restarts and strips routing
+labels. Job cleanup stops the supporting services. [Runtime rules](/operate/job-configuration/#runtime-behavior)
 
 ## Plain Compose locally
 

@@ -48,4 +48,7 @@ Each group uses the OpenAPI contract for the pinned native API identity. The ref
 
 ## SDK and tool coverage
 
-The released Fibe SDK v0.3.3 is a separate consumer of the API. Its CLI and MCP commands are not proof that every server operation or workflow is supported or qualified by that release. Check `fibe --help`, `fibe doctor`, and the tool-specific documentation for the released client's available surface. For an operation the client does not expose, use the native OpenAPI contract directly with a properly scoped credential.
+Use `fibe --help`, `fibe doctor`, and the tool documentation to check what the
+installed CLI and MCP client expose. For direct API calls, use the installation's
+OpenAPI contract and a credential scoped to the operation. The source manifest
+records the SDK release used by this guide. [Source manifest](https://whats.fibe.gg/content-sources.json)

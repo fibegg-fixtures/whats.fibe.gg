@@ -15,36 +15,9 @@ The default. Just expose your services with `fibe.gg/port` and they stay up unti
 
 ## Task (one-shot)
 
-Required pieces:
-
-- `x-fibe.gg.metadata.job_mode: true`
-- A watched service. Dynamic source-backed services are watched by default in job mode unless they set `fibe.gg/job_watch: "false"`; static services need `fibe.gg/job_watch: "true"`.
-
-Task rules Fibe enforces for you:
-
-- Routing labels such as `fibe.gg/port`, `fibe.gg/visibility`, and `fibe.gg/subdomain` are stripped before launch: a Task isn't there to serve traffic.
-- Every service is forced to one replica and not to restart.
-- Watched services must actually exit (don't run a dev server or sleep loop).
-- The Task succeeds when every watched service exits with status zero; non-zero on any watched service fails the run.
-- A Task with no watched service, or with watched services that never exit, fails by timing out rather than at template validation time.
-
-```yaml
-services:
-  test:
-    image: node:22
-    working_dir: /app
-    labels:
-      fibe.gg/repo_url: https://github.com/owner/repo
-      fibe.gg/start_command: npm test
-      fibe.gg/job_watch: "true"
-      fibe.gg/production: "false"
-
-x-fibe.gg:
-  metadata:
-    description: "Run npm test against the repo"
-    category: "CI"
-    job_mode: true
-```
+Use an Enterprise Task for work that exits, such as tests or migrations. Enable
+`x-fibe.gg.metadata.job_mode` and explicitly select the services whose exit codes
+determine the result. [Watch selection and runtime rules](/operate/job-configuration/#required-settings) · [Minimal example](/operate/job-configuration/#minimal-example)
 
 ## Scheduled (cron)
 

@@ -30,7 +30,7 @@ The Native Compose label prefix is `fibe.gg/`. Unknown labels in this namespace 
 | `fibe.gg/healthcheck_start_period` | duration | `30s` when zero-downtime generates a healthcheck | custom zero-downtime timing |
 | `fibe.gg/build_target` | Dockerfile stage name | unset | multi-stage build |
 | `fibe.gg/build_args` | comma-separated `KEY=value` pairs | unset | build needs `--build-arg` |
-| `fibe.gg/job_watch` | `true` / `false` | `false` | watched-exit job-mode service |
+| `fibe.gg/job_watch` | `true` / `false` | unset | explicitly select watched service exits in an Enterprise Task |
 
 Any of the above values may contain a `$$var__NAME` interpolation, but use inline syntax only for fragments. If the whole label value is launch-time variable driven, keep a concrete local placeholder and bind the variable through `x-fibe.gg.variables.<NAME>.path`. See [reference-template-variables](reference-template-variables.md).
 

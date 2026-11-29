@@ -5,12 +5,16 @@ description: "Use to convert a Docker Compose template into a Fibe job-mode temp
 
 # Mode: job-mode templates (Tasks)
 
-A Task is a job-mode Playground: it starts, runs the watched service(s) to completion, and tears itself down. Use for CI test runs, migrations, scheduled backups, one-shot data jobs.
+An Enterprise Task runs the watched services in a job-mode Playground and
+cleans up the runtime after recording the result. Use Tasks for CI, migrations,
+scheduled backups and one-shot data jobs.
 
 ## Required pieces
 
 1. **Metadata job flag**: `x-fibe.gg.metadata.job_mode: true`.
-2. **Watched service**: `fibe.gg/job_watch: "true"` on at least one service. Its exit code decides success/failure.
+2. **Watch selection**: mark each service whose exit determines the result
+   with `fibe.gg/job_watch: "true"`. Explicit flags select only the services
+   set to `true`. With no flags the Spec watches all services.
 
 Optional but recommended:
 - `x-fibe.gg.metadata.description`, `category`: for clarity.
@@ -180,7 +184,9 @@ services:
 
 ## Pitfalls
 
-- **Setting only one of `job_mode: true` / `job_watch`**: without `job_mode`, the `job_watch` label is ignored and the template stays long-running. Without an explicit watched service, source-backed services are watched by default; validation rejects templates with nothing to watch. Set `fibe.gg/job_watch: "false"` to exclude a source-backed service.
+- Enable `job_mode` for finite work and mark the services to watch explicitly
+  when long-running helpers are present. A normal Task trigger refuses an empty
+  watch selection. [Job configuration](/operate/job-configuration/#required-settings)
 - **Watched service that doesn't exit** (e.g. starts a dev server): job never finishes. Watched services MUST exit.
 - **Setting `fibe.gg/port` on a job service**: no public route is created; the label is stripped before launch. Remove it for clarity.
 - **`container_name:`, `ports:`, `restart: always`**: silently overridden, but misleading. Remove for clarity.
