@@ -47,7 +47,7 @@ The app must:
 1. **Bind on `0.0.0.0`**, not localhost.
 2. **Run a watch/dev process** (Vite, webpack-dev-server, nodemon, Rails `bin/dev`, `flask --debug run`, `uvicorn --reload`).
 3. **Listen on the port from `fibe.gg/port`.**
-4. **Allow the public Fibe host** when the framework validates hosts (Vite 6+ needs `server.allowedHosts: true`).
+4. **Allow the Playground hostname** when the framework validates hosts.
 5. **Watch the mounted source path** (some watchers need polling enabled when filesystem events don't cross the bind mount: e.g. `CHOKIDAR_USEPOLLING=true` for Node).
 6. **Keep `node_modules` / `__pycache__` / `tmp` / `Gemfile.lock`-derived dirs OUT of the source tree mounted from the repo**: they live in container-only volumes.
 
@@ -113,19 +113,8 @@ For Ruby/Rails, gems live inside the image (or in a separate volume); never bind
 
 ## Vite-specific note
 
-Vite 6+ validates `Host:` headers. Behind Fibe/Traefik you'll see `Invalid Host header` 403 unless:
-
-```js
-// vite.config.js
-export default {
-  server: {
-    host: '0.0.0.0',
-    allowedHosts: true,         // or: ['my-subdomain.<root-domain>']
-  },
-};
-```
-
-For SPA dev templates this is mandatory.
+Add the Playground's exact hostname to Vite's `server.allowedHosts`.
+See the [Vite configuration example](playbook-nodejs-dev.md#vite-specific-essential-for-vite-6).
 
 ## Production mode (no source mount)
 

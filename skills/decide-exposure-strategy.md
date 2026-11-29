@@ -112,7 +112,8 @@ A service exposed via Fibe must bind `0.0.0.0` inside the container. `localhost`
 | FastAPI/uvicorn | `uvicorn app:main --host 0.0.0.0` |
 | Flask dev | `flask run --host 0.0.0.0` |
 
-Vite 6+ additionally needs `server.allowedHosts: true` or the explicit Fibe host in config: otherwise the browser gets `Invalid Host header`.
+For Vite, add the Playground hostname to
+[`server.allowedHosts`](playbook-nodejs-dev.md#vite-specific-essential-for-vite-6).
 
 ## Step 7: Do not route with Compose `ports:`
 

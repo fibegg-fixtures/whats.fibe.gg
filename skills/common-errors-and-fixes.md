@@ -29,11 +29,15 @@ Some signals change behavior even when no explicit error is raised:
 - **Source mode is inferred from structure**
   `build:` requires `fibe.gg/repo_url`; a repository-backed service requires an absolute Compose `working_dir`.
 
+- **Fibe reads labels before the service starts**
+  Use template inputs for label values that vary by launch. Environment values
+  that exist only inside the running container cannot configure these labels.
+
 ## Schema and label-parser errors
 
 ### `Service '<n>': unknown label '<key>'`
 
-You wrote a label under `fibe.gg/` that isn't in the whitelist. The 21 supported labels are listed in [reference-fibe-labels](reference-fibe-labels.md).
+Look up supported labels in [reference-fibe-labels](reference-fibe-labels.md).
 
 **Fix:** Remove the unknown label, or rename to a supported one. Non-`fibe.gg/` labels (`traefik.enable: "true"`, `com.example.owner`) pass through.
 
@@ -233,6 +237,8 @@ Possible causes:
 - `enabled: false`: set to `true`.
 - The Repository doesn't have a webhook installed (GitHub app missing / Gitea token missing).
 - The event type doesn't match (PR event when you're pushing to the branch).
+- A matching event arrived while the target Host was inactive. Fibe disables
+  the trigger in this case. Re-enable it after the Host recovers.
 
 **Fix:** Inspect Repository webhooks via Fibe MCP; check the event type spelling.
 
@@ -256,7 +262,22 @@ Compose expands environment references before creating containers. Raw generated
 
 The watched service isn't exiting (started a dev server, sleep loop, etc.).
 
-**Fix:** Use a command that exits when work is done. `fibe.gg/job_watch: "true"` watches exit code.
+**Fix:** Use a command that exits when work is done. Mark it with
+`fibe.gg/job_watch: "true"`. See [job configuration](/operate/job-configuration/)
+for completion timeouts.
+
+### Build timed out in the building state
+
+Fibe marks source builds stuck in the building state for more than 45 minutes
+as timed out. Check the retained build log for a slow image pull or a large
+build context. Reduce the image or context when the log identifies it as the
+cause, then retry.
+
+### Container image upgrade broke its volume
+
+Check the old and new image versions for a storage format change. Restore the
+matching pre-upgrade data and image if needed. Pin a compatible image version
+and follow the application's data migration procedure before upgrading again.
 
 ### Long-running template gets `restart: "no"` and `replicas: 1`
 
@@ -274,9 +295,8 @@ Container binds `localhost:PORT`, not `0.0.0.0:PORT`.
 
 ### Vite returns `Invalid Host header`
 
-Vite 6+ rejects unknown hosts.
-
-**Fix:** Set `server.allowedHosts: true` in `vite.config.js`. See [playbook-nodejs-dev](playbook-nodejs-dev.md).
+Add the Playground's hostname to `server.allowedHosts` in `vite.config.js`.
+See the [Vite example](playbook-nodejs-dev.md#vite-specific-essential-for-vite-6).
 
 ### Healthcheck endpoint returns 200 too early
 

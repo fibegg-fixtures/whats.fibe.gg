@@ -40,13 +40,15 @@ verifies canonical routes, Native contract digests and generated mirrors.
 Example schema checks establish shape. Provider, Host and application behavior
 require their own runtime checks.
 
-## Refresh committed Native contracts
+## Reproduce the reviewed Native contract snapshot
 
-Set `FIBE_API_PATH` to the checkout containing the API revision in
-`content-sources.json` before running these import commands. The current pin
-uses the archived monolithic API. The importers read its committed objects
-without switching, building or modifying the checkout. Site builds use the
-committed snapshots and can run without an API checkout.
+The published snapshot derives from the historical API revision in
+`content-sources.json`. For reproduction, set `FIBE_API_PATH` to the
+archived checkout containing that object. The importers read its committed
+objects. Ordinary site builds use the committed snapshots and need no API
+checkout. Current edition contracts live in the Community and Enterprise
+repositories. Publishing newer contract bytes requires reviewing the public
+projection against those contracts.
 
 ```sh
 npm run import-native-contracts

@@ -30,6 +30,11 @@ Fibe polls watched services until they finish:
 
 Fibe stores the per-service exit code, completion time, and log tail in the job result so you can inspect the run after runtime containers are cleaned up.
 
+The default completion budget is 1,440 observations at 10-second intervals.
+Operators can change the poll interval and count. When a watched service
+doesn't finish within the budget, the Task fails and schedules runtime
+cleanup. Make the watched command exit or split the work into shorter runs.
+
 ## Runtime behavior
 
 For job-mode templates, Fibe applies runtime-safe defaults:

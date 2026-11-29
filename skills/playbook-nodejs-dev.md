@@ -97,18 +97,20 @@ The recommended pattern is:
 
 ## Vite-specific (essential for Vite 6+)
 
-Vite 6 added `server.allowedHosts` and rejects unknown hosts. Behind Fibe/Traefik, the request arrives with the Host subdomain as `Host`, and Vite returns 403. Add to `vite.config.js`:
+Vite checks the hostname forwarded to the development server. Set
+`server.allowedHosts` to the Playground hostname or custom domain you
+control. For example, in `vite.config.js`:
 
 ```js
 export default {
   server: {
     host: '0.0.0.0',
-    allowedHosts: true,    // or list specific hosts
+    allowedHosts: ['dev.example.com'],
   },
 };
 ```
 
-Without this, the container is reachable but the browser sees `Invalid Host header`.
+Use the hostname without a scheme or port. See [Vite's allowed host settings](https://vite.dev/config/server-options#server-allowedhosts).
 
 ## Framework variants
 
@@ -224,7 +226,7 @@ x-fibe.gg:
 
 - **`node_modules` committed to repo**: clone pulls them; volume layers underneath; old versions stick around. Always `.gitignore`.
 - **No `0.0.0.0` bind**: container appears running, requests hang. Always add `--host 0.0.0.0` to dev command.
-- **Vite 6+ without `allowedHosts`**: 403 from Vite. Set `allowedHosts: true` in `vite.config.js`.
+- **Vite returns 403 for an unknown Host**. Add the exact Playground hostname to `server.allowedHosts`.
 - **Dockerfile not needed for image-based dev services**: a dev service that declares `image:` and has no `build:` section needs no Dockerfile: the image provides the runtime and the source is cloned and mounted. A Dockerfile is only needed if the service has a `build:` section (production build workflow).
 - **Production mode with a development source bind**: production services preserve user-authored volumes but do not receive Core's generated `working_dir` bind. Use one mode or the other.
 - **`fibe.gg/start_command: npm start`** when `start` is a build, not a dev server: container exits. Use `npm run dev` or your actual watcher.
