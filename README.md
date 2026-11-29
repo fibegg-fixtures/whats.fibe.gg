@@ -8,10 +8,12 @@ Redis and S3. Operators supply their own installation URL, Hosts and integration
 ## Content authority
 
 [content-sources.json](content-sources.json) records the reviewed API and UI
-commits and the selected released SDK. [content-review.json](content-review.json)
-records dispositions and file hashes from the original Native content review. Current product
-vocabulary is Host, Spec, Repository, Team, Task, Agent, Library, Audit Logs and
-long-running Playground. Owner-scoped quotas and access controls are part of the product.
+commits and the selected released SDK. The initial Native content review's
+file dispositions and hashes are preserved in Git. [Original per-file review](https://github.com/fibegg-fixtures/whats.fibe.gg/blob/07e4d2ba0d803da7a8f3229e425534ade5be94a1/content-review.json)
+
+Current product vocabulary is Host, Spec, Repository, Team, Task, Agent,
+Library, Audit Logs and long-running Playground. Owner-scoped quotas and
+access controls are part of the product.
 
 Source inspection establishes documented behavior and available handlers; it does
 not establish passing provider, Host, Agent or browser workflows. Pages describe
