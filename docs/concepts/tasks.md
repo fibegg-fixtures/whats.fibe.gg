@@ -167,7 +167,10 @@ No wildcards. One Task per branch. Explicit configuration is clearer than wildca
 <details>
 <summary>Do triggered runs retry?</summary>
 
-No. Each delivered event starts one run. Redeliver it for another run. Set `max_retries` in `trigger_config` to cap repeated deliveries of the same event.
+Repeated deliveries can reuse an existing firing. For pull requests, a replay
+on the same branch with the same head commit reuses the original firing.
+`max_retries` limits requested CI retries. Temporary admission failures have
+their own retry handling.
 </details>
 
 <details>

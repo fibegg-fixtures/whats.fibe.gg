@@ -8,17 +8,15 @@ image: /img/og/sdk-go-library.png
 keywords: [fibe Go library, github.com/fibegg/sdk/fibe, retry, circuit breaker, idempotency, rate limit]
 ---
 
-The released Go package at `github.com/fibegg/sdk/fibe` provides typed client methods for the API operations included in SDK v0.3.3. Its available methods and behavior are release-specific; use the native OpenAPI contract to check for server routes outside that package.
-
-This page is the orientation. Per-method API docs live at [pkg.go.dev/github.com/fibegg/sdk/fibe](https://pkg.go.dev/github.com/fibegg/sdk/fibe).
+The `github.com/fibegg/sdk/fibe` package provides a typed client for the Fibe
+API. The examples use the release pinned by this guide. Check the installed
+server's OpenAPI document for its operation set. [Go package reference](https://pkg.go.dev/github.com/fibegg/sdk@v0.3.13/fibe)
 
 ## Install the library
 
 ```sh
-go get github.com/fibegg/sdk/fibe@v0.3.3
+go get github.com/fibegg/sdk/fibe@v0.3.13
 ```
-
-This is the released SDK version. Its API coverage is release-specific; consult the native OpenAPI document for server routes not exposed by this package.
 
 ## Construct a client
 
@@ -49,45 +47,24 @@ func main() {
 }
 ```
 
-Without explicit credentials, the client resolves credentials from its configured store for the selected API domain. It does not automatically inherit the CLI's active profile; pass the API key and domain explicitly when you need to match a CLI profile.
+Pass the API key and domain explicitly when matching a named CLI profile.
 
 ## Resource managers
 
-Each resource family hangs off the client:
-
-| Manager | Operates on |
-| --- | --- |
-| `client.Playgrounds` | Playgrounds (long-running environments) |
-| `client.Tasks` | One-shot job runs |
-| `client.Specs` | Launch blueprints |
-| `client.Agents` | Agents |
-| `client.ImportTemplates` | Catalog templates (plus `client.ImportTemplateVersions` for their versions) |
-| `client.Repositories` | Connected Git repositories |
-| `client.Hosts` | Docker hosts |
-| `client.Secrets` | Secret Vault entries |
-| `client.JobEnv` | Job ENV entries |
-| `client.APIKeys` | Your own API keys |
-| `client.WebhookEndpoints` | Outbound event subscriptions |
-| `client.Artefacts` | Generated outputs |
-| `client.Mutters` | Progress notes |
-| `client.Feedbacks` | Reviews on artefacts |
-| `client.AuditLogs` | Read-only history |
-| `client.Monitor` | Live event stream |
-
-The resource service provides typed `List`, `Get`, `GetByIdentifier`, `Create`, `Update` and `Delete` operations. Playground lifecycle operations use `Action` with `PlaygroundActionParams`, while `Status`, `WaitForStatus` and `LogsStream` observe the result. Exact signatures are defined by the v0.3.3 package documentation.
+Resources such as `client.Playgrounds`, `client.Tasks`, and `client.Agents`
+have their own methods and request types. Playground lifecycle operations use
+`Action` with `PlaygroundActionParams`. Use `Status`, `WaitForStatus`, or
+`LogsStream` to observe the result. [Client fields and methods](https://pkg.go.dev/github.com/fibegg/sdk@v0.3.13/fibe#Client)
 
 ## Failure handling
 
-The release documents these client behaviors; they do not establish that a native workflow is available:
+Use `WithTimeout`, `WithMaxRetries`, and `WithRetryDelay` to bound requests and
+retries. To retry the same mutation on an operation that supports idempotency,
+reuse the key supplied through `WithIdempotencyKey`. Use the SDK's error helpers
+to handle status codes and extract request IDs. Enable the library circuit
+breaker with `WithCircuitBreaker` when needed.
 
-- **Request timeout**: every request times out after 30 seconds by default; change it with `WithTimeout`.
-- **Automatic retry** is on by default for transient errors. The client retries 429, 500, 502, 503, and 504 responses up to three times with exponential backoff and full jitter (a random fraction of 500 ms × 2^attempt, capped at 30 s). A `Retry-After` header can override the backoff, subject to the client's 30-second cap. Network timeouts and cancelled contexts return immediately.
-- **Idempotency keys**: for safe re-tries of the same mutation, pass your own key: `ctx = fibe.WithIdempotencyKey(ctx, fibe.NewIdempotencyKey())`; the platform replays the cached response for 24 hours. Without one, each call gets a fresh key, so two separate `Create` calls create two resources.
-- **Circuit breaker** (opt-in; off by default in the library, on by default in the [MCP server](/sdk/mcp-server/)): `fibe.WithCircuitBreaker(fibe.DefaultBreakerConfig)` opens after 5 consecutive failures, so your program doesn't hammer a sick API. After 30s it goes half-open and lets 2 test requests through; the circuit closes after both succeed, and reopens if either fails.
-- **Rate-limit awareness**: when the server returns a rate-limit header, the client sleeps for the indicated retry-after window.
-- **Structured errors**: every error implements an interface that lets you ask `IsNotFound(err)`, `IsRateLimited(err)`, `RequestID(err)`, etc., instead of string-matching.
-
-You can tune these by passing options to `NewClient`. Example: a tighter retry policy for a CI runner that should fail fast:
+This client retries transient failures once with a bounded delay.
 
 ```go
 client := fibe.NewClient(
@@ -103,8 +80,8 @@ client := fibe.NewClient(
 ctx := context.Background()
 
 pg, err := client.Playgrounds.Create(ctx, &fibe.PlaygroundCreateParams{
-    Name:              "demo",
-    SpecID:        42,
+    Name:           "demo",
+    SpecID:         42,
     HostIdentifier: "1",
 })
 if err != nil { log.Fatal(err) }
@@ -121,6 +98,9 @@ for line := range client.Playgrounds.LogsStream(ctx, pg.ID, "web", nil) {
 ```
 
 ## Example: trigger a Task and report results
+
+Use an Enterprise job-mode Spec. Read the saved result after the Task reaches
+its terminal status.
 
 ```go
 task, err := client.Tasks.Trigger(ctx, &fibe.TaskTriggerParams{
@@ -144,26 +124,10 @@ log.Printf("job result: %+v", final.JobResult)
 
 ## Testing with `fibetest`
 
-The `github.com/fibegg/sdk/fibetest` package ships an in-process mock HTTP server with canned responses for the standard endpoints, plus per-route interceptors for table-driven tests. Use it to test code that calls the SDK without touching a real Fibe.
-
-```go
-import "github.com/fibegg/sdk/fibetest"
-
-func TestMyFlow(t *testing.T) {
-    mock := fibetest.NewMockServer()
-    defer mock.Close()
-    mock.Interceptors["/api/playgrounds/12"] = func(w http.ResponseWriter, r *http.Request) {
-        w.Header().Set("Content-Type", "application/json")
-        io.WriteString(w, `{"id":12,"name":"demo","status":"running"}`)
-    }
-
-    client := fibe.NewClient(fibe.WithDomain(mock.Domain()))
-    pg, _ := client.Playgrounds.Get(context.Background(), 12)
-    if pg.Status != "running" { t.Fatal("expected running") }
-}
-```
-
-Tests run offline; no network, no Fibe account needed.
+Start a local mock HTTP server with `fibetest.NewMockServer()` and configure
+the client with `fibe.WithDomain(mock.Domain())`. Route interceptors let you
+exercise response and failure handling without an installation.
+[Package examples](https://pkg.go.dev/github.com/fibegg/sdk@v0.3.13/fibetest)
 
 ## Concurrency
 
@@ -171,16 +135,6 @@ The client is safe to share across goroutines. Each call is independent; the rat
 
 For workloads doing many parallel calls, bound the parallelism yourself: e.g. an `errgroup.Group` with `SetLimit`: the client respects context cancellation.
 
-## When the CLI is enough
+## Other clients
 
-You don't have to embed the library for every job. If you're doing one-off automation, the CLI with `-o json` and a bit of `jq` is often simpler:
-
-```sh
-fibe playgrounds list -o json --only id,status | jq '.Data[] | select(.status=="error")'
-```
-
-Reach for the Go library when you need typed responses, structured error handling, or you're embedding Fibe deep in another product.
-
-## Next step
-
-For AI agents that should drive Fibe themselves, [run the MCP server](/sdk/mcp-server/) and let them call typed tools.
+Use the CLI for shell scripts and MCP for tool calls from agents. [CLI reference](/sdk/cli-reference/) · [MCP server](/sdk/mcp-server/)
