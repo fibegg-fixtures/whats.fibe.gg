@@ -16,6 +16,8 @@ const SOURCE_DIR = 'crates/fibe-kernel/src/operations/skill_seeds';
 const CHECK = process.argv.includes('--check');
 const CHECK_SOURCE = process.argv.includes('--check-source');
 const SDK_ONLY = process.argv.includes('--sdk-only');
+const DOCS_ONLY = process.argv.includes('--docs-only');
+const CHECK_OUTPUTS = CHECK || CHECK_SOURCE;
 const API_REPO = process.env.FIBE_API_PATH || path.resolve(ROOT, '..', 'fibe-api');
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 const json = value => `${JSON.stringify(value, null, 2)}\n`;
@@ -44,7 +46,7 @@ function sourceSeeds() {
 // its parameter names differ from the released SDK. Never copy it over reviewed
 // public guidance. --check is deliberately offline for the Pages checkout.
 let raw;
-if (CHECK || CHECK_SOURCE || SDK_ONLY) {
+if (CHECK_OUTPUTS || SDK_ONLY || DOCS_ONLY) {
   raw = readJson(RAW_PATH);
   if (CHECK_SOURCE) assert.deepEqual(raw, sourceSeeds(), 'Pinned Native seed snapshot is stale');
 } else {
@@ -140,8 +142,6 @@ const publicSchema = {
   tools,
 };
 
-const readme = `# Reviewed public tool guides\n\nThese 53 guides use the released SDK ${SOURCES.sdk_release} input schemas and\nreviewed Native descriptions. The schema capture and editorial notes live in\n\`source-contracts/sdk/\`; the public schema projection is\n\`static/native/sdk-tool-schemas.json\`.\n\nExact Native API seed text is retained only in the source-only\n\`source-contracts/native/tool-skill-seeds.json\` at API revision\n\`${SOURCES.api.revision}\`. It does not overwrite public guidance.\n\nRun \`npm run import-seed-skills\` to refresh pinned source provenance and regenerate\nthese guides. Run \`node scripts/import-seed-skills.mjs --check\` for an offline\nfreshness check; add \`--check-source\` to compare the exact Native source snapshot\nwith the sibling API checkout. Regenerate reference pages and LLM mirrors after\nchanges. Private runtime prompts are excluded. Input-contract inspection is not\nproof of a passing Host, provider, Agent, or SDK product workflow.\n`;
-
 const groupNames = {meta: 'Discovery and orchestration', base: 'Resources and account settings', greenfield: 'Launch and repository creation', brownfield: 'Playground operations', overseer: 'Agent observation and conversations', local: 'Local filesystem tools', other: 'Repository credentials'};
 function catalogPage() {
   const sections = Object.entries(groupNames).map(([tier, title]) => {
@@ -152,21 +152,32 @@ function catalogPage() {
   return `---\ntitle: Tools catalog\ndescription: Reviewed public SDK tool guides, input schemas and runtime MCP discovery.\nslug: /sdk/tools-catalog\nsidebar_position: 7\nsidebar_label: Tools catalog\nimage: /img/og/sdk-tools-catalog.png\nkeywords: [MCP tools, fibe tools, tool catalog, resource_mutate, greenfield_create, pipeline]\n---\n\nThese **53 public tool guides** describe the released SDK **${SOURCES.sdk_release}** input contracts. Their parameter names, required fields, enums and nested schemas come from the tagged SDK contract. Availability on a running MCP server depends on its transport, tool tiers and edition mode.\n\n## Discover tools at runtime\n\nUse the [complete JSON tool schemas](https://whats.fibe.gg/native/sdk-tool-schemas.json) for machine-readable contracts. Call \`fibe_tools_catalog\` with \`include_schema: true\` for the running server’s tool list and input contracts. Check \`advertised\` and \`hidden\` to see which tools are listed directly. Available tools outside the advertised tiers can be invoked through \`fibe_call\` or \`fibe_pipeline\`.\n\nCommunity’s runtime catalog omits tools whose routes the server manifest shows are absent. See [Runtime edition discovery](/sdk/mcp-server/#runtime-edition-discovery) for the default mode and the full-tier override.\n\n${sections.join('\n\n')}\n\n## Input and confirmation rules\n\nEach guide lists the actual input fields. Resource-specific identifiers and filters may belong inside a payload or \`params\` object rather than at the top level. Consult \`fibe_schema\` for resource-operation payloads.\n\nDestructive tools require explicit confirmation unless the MCP confirmation gate has been disabled. Where a release’s advertised tool schema omits the confirmation field, use \`fibe_call\` with top-level \`confirm: true\` to forward confirmation. The read-only, destructive, and idempotent annotations describe the tool; they do not grant authority or establish a successful remote result.\n\nSee [Common workflows](/sdk/workflows/) for launch, template switching, pipelines, and monitoring examples.\n`;
 }
 
+const schemaPath = path.join(ROOT, 'static/native/sdk-tool-schemas.json');
+const schemaBytes = json(publicSchema);
+if (CHECK_OUTPUTS || DOCS_ONLY) {
+  assert.equal(fs.readFileSync(schemaPath, 'utf8'), schemaBytes, 'Stale public SDK tool schemas. Refresh the committed projection.');
+} else {
+  fs.writeFileSync(schemaPath, schemaBytes);
+}
+
+const guideDir = 'static/seed-skills';
+const guides = tools.map(tool => [tool.name.replace(/^fibe_/, 'fibe-tool-').replaceAll('_', '-') + '.md', guide(tool)]);
 const outputs = new Map([
-  ['static/native/sdk-tool-schemas.json', json(publicSchema)],
-  ['seed-skills/README.md', readme],
   ['docs/sdk/tools-catalog.md', catalogPage()],
-  ...tools.map(tool => [`seed-skills/${tool.name.replace(/^fibe_/, 'fibe-tool-').replaceAll('_', '-')}.md`, guide(tool)]),
+  ...guides.map(([name, content]) => [`${guideDir}/${name}`, content]),
 ]);
-const expected = new Set(tools.map(tool => `${tool.name.replace(/^fibe_/, 'fibe-tool-').replaceAll('_', '-')}.md`));
-for (const file of fs.readdirSync(path.join(ROOT, 'seed-skills'))) {
-  if (!file.startsWith('fibe-tool-') || expected.has(file)) continue;
-  assert(!CHECK && !CHECK_SOURCE, `Unexpected public tool guide: ${file}`);
-  fs.unlinkSync(path.join(ROOT, 'seed-skills', file));
+const destinationDir = path.join(ROOT, guideDir);
+if (!CHECK_OUTPUTS) fs.mkdirSync(destinationDir, {recursive: true});
+const expected = new Set(guides.map(([name]) => name));
+for (const file of fs.readdirSync(destinationDir, {withFileTypes: true})) {
+  assert(file.isFile() && /^fibe-tool-.+\.md$/.test(file.name), `Unexpected file in public tool guides: ${file.name}`);
+  if (expected.has(file.name)) continue;
+  assert(!CHECK_OUTPUTS, `Unexpected public tool guide: ${file.name}`);
+  fs.unlinkSync(path.join(destinationDir, file.name));
 }
 for (const [name, content] of outputs) {
   const destination = path.join(ROOT, name);
-  if (CHECK || CHECK_SOURCE) assert.equal(fs.readFileSync(destination, 'utf8'), content, `Stale generated tool guide: ${name}`);
+  if (CHECK_OUTPUTS) assert.equal(fs.readFileSync(destination, 'utf8'), content, `Stale generated tool guide: ${name}`);
   else fs.writeFileSync(destination, content);
 }
-console.log(`[import-seed-skills] ${CHECK || CHECK_SOURCE ? 'verified' : 'generated'} ${tools.length} reviewed SDK ${SOURCES.sdk_release} public tool guides and schemas`);
+console.log(`[import-seed-skills] ${CHECK_OUTPUTS ? 'verified' : 'generated'} ${tools.length} reviewed SDK ${SOURCES.sdk_release} public tool guides`);

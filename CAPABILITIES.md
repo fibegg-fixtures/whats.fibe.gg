@@ -14,7 +14,7 @@ credentials or establish that a remote workflow has passed qualification.
 | Convert a Compose application into a reusable template | [Compose conversion](skills/convert-compose-to-fibe.md), [validation](skills/reference-validation-pipeline.md) |
 | Choose service exposure, source mounting, variables, Secrets and Job ENV | [Feature surface](skills/fibe-feature-surface.md), [template variables](skills/reference-template-variables.md) |
 | Prepare long-running services, one-shot Tasks, schedules and VCS triggers | [Job mode](skills/mode-job-task.md), [schedule mode](skills/mode-schedule-cron.md), [VCS mode](skills/mode-trigger-vcs.md) |
-| Discover released SDK/CLI/MCP consumer commands | [Tool index](docs/sdk/tools-catalog.md), [public tool guides](seed-skills/README.md) |
+| Discover released SDK/CLI/MCP consumer commands | [Published tool catalog](https://whats.fibe.gg/sdk/tools-catalog/), [machine-readable schemas](static/native/sdk-tool-schemas.json) |
 | Inspect exact Native API request, response and security contracts | [API introduction](docs/api/intro.md), [OpenAPI](static/native/openapi.json) |
 
 The authoring guides retain runnable Compose shapes for static images, optional

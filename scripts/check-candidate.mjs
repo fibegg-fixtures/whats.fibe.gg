@@ -42,7 +42,7 @@ assert(!isRetiredName('AgentMountMutationInput'), 'Generic Agent mount updates m
 assert(isRetiredName('billing_runtime_active') && isRetiredName('/api/repository_mutations'));
 checks.push('Native source identity and public-scope contract digests match; generic resource updates remain available');
 
-const publicSeeds = fs.readdirSync(path.join(root, 'seed-skills'))
+const publicSeeds = fs.readdirSync(path.join(root, 'static/seed-skills'))
   .filter(name => name.startsWith('fibe-tool-') && name.endsWith('.md')).sort();
 assert.equal(publicSeeds.length, 53, 'Review the selected Native public tool corpus when changing its inventory');
 execFileSync(process.execPath, ['scripts/import-seed-skills.mjs', '--check'], {cwd: root, stdio: 'pipe'});
@@ -51,11 +51,11 @@ assert.equal(sdkTools.sdk_release, sources.sdk_release);
 assert.equal(sdkTools.tools.length, publicSeeds.length);
 assert.equal(createHash('sha256').update(read('source-contracts/sdk/tool-schemas.json')).digest('hex'), sdkTools.source_schema_snapshot_sha256);
 for (const name of publicSeeds) {
-  assert(read(`static/seed-skills/${name}`).equals(read(`seed-skills/${name}`)), `Raw mirror differs: ${name}`);
+  assert(read(`build/seed-skills/${name}`).equals(read(`static/seed-skills/${name}`)), `Published raw guide differs: ${name}`);
   assert(exists(`build/reference/tools/${name.replace('fibe-tool-', '').replace('.md', '')}/index.html`));
 }
 for (const name of ['main.md', 'system.md', 'cursor-runtime.mdc']) {
-  assert(!exists(`seed-skills/${name}`), `Private runtime prompt copied: ${name}`);
+  assert(!exists(`static/seed-skills/${name}`) && !exists(`build/seed-skills/${name}`), `Private runtime prompt copied: ${name}`);
 }
 checks.push(`${publicSeeds.length} SDK-schema-checked public tool guides and raw mirrors match; private runtime prompts stay excluded`);
 

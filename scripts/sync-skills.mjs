@@ -6,7 +6,7 @@ import {fileURLToPath} from 'node:url';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
 const SKILLS_SRC = path.join(ROOT, 'skills');
-const SEED_SRC = path.join(ROOT, 'seed-skills');
+const SEED_SRC = path.join(ROOT, 'static', 'seed-skills');
 const DST = path.join(ROOT, 'docs', 'reference');
 const TOOLS_DST = path.join(DST, 'tools');
 const GENERATED = 'generated_by: sync-skills.mjs';

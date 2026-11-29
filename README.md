@@ -30,18 +30,21 @@ npm run build
 npm run check-candidate
 ```
 
-Start, build and deploy generate the reference pages and raw Markdown mirrors
-from the committed guides. Run `npm run prepare-docs` before invoking Docusaurus
-directly. `npm run build` fails on broken links. It also generates search, LLM documents and
-per-page social cards. The candidate check verifies canonical routes, Native
-contract digests and generated mirrors. Example schema checks establish shape.
-Provider, Host and application behavior require their own runtime checks.
+Start, build and deploy generate the tool guides, reference pages and raw
+Markdown from committed content and SDK inputs. Run `npm run prepare-docs`
+before invoking Docusaurus directly. `npm run build` fails on broken links and
+generates search, LLM documents and per-page social cards. The candidate check
+verifies canonical routes, Native contract digests and generated mirrors.
+Example schema checks establish shape. Provider, Host and application behavior
+require their own runtime checks.
 
 ## Refresh committed Native contracts
 
-In the Native workspace, `fibe-api/` sits beside this checkout. Set `FIBE_API_PATH`
-when using another location. The importers read committed Git objects at the exact
-API revision in `content-sources.json`; they never fetch, switch, build or modify it.
+Set `FIBE_API_PATH` to the checkout containing the API revision in
+`content-sources.json` before running these import commands. The current pin
+uses the archived monolithic API. The importers read its committed objects
+without switching, building or modifying the checkout. Site builds use the
+committed snapshots and can run without an API checkout.
 
 ```sh
 npm run import-native-contracts
@@ -57,11 +60,12 @@ both source and published hashes; the source identity and Compose schema retain
 upstream bytes. The public `fibe-tool-*` set follows the Native API seed inventory. Public tool
 inputs are generated from the tagged public SDK MCP contract and reviewed Native
 guidance; exact upstream seed text stays source-only because its parameter names
-can lag the release. Offline `node scripts/import-seed-skills.mjs --check` checks
-the generated guides, tool catalogue and public schema. `--check-source` also
-compares the private seed snapshot with the pinned API. These checks do not prove
-each tool operation succeeds on every installation. Runtime prompts are excluded. When advancing a source pin,
-review product prose and examples as well as regenerating these mirrors.
+can lag the release. After `npm run prepare-docs`, run
+`node scripts/import-seed-skills.mjs --check` to check the generated guides,
+tool catalog and public schema offline. `--check-source` also compares the
+source-only seed snapshot with the pinned API. Runtime prompts are excluded.
+Review the product prose and examples when advancing a source pin. Running
+the described operation on the relevant installation establishes runtime behavior.
 
 ## Refresh the public SDK tool capture
 
@@ -80,18 +84,19 @@ notes in `source-contracts/sdk/tool-guidance.json` before building.
 
 - `docs/`: user guide, API pages and curated reference pages.
 - `skills/`: canonical product and Compose authoring guides.
-- `seed-skills/`: public tool guides selected from the pinned Native API.
 - `docs/reference/`: the curated introduction, JSON-schema and behavior-contract
   pages are committed. The other reference pages are generated at their published
-  paths from `skills/` and `seed-skills/`. Add an ignore exception for new curated
-  Markdown files directly under this directory.
+  paths from the authored skills and public tool guides. Add an ignore exception
+  for new curated Markdown files directly under this directory.
 - `src/data/apiReference.js`: partitions the supported Native OpenAPI into three
   reference pages without inventing request or response schemas.
 - `source-contracts/sdk/`: offline released tool-schema capture and reviewed guidance.
 - `static/native/`: supported public contracts, released tool inputs and source/projection provenance; `static/schema.json` and
   `static/schemas/fibe-compose.v1.schema.json` are identical Compose schema mirrors.
-- `static/llm-skills.txt`: deterministic public skills index; raw Markdown mirrors
-  are generated locally under `static/skills/` and `static/seed-skills/`.
+- The build writes public tool guides to `static/seed-skills/` and the catalog
+  to `docs/sdk/tools-catalog.md`. Update reviewed descriptions in `source-contracts/sdk/`.
+- The build writes the public skills index to `static/llm-skills.txt` and the
+  raw product guides to `static/skills/`.
 - `plugins/`: search-adjacent LLM text and social-card generation.
 
 ## Publication
