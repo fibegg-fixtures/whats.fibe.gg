@@ -32,6 +32,10 @@ One service, one label. You get a public HTTPS URL with no other setup: `fibe.gg
 
 ## Where it ships
 
+:::info[Enterprise]
+The private Templates collection and the Bazaar are Enterprise-only; Community installations use operator templates.
+:::
+
 While you're iterating, the template lives in your private **Templates** collection. When it's polished, clear description, sensible defaults, no hardcoded private values, you can publish it to the **Bazaar** for anyone to launch.
 
 See [Before you publish](/operate/publishing/) for the polish checklist.
@@ -40,7 +44,7 @@ See [Before you publish](/operate/publishing/) for the polish checklist.
 
 - **Coming from an existing `docker-compose.yml`?** Walk [Compose → Fibe](/authoring/compose-to-fibe/): a nine-step conversion.
 - **Authoring from scratch?** Skim [Service labels](/authoring/service-labels/) for the label reference, then [Settings block](/authoring/settings-block/) for variables/metadata.
-- **Choosing between modes?** Read [Execution modes](/authoring/execution-modes/): long-running, Task, scheduled, triggered.
+- **Choosing between modes?** Read [Execution modes](/authoring/execution-modes/): long-running, Task, scheduled, triggered (Task, scheduled and triggered are Enterprise).
 - **Stuck on a decision?** [Decision guides](/authoring/decisions/) has short opinionated answers.
 - **Looking for a pattern?** [Recipes](/authoring/recipes/): small, copy-pasteable changes.
 - **A worked end-to-end example?** [Playbooks](/authoring/playbooks/): Rails, Node dev mode, WordPress, Wiki.js, and more.

@@ -7,9 +7,9 @@ image: /img/og/concepts-repositories.png
 keywords: [Repository, Git repository, GitHub, GitHub App, Gitea, PAT, Personal Access Token, source control, branches, webhook, Compose detection]
 ---
 
-A **Repository** is a connected Git repository. Fibe clones it for builds, mounts it for dev, triggers Tasks on push.
+A **Repository** is a connected Git repository. Fibe clones it for builds, mounts it for dev, and on Enterprise triggers Tasks on push.
 
-Without a Repository, a Template can still use static `image:` entries. A Repository adds branches, commits, live source, and push-triggered jobs.
+Without a Repository, a Template can still use static `image:` entries. A Repository adds branches, commits, live source, and push-triggered jobs (Enterprise).
 
 ## What a Repository gives you
 
@@ -19,7 +19,7 @@ Without a Repository, a Template can still use static `image:` entries. A Reposi
 | **Source for builds** | Templates that say `fibe.gg/repo_url: <this repository>` clone at launch. |
 | **Live source mount** | Dev services mount the working tree. Edits show up live. |
 | **Compose detection** | On connect, Fibe notices `fibe.yml`, `fibe.yaml`, `docker-compose.yml`, or `docker-compose.yaml` at the repo root and `.env.example`. Candidates for new Templates. |
-| **Push notifications** | Refresh branch list, fire source-linked Templates that track changed files, trigger listening Tasks. |
+| **Push notifications** | Refresh branch list, fire source-linked Templates that track changed files, trigger listening Tasks (Enterprise). |
 | **In-browser git** | Stage, commit, push from the Playground terminal. |
 | **Per-commit history** | What landed and when. |
 
@@ -29,10 +29,10 @@ Two providers, each with its own auth path:
 
 | Provider | URL shape | Auth |
 | --- | --- | --- |
-| **Gitea** | A Gitea repository reachable by the installation | Use a configured Gitea connection with access to that repository. |
+| **Gitea** (Enterprise) | A Gitea repository reachable by the installation | Use a configured Gitea connection with access to that repository. |
 | **GitHub** | `https://github.com/owner/repo` or `ssh://…` | GitHub App installation, or per-Repository Personal Access Token. |
 
-Other providers (GitLab, Bitbucket, and arbitrary Git servers) are not supported by the Repository URL validator. To use code from another host, mirror it into the Fibe Git service when that service is configured for your installation.
+Other providers (GitLab, Bitbucket, and arbitrary Git servers) are not supported by the Repository URL validator. To use code from another host, mirror it into the Fibe Git service when that service is configured for your Enterprise installation.
 
 ## Connect a GitHub repository
 
@@ -42,7 +42,7 @@ Three ways, in order of preference:
 
 Best when you have multiple private repos in the same org and want webhooks + CI to work without per-Repository token management.
 
-1. Open **Profile → Advanced Settings → GitHub Apps** (or the Team GitHub settings for a Team-owned Repository).
+1. Open **Profile → Advanced Settings → GitHub Apps** (or, on Enterprise, the Team GitHub settings for a Team-owned Repository).
 2. Connect the GitHub identity and installation configured for this Fibe deployment.
 3. Grant access to the repository or its organization.
 4. Return to Repositories and attach the repository. Check its status if the source cannot be read.
@@ -53,7 +53,7 @@ Multiple installations per account are supported (one per org or repo set). Deta
 
 Open **Profile → Advanced Settings → GitHub Apps** and choose **Connect GitHub**. This links the GitHub identity to your Fibe account; it does not grant access to private repositories by itself. Public repositories can be read without an installation. For private repositories, install the configured GitHub App or provide a repository credential.
 
-Registering a GitHub Repository is a separate check: personal owners need a current verified write path, through a connected personal GitHub identity with push access or a per-Repository PAT with push access. A Team-owned Repository must use its verified Team GitHub installation. Public content being readable does not by itself authorize a new Repository registration.
+Registering a GitHub Repository is a separate check: personal owners need a current verified write path, through a connected personal GitHub identity with push access or a per-Repository PAT with push access. A Team-owned Repository (Enterprise) must use its verified Team GitHub installation. Public content being readable does not by itself authorize a new Repository registration.
 
 ### 3. Paste a Personal Access Token (per-Repository)
 
@@ -73,6 +73,10 @@ PATs are per-Repository and don't share across Repositories. Rotate from the Rep
 When **both** an App installation and a PAT are available, the PAT wins. The Repository uses what's set on its `credentials` field; if blank, it falls back to the App installation token.
 
 ## Use the Fibe Git service
+
+:::info[Enterprise]
+The Fibe Git service (managed Gitea) is Enterprise-only; Community installations do not have it.
+:::
 
 Fibe can provide Gitea-backed repositories when the installation administrator has configured the Fibe Git service. This service is an integration, not a second Fibe application bundled in the control-plane image. Provisioning is optional and does not block account creation. If enabled, Fibe provisions an account and credential for the selected owner; the new Repository flow can create a Gitea repository or import a public GitHub repository into the private Fibe Git service.
 
@@ -128,7 +132,7 @@ On commit, Fibe:
 
 1. Refreshes the branch list.
 2. Auto-publishes new Template versions for any source-linked Template tracking a changed file.
-3. Fires Tasks configured for that push or PR.
+3. Fires Tasks configured for that push or PR (Enterprise).
 4. Posts a commit notification when the Repository's **Notifications** toggle is on. See [Inbox Notifications](/advanced/notifications/).
 5. Pulls the commit into running Playgrounds on the same branch without a rollout. Fibe skips any service where pulling would overwrite local changes. Updates depend on the Host being reachable and the workload being eligible for source maintenance; one-shot Tasks are not updated as live development work.
 
@@ -140,15 +144,19 @@ Branch and commit state is read from the connected Git provider during synchroni
 
 Playground terminal has full git tooling. The UI exposes a diff view, commit message field, push button.
 
-Commits go back to the Repository. The push notification fires. Source-linked Templates and Tasks react.
+Commits go back to the Repository. The push notification fires. Source-linked Templates and Tasks (both Enterprise) react.
 
 ## Repositories are owner-scoped
 
-Each Personal or Team owner has its own Repository record and provider authority. Two owners can connect the same upstream URL independently. Team resources use Team-owned connections where configured.
+Each owner (Personal, or Team on Enterprise) has its own Repository record and provider authority. Two owners can connect the same upstream URL independently. Team resources (Enterprise) use Team-owned connections where configured.
 
 If you fork a Template that points at someone else's Repository, your fork doesn't get access to their repository. Connect your own Repository (or a fork of theirs).
 
 ## Source-linked Templates
+
+:::info[Enterprise]
+Templates and their versions are Enterprise-only; Community has operator templates only.
+:::
 
 A Template can point to a Repository file, usually the root Compose file. This has two effects:
 
@@ -190,13 +198,13 @@ Yes. Re-authenticate or paste a new PAT in Repository settings, then revoke the 
 </details>
 
 <details>
-<summary>Where's my Gitea password if I never saved it?</summary>
+<summary>Where's my Gitea password if I never saved it? (Enterprise)</summary>
 
 Open **Profile** and reveal the password on the Gitea account card. If the password isn't visible ("Password is not saved for this account"), click **Reset credentials** to mint a new one.
 </details>
 
 <details>
-<summary>Can I SSH into Gitea?</summary>
+<summary>Can I SSH into Gitea? (Enterprise)</summary>
 
 No. The configured Fibe Git service uses HTTPS. Clone and push with the credentials shown on your profile or Git connections page.
 </details>
@@ -204,7 +212,7 @@ No. The configured Fibe Git service uses HTTPS. Clone and push with the credenti
 <details>
 <summary>Are repos created through Fibe public or private?</summary>
 
-Choose with the **Private** toggle. New Fibe Git service repositories default to private. The form lets you choose privacy when creating a repository; GitHub repositories retain the upstream visibility. See the SDK [greenfield flow](/sdk/workflows/).
+Choose with the **Private** toggle. New Fibe Git service (Enterprise) repositories default to private. The form lets you choose privacy when creating a repository; GitHub repositories retain the upstream visibility. See the SDK [greenfield flow](/sdk/workflows/).
 </details>
 
 <details>
@@ -218,5 +226,5 @@ You cannot delete a Repository referenced by a Spec. The error names each blocke
 - [Advanced → GitHub Apps](/advanced/github-apps/): install and manage GitHub App installations.
 - [Hosts](/concepts/hosts/): where source runs.
 - [Specs](/concepts/specs/): Templates and the launches they produce.
-- [Tasks](/concepts/tasks/): what fires on pushes.
+- [Tasks](/concepts/tasks/) (Enterprise): what fires on pushes.
 - Reference: [`recipe-build-to-repo-url`](/reference/recipe-build-to-repo-url/), [`recipe-source-mount`](/reference/recipe-source-mount/), [`mode-trigger-vcs`](/reference/mode-trigger-vcs/).

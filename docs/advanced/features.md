@@ -12,6 +12,10 @@ Account-wide preferences and per-browser interface tuning.
 
 ### Teams (Collaboration)
 
+:::info[Enterprise]
+Teams are Enterprise-only; Community installations do not have them.
+:::
+
 Team creation and access are controlled by the installation’s membership and operator settings. Ask an installation administrator if the Teams actions are unavailable.
 
 
@@ -30,4 +34,4 @@ Two states surfaced:
 
 ## Related
 
-- [Inbox Notifications](/advanced/notifications/): separate per-event control.
+- [Inbox Notifications](/advanced/notifications/) (Enterprise): separate per-event control.

@@ -105,7 +105,7 @@ Each family has its own group on the [Tools catalog](/sdk/tools-catalog/) page, 
 | **Resource CRUD** | `fibe_resource_list`, `_get`, `_mutate`, `_delete`, `_watch` |
 | **Playgrounds** | `fibe_playgrounds_wait`, `_logs`, `fibe_logs_follow`, `_action`, `_debug`, `_switch_template` |
 | **Agents** | `fibe_agents_duplicate`, `_runtime_status`, `_send_message`, `_start_chat` |
-| **Greenfield** | `fibe_launch`, `fibe_greenfield_create`, `fibe_templates_search`, `fibe_templates_change`, `fibe_github_repos_create`, `fibe_gitea_repos_create` |
+| **Greenfield** | `fibe_launch`, `fibe_greenfield_create`, `fibe_templates_search`, `fibe_templates_change` (Enterprise), `fibe_github_repos_create`, `fibe_gitea_repos_create` (Enterprise) |
 | **Monitoring** | `fibe_monitor_list`, `_follow`, `fibe_mutter`, `_mutters_get`, `_feedbacks_*` |
 | **Local dev** | `fibe_local_playgrounds_info`, `_link` |
 | **Pipelines** | `fibe_pipeline`, `_pipeline_result` (multi-step composition) |

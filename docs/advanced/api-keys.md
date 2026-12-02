@@ -10,7 +10,7 @@ API keys authenticate API requests from scripts and client tools. Treat each key
 
 ## Owner and authority
 
-A key is created in the selected Personal or Team owner context. Its scopes do not bypass the API's resource-owner checks, and choosing a different owner in a client cannot widen the key. Team access is also checked against current membership or the supported service-principal authority.
+A key is created in the selected owner context: Personal, or Team on Enterprise. Its scopes do not bypass the API's resource-owner checks, and choosing a different owner in a client cannot widen the key. On Enterprise, Team access is also checked against current membership or the supported service-principal authority (service accounts).
 
 ## Available scopes
 
@@ -20,8 +20,8 @@ The native scope registry includes these families. The exact operation-to-scope 
 | --- | --- |
 | Hosts and workloads | `hosts:read`, `hosts:write`, `hosts:delete`, `hosts:manage`; `playgrounds:read`, `playgrounds:write`, `playgrounds:delete`, `playgrounds:manage`; `launch:write` |
 | Source and definitions | `repositories:read`, `repositories:write`, `repositories:delete`; `specs:read`, `specs:write`, `specs:delete`; `import_templates:read`, `import_templates:write`; `git_credentials:read` |
-| Agents and activity | `agents:read`, `agents:write`, `agents:delete`; `artefacts:read/write/delete`; `mutters:read/write`; `feedbacks:read/write/delete`; `conversations:read/write/delete/manage`; `memories:read/write/delete/manage`; `monitor:read`; `agent_presets:read/write` |
-| Credentials and integrations | `keys:manage`; `webhooks:read/write/delete`; `secrets:read/write/delete/manage`; `job_env:read/write/delete/manage`; `env_packs:read/write/delete/manage` |
+| Agents and activity | `agents:read`, `agents:write`, `agents:delete`; `artefacts:read/write/delete`; `mutters:read/write`; `feedbacks:read/write/delete`; `conversations:read/write/delete/manage`; `memories:read/write/delete/manage`; `monitor:read`; `agent_presets:read/write` (Enterprise) |
+| Credentials and integrations | `keys:manage`; `webhooks:read/write/delete`; `secrets:read/write/delete/manage`; `job_env:read/write/delete/manage`; `env_packs:read/write/delete/manage` (webhook, secret, Job ENV and ENV pack scopes are Enterprise) |
 
 Manage scopes expand to their supported read, write, and delete actions. `*` is reserved for installation administrators. Scope names and permissions can change with the native API contract; use the current OpenAPI and key creation form as the source of truth.
 
@@ -34,7 +34,7 @@ Manage scopes expand to their supported read, write, and delete actions. `*` is 
 
 New key values are returned once. Some keys can be marked for Agent use; the native implementation stores the Agent-accessible value encrypted and protects reveal with a recent-authentication check. This is a separate capability from a normal key and should be enabled only when an Agent needs it.
 
-Personal key admission has a default quota of 20 undeleted keys, including expired keys. Deleting a key frees a slot. Administrators can inspect and override supported owner quotas through [Limits & Quotas](/advanced/limits/).
+Personal key admission has a default quota of 20 undeleted keys, including expired keys. Deleting a key frees a slot. On Enterprise, administrators can inspect and override supported owner quotas through [Limits & Quotas](/advanced/limits/).
 
 ## Use a key
 
@@ -49,5 +49,5 @@ For SDK profiles and environment variables, see [SDK authentication](/sdk/authen
 ## Related
 
 - [Security & Sessions](/advanced/security/): recent authentication and session controls.
-- [Secret Vault & Job ENV](/advanced/secrets/): workload credentials, distinct from API authentication.
+- [Secret Vault & Job ENV](/advanced/secrets/) (Enterprise): workload credentials, distinct from API authentication.
 - [API reference](/api/): endpoint contracts and security requirements.

@@ -53,6 +53,10 @@ Set `fibe.gg/zerodowntime: "true"` when the service is exposed, speaks HTTP, and
 
 ## Automation
 
+:::info[Enterprise]
+Task automation labels are Enterprise-only; Community installations do not have Tasks.
+:::
+
 | Label | Purpose |
 | --- | --- |
 | `fibe.gg/job_watch` | Set to `"true"` on the service whose exit defines the result of a Task. |

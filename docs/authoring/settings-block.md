@@ -20,8 +20,8 @@ x-fibe.gg:
     source_defaults: true|false   # auto-fill repo/branch on import
     preserve_ports: true|false    # keep raw Compose ports on Fibe; default strips
     job_mode: true|false          # mark this as a Task template
-    schedule_config: { ... }      # cron-driven launches
-    trigger_config: { ... }       # VCS-triggered launches
+    schedule_config: { ... }      # cron-driven launches (Enterprise)
+    trigger_config: { ... }       # VCS-triggered launches (Enterprise)
 ```
 
 :::info Where execution settings live
@@ -52,11 +52,15 @@ metadata:
   preserve_ports: false
 ```
 
-`source_defaults: true` tells Fibe: when this template is launched from a connected Repository, fill in repository URLs and branches automatically on dynamic services that don't have them.
+`source_defaults: true` (Enterprise) tells Fibe: when this template is launched from a connected Repository, fill in repository URLs and branches automatically on dynamic services that don't have them.
 
 `preserve_ports: true` tells Fibe to keep raw Docker Compose `ports:` bindings in the generated Compose. Leave it unset or `false` for normal templates: local `ports:` can remain in the file, and Fibe strips them before launch so multiple Playgrounds can run on the same Host without host-port collisions. Only the boolean value `true` preserves ports; strings such as `"true"` are treated as not enabled.
 
 ## schedule_config
+
+:::info[Enterprise]
+Scheduled Tasks are Enterprise-only; Community installations do not have them.
+:::
 
 ```yaml
 schedule_config:
@@ -68,6 +72,10 @@ schedule_config:
 Combined with `job_mode: true`. Cron is a standard 5-field expression. Fibe resolves `host_id` to a Host with the same owner as the Spec: your Personal Host, or a Host owned by the same Team.
 
 ## trigger_config
+
+:::info[Enterprise]
+Triggered Tasks are Enterprise-only; Community installations do not have them.
+:::
 
 ```yaml
 trigger_config:

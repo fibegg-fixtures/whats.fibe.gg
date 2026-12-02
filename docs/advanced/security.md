@@ -40,11 +40,11 @@ A set of 10 single-use codes is generated when you enable TOTP. **Save them some
 
 Some protected account operations require recent authentication. If TOTP or a passkey is configured, the prompt asks for one of those factors; password-only accounts confirm with their password. The check stays valid for 15 minutes.
 
-Google sign-in alone is not a Fibe security-factor check. Google-only accounts can configure TOTP or a passkey to complete protected actions; a passkey can also restore session trust.
+Google sign-in alone is not a Fibe security-factor check (Enterprise). Google-only accounts (Enterprise) can configure TOTP or a passkey to complete protected actions; a passkey can also restore session trust.
 
 ## Removing 2FA
 
-Disabling TOTP requires confirmation with the account password and authenticator code for password accounts. Google-only accounts must verify a replacement native security method first. Removing a passkey requires recent authentication.
+Disabling TOTP requires confirmation with the account password and authenticator code for password accounts. Google-only accounts (Enterprise) must verify a replacement native security method first. Removing a passkey requires recent authentication.
 
 ## Active sessions
 
@@ -80,8 +80,8 @@ API requests authenticate with API keys. Browser account security checks and API
 
 ## Related
 
-- [Google sign-in](/advanced/google-sign-in/): linking and removing a Google identity.
+- [Google sign-in](/advanced/google-sign-in/) (Enterprise): linking and removing a Google identity.
 - [API Keys](/advanced/api-keys/): creating and managing API keys.
-- [Secret Vault](/advanced/secrets/): storing and managing secrets.
-- [Audit log](/advanced/audit-log/): sign-in and security events appear there.
+- [Secret Vault](/advanced/secrets/) (Enterprise): storing and managing secrets.
+- [Audit log](/advanced/audit-log/) (Enterprise): sign-in and security events appear there.
 - Reference: [`fibe-security-access-and-integrations`](/reference/fibe-security-access-and-integrations/).

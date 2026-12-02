@@ -21,10 +21,10 @@ A Spec points at a Template version, holds variable values, and lists mounted fi
 | --- | --- |
 | **Template Version** | The frozen Template snapshot to launch from. May be omitted if launched from raw YAML. |
 | **Variable values** | Inputs the Template asks for. |
-| **Host** | Chosen at each launch: not stored on the Spec. The Playground records which Host it runs on. Scheduled and CI-triggered Tasks name their target Host in the automation settings. |
+| **Host** | Chosen at each launch: not stored on the Spec. The Playground records which Host it runs on. Scheduled and CI-triggered Tasks (Enterprise) name their target Host in the automation settings. |
 | **Mounted files** | Optional uploads attached at launch (e.g. seed data, credentials). |
-| **Schedule / triggers** | Optional automation (cron, VCS push). Applies to Tasks. |
-| **ENV packs for scheduled runs** | Job-mode Specs only, set in the Triggers modal. Service Specs carry no packs; pick [ENV packs](/concepts/env-packs/) when you create each Playground. |
+| **Schedule / triggers** (Enterprise) | Optional automation (cron, VCS push). Applies to Tasks. |
+| **ENV packs for scheduled runs** (Enterprise) | Job-mode Specs only, set in the Triggers modal. Service Specs carry no packs; pick [ENV packs](/concepts/env-packs/) when you create each Playground. |
 
 Relaunching a Spec produces an equivalent environment because its Template Version and variables are fixed. You choose the Host at launch.
 
@@ -45,6 +45,10 @@ Prepare changes, then apply them when ready.
 
 ### Switch to a newer Template version
 
+:::info[Enterprise]
+Template versions and switching are Enterprise-only; Community has operator templates only.
+:::
+
 When a new Template version exists, every Spec bound to that Template can be switched:
 
 1. Open the Spec.
@@ -57,11 +61,15 @@ This control only applies to Specs with a source Template Version. A Spec launch
 
 ### Launch without a Template
 
-Paste a Compose file into a new Spec and set its variables. Use a Template for reuse, sharing, automatic publication from a [Repository](/concepts/repositories/) file, or [Bazaar](/concepts/bazaar/) publication.
+Paste a Compose file into a new Spec and set its variables. Use a Template for reuse, sharing, automatic publication from a [Repository](/concepts/repositories/) file, or [Bazaar](/concepts/bazaar/) publication (Enterprise).
 
 For a one-off run, skip the Template entirely.
 
 ## Templates
+
+:::info[Enterprise]
+User-managed Templates, versions, source-linked publication and the Bazaar are Enterprise-only. Community installations have operator templates only.
+:::
 
 A Template is a Docker Compose environment with Fibe labels and an optional settings block. Keep it private or publish it to the [Bazaar](/concepts/bazaar/).
 
@@ -71,6 +79,10 @@ For conversion, labels, settings, recipes, and playbooks, see [Fibe Templates](/
 
 ### Lifecycle
 
+:::info[Enterprise]
+Template lifecycle and versions are Enterprise-only.
+:::
+
 1. **Create.** Paste a Compose file, import from a connected [Repository](/concepts/repositories/), fork an existing Template, or take one from the [Bazaar](/concepts/bazaar/).
 2. **Publish a Version.** A frozen snapshot of body + variables + metadata + automation settings. New launches default to the latest suitable version.
 3. **Existing Specs** keep the version they launched from. Switching is explicit: see [Switch to a newer Template version](#switch-to-a-newer-template-version) above.
@@ -78,6 +90,10 @@ For conversion, labels, settings, recipes, and playbooks, see [Fibe Templates](/
 5. **Fork any time.** Forks are independent. They don't track the source.
 
 ### Versions are frozen
+
+:::info[Enterprise]
+Template versions are Enterprise-only.
+:::
 
 Published versions are immutable. Each edit creates a Version with a new ID, so a Spec always knows its exact source.
 
@@ -100,6 +116,10 @@ This keeps Templates in normal source control with pull requests, review, and br
 
 ### `source_defaults`
 
+:::info[Enterprise]
+`source_defaults` applies to Enterprise Templates; Community installations do not have it.
+:::
+
 Inside a Template's metadata, set `source_defaults: true`. Launching the Template from a Repository then auto-fills the repo URL and branch into dynamic services and any `trigger_config`.
 
 File-linking and `source_defaults` are distinct:
@@ -110,6 +130,10 @@ File-linking and `source_defaults` are distinct:
 Use either, both, or neither. See [Fibe Templates → Settings block](/authoring/settings-block/).
 
 ### Test before sharing
+
+:::info[Enterprise]
+Publishing to the Bazaar is Enterprise-only.
+:::
 
 Before publishing to the [Bazaar](/concepts/bazaar/):
 
@@ -161,7 +185,7 @@ If the Template is source-linked, the repo file *is* the body. Edits become new 
 - [Repositories](/concepts/repositories/): where source-linked Template bodies live.
 - [Playgrounds](/concepts/playgrounds/): what a Spec produces when launched.
 - [Hosts](/concepts/hosts/): where Playgrounds run.
-- [Bazaar](/concepts/bazaar/): public Template marketplace.
-- [Tasks](/concepts/tasks/): Specs run as one-shot jobs.
+- [Bazaar](/concepts/bazaar/) (Enterprise): public Template marketplace.
+- [Tasks](/concepts/tasks/) (Enterprise): Specs run as one-shot jobs.
 - **[Fibe Templates](/authoring/overview/)**: full authoring guide: Compose-to-Fibe, labels, settings block, recipes, playbooks.
 - Reference: [`fibe-resource-lifecycles`](/reference/fibe-resource-lifecycles/), [`convert-compose-to-fibe`](/reference/convert-compose-to-fibe/), [`recipe-add-metadata`](/reference/recipe-add-metadata/).

@@ -48,7 +48,7 @@ If a Playground expires with uncommitted changes, Fibe keeps it running in **has
 - **Live logs** per service.
 - **In-browser terminal** per service.
 - **Environment overrides:** change values without rebuilding the image.
-- **ENV packs:** pick [ENV packs](/concepts/env-packs/) from Library when you create the Playground; the **ENV packs** link reorders, detaches or renews them later.
+- **ENV packs (Enterprise):** pick [ENV packs](/concepts/env-packs/) from Library when you create the Playground; the **ENV packs** link reorders, detaches or renews them later.
 - **Service discovery:** containers use service names inside the Compose network.
 - **Status timeline:** from build to ready.
 - **Agent side panel:** chat with any configured [Agent](/concepts/agents/) in context.
@@ -88,7 +88,7 @@ Until you stop or destroy it. A Playground may be configured with an expiration.
 
 Yes. Limited by Host capacity and your account quota. The default account-level quota is high (1,000 Playgrounds and 1,000 Specs), so host capacity is usually what you hit first.
 
-If the Host belongs to a [Team](/concepts/teams/), accepted members of that Team can see and manage its Playgrounds.
+On Enterprise, if the Host belongs to a [Team](/concepts/teams/), accepted members of that Team can see and manage its Playgrounds.
 </details>
 
 <details>
@@ -117,7 +117,7 @@ Fibe also serves the maintenance page automatically while a Playground is starti
 
 - [Specs](/concepts/specs/): the blueprint that produces a Playground.
 - [Hosts](/concepts/hosts/): where Playgrounds run.
-- [Templates](/concepts/specs/#templates): the source for Specs.
-- [Tasks](/concepts/tasks/): one-shot runs.
+- [Templates](/concepts/specs/#templates) (Enterprise): the source for Specs.
+- [Tasks](/concepts/tasks/) (Enterprise): one-shot runs.
 - [Agents inside a Playground](/concepts/agents/): chat with AI in context.
 - Reference: [`fibe-resource-lifecycles`](/reference/fibe-resource-lifecycles/), [`reference-runtime-implied-semantics`](/reference/reference-runtime-implied-semantics/).

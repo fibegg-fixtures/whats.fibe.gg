@@ -6,7 +6,7 @@ sidebar_position: 8
 keywords: [agent defaults, Agent defaults, system prompt, MCP, mounted files, CLI version]
 ---
 
-Personal defaults are inherited by new Agents and by existing Agents where a value is still inherited. Most runtime settings are resolved from the current defaults when Fibe starts, restarts or redeploys an Agent; changing defaults does not update an already-running chat. **Sync to Fibe** and **Build in Public** are captured when an Agent is created; changing those defaults does not update existing Agents. Agent Presets keep a snapshot of authored settings and inherit only a small allowlist of runtime values, including image, CLI and resource settings. Team Agents use Team defaults where configured.
+Personal defaults are inherited by new Agents and by existing Agents where a value is still inherited. Most runtime settings are resolved from the current defaults when Fibe starts, restarts or redeploys an Agent; changing defaults does not update an already-running chat. **Sync to Fibe** and **Build in Public** are captured when an Agent is created; changing those defaults does not update existing Agents. Agent Presets (Enterprise) keep a snapshot of authored settings and inherit only a small allowlist of runtime values, including image, CLI and resource settings. On Enterprise, Team Agents use Team defaults where configured.
 
 There are two personal-default levels:
 

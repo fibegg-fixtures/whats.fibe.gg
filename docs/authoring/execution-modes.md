@@ -15,11 +15,19 @@ The default. Just expose your services with `fibe.gg/port` and they stay up unti
 
 ## Task (one-shot)
 
+:::info[Enterprise]
+Tasks are Enterprise-only; Community installations do not have them.
+:::
+
 Use an Enterprise Task for work that exits, such as tests or migrations. Enable
 `x-fibe.gg.metadata.job_mode` and explicitly select the services whose exit codes
 determine the result. [Watch selection and runtime rules](/operate/job-configuration/#required-settings) · [Minimal example](/operate/job-configuration/#minimal-example)
 
 ## Scheduled (cron)
+
+:::info[Enterprise]
+Scheduled Tasks are Enterprise-only; Community installations do not have them.
+:::
 
 A Task that fires on a recurring schedule. Add `schedule_config` with `enabled`, a cron expression, and the target Host.
 
@@ -51,6 +59,10 @@ x-fibe.gg:
 
 ## Triggered (push or pull request)
 
+:::info[Enterprise]
+Triggered Tasks are Enterprise-only; Community installations do not have them.
+:::
+
 A Task that fires on a Git event. Add `trigger_config` with the event type (`push` or `pull_request`), the repo URL, branch, the Repository the source is connected through, and the target Host.
 
 - **push** fires when the named branch itself receives a commit.
@@ -74,9 +86,13 @@ x-fibe.gg:
 
 ## You can combine schedules and triggers
 
+:::info[Enterprise]
+Schedules and triggers are Enterprise-only.
+:::
+
 A Task can be both scheduled (run every night) and triggered (run on every push). Each event fires its own run.
 
 ## Related
 
-- [Tasks & automated jobs](/concepts/tasks/): the concept page.
+- [Tasks & automated jobs](/concepts/tasks/) (Enterprise): the concept page.
 - Reference: [`mode-job-task`](/reference/mode-job-task/), [`mode-schedule-cron`](/reference/mode-schedule-cron/), [`mode-trigger-vcs`](/reference/mode-trigger-vcs/), [`decide-job-mode`](/reference/decide-job-mode/).

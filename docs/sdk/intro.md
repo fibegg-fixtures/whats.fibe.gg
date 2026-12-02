@@ -10,7 +10,7 @@ keywords: [Fibe SDK, fibe CLI, MCP server, Go library, automation, AI agent]
 
 The Fibe SDK provides a Go library and a binary that runs as a CLI or an MCP server. The server OpenAPI document lists the available API endpoints.
 
-- **CLI**: you, at a terminal. `fibe playgrounds list`, `fibe agent chat`, `fibe tasks trigger`.
+- **CLI**: you, at a terminal. `fibe playgrounds list`, `fibe agent chat`, `fibe tasks trigger` (Tasks are Enterprise).
 - **Go library**: programs you write in Go that embed Fibe directly. Automate deployments, build a custom dashboard, write a control plane.
 - **MCP server**: AI agents (Claude Code, Cursor, Antigravity, anything that speaks the Model Context Protocol). Agents call `fibe_*` tools and Fibe responds.
 
@@ -54,7 +54,7 @@ Check `fibe --help` and the installation's OpenAPI document before relying on a 
 
 ## What it talks to
 
-The SDK is a **client** to the Fibe API. It doesn't run anything itself; it tells the platform what to do. On the other end is Fibe, which orchestrates [Hosts](/concepts/hosts/) (your Docker hosts), [Repositories](/concepts/repositories/) (your Git repos), [Templates](/concepts/specs/#templates), [Playgrounds](/concepts/playgrounds/), [Tasks](/concepts/tasks/), and [Agents](/concepts/agents/).
+The SDK is a **client** to the Fibe API. It doesn't run anything itself; it tells the platform what to do. On the other end is Fibe, which orchestrates [Hosts](/concepts/hosts/) (your Docker hosts), [Repositories](/concepts/repositories/) (your Git repos), [Templates](/concepts/specs/#templates) (Enterprise), [Playgrounds](/concepts/playgrounds/), [Tasks](/concepts/tasks/) (Enterprise), and [Agents](/concepts/agents/).
 
 So the SDK is what gets you those resources from a script, an agent, or a CI job: same as the web UI gets them from a browser.
 

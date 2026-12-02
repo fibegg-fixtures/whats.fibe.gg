@@ -23,7 +23,7 @@ Two audiences:
 | **Compose conversion** | Guides for adapting `compose.yaml` into a Fibe Spec, plus validation and troubleshooting. |
 | **References** | Authoritative pages for the moving parts: labels, the `x-fibe.gg` block, variables, YAML paths, implied semantics, validation. |
 | **Decision guides** | Short, opinionated frameworks for the choices you make while authoring (static vs dynamic, expose external vs internal, zero-downtime on/off, etc.). |
-| **Execution modes** | Task configuration, schedules, and Repository triggers. |
+| **Execution modes** | Task configuration, schedules, and Repository triggers (Enterprise). |
 | **Recipes** | Copyable Compose patterns for routing, variables, source mounts, volumes, and related configuration. |
 | **App playbooks** | Worked examples for Node, Python, databases, and self-hosted applications. |
 

@@ -26,7 +26,7 @@ Accept: application/json
 Content-Type: application/json
 ```
 
-Credentials are subject to scope, owner, and current authority checks. Selecting a Team in the browser does not widen an API key's authority. Do not put keys in URLs, source control, or client-side applications. The `GET /api/me` route reports the API identity and scopes available to the credential.
+Credentials are subject to scope, owner, and current authority checks. Selecting a Team (Enterprise) in the browser does not widen an API key's authority. Do not put keys in URLs, source control, or client-side applications. The `GET /api/me` route reports the API identity and scopes available to the credential.
 
 Some installation and browser routes use the session and CSRF protections described by their own contract; a bearer key is not a substitute for those browser protections.
 
@@ -41,8 +41,8 @@ Long-running operations use durable request or operation records where the endpo
 | Group | Contents |
 | --- | --- |
 | [Platform](./platform.mdx) | Hosts, Repositories, Specs, Playgrounds, launch and workload operations. |
-| [Agents and knowledge](./agents-and-knowledge.mdx) | Agents, conversations, Library activity, and related records. |
-| [Integrations](./integrations.mdx) | API keys, Secrets, Job ENV, Git integrations, webhooks, and Audit Logs. |
+| [Agents and knowledge](./agents-and-knowledge.mdx) | Agents, conversations, Library activity (Enterprise), and related records. |
+| [Integrations](./integrations.mdx) | API keys, Secrets (Enterprise), Job ENV (Enterprise), Git integrations, webhooks (Enterprise), and Audit Logs (Enterprise). |
 
 Each group uses the OpenAPI contract for the pinned native API identity. The reference UI origin selector defaults to `https://fibe.example`; replace it with the origin of the Fibe installation you operate before trying a request. Use **Authorize** only with a disposable key scoped for the operation you are inspecting, and confirm the selected origin before submitting a mutation. This guide publishes its reviewed specification at [the public contract mirror](https://whats.fibe.gg/native/openapi.json). A Native installation serves its own contract at `/openapi.json` and route inventory at `/route-manifest.json`; use those installation-local documents when checking a different installed revision.
 

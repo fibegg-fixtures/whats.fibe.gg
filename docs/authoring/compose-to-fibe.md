@@ -15,9 +15,9 @@ A nine-step path for turning an existing `docker-compose.yml` into a Fibe templa
 your docker-compose.yml + intent
   ├─ HTTP service(s) someone visits  → a long-running web template
   ├─ background workers + DB only    → a long-running app template
-  ├─ one-shot task that exits        → a Task
-  ├─ recurring on a cron schedule    → a Task + schedule
-  └─ runs on git push / pull request → a Task + trigger
+  ├─ one-shot task that exits        → a Task (Enterprise)
+  ├─ recurring on a cron schedule    → a Task + schedule (Enterprise)
+  └─ runs on git push / pull request → a Task + trigger (Enterprise)
 ```
 
 The shape decides what you do with steps 5 to 7.
@@ -130,6 +130,10 @@ See [Launch variables](/authoring/variables/).
 
 ### 7: Pick the execution mode
 
+:::info[Enterprise]
+Task, scheduled and triggered execution modes are Enterprise-only. Community installations run long-running Playgrounds.
+:::
+
 | Shape | Add this |
 | --- | --- |
 | Long-running HTTP | nothing: the default. |
@@ -175,7 +179,7 @@ A typical iteration loop:
 | Build from your repository | `fibe.gg/repo_url` + an absolute `working_dir` (optionally `fibe.gg/dockerfile`, `fibe.gg/branch`) |
 | Live-edit dev mode | `fibe.gg/repo_url` + `working_dir: /app` + `fibe.gg/start_command` + `fibe.gg/production: "false"` |
 | Zero-downtime rollouts | `fibe.gg/zerodowntime: "true"` + the `fibe.gg/healthcheck_*` labels |
-| One-shot Task | `fibe.gg/job_watch: "true"` on the watched service + `x-fibe.gg.metadata.job_mode: true` |
+| One-shot Task (Enterprise) | `fibe.gg/job_watch: "true"` on the watched service + `x-fibe.gg.metadata.job_mode: true` |
 | Subdomain chosen at launch | `fibe.gg/subdomain: $$var__SUBDOMAIN` + matching variable |
 | Image tag chosen at launch | `image: ghcr.io/owner/repo:$$var__TAG` + matching variable |
 

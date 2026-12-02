@@ -93,6 +93,10 @@ See [`fibe_greenfield_create`](/reference/tools/greenfield-create/) for the full
 
 ## Switch Template: rewrite an existing Playground
 
+:::info[Enterprise]
+Template versions are Enterprise-only; Community installations cannot switch Templates.
+:::
+
 Use [`fibe_playgrounds_switch_template`](/reference/tools/playgrounds-switch-template/) to change a Playground's template, repositories, or services without changing its ID or URL.
 
 ```jsonc
@@ -212,6 +216,10 @@ Tasks support a few per-run flags such as `--env-overrides`, `--only-service`, a
 
 ## Babysit a long-running Task
 
+:::info[Enterprise]
+Tasks are Enterprise-only; Community installations do not have them.
+:::
+
 For a CI workflow that waits but also reports progress, use `--follow` semantics:
 
 ```sh
@@ -224,6 +232,10 @@ fibe tasks trigger --spec 42 -o json | jq -r '.id' | xargs -I {} sh -c '
 Or, from a Go program with the library: spawn the task, then range over `client.Tasks.LogsStream(ctx, id, "", nil)` in one goroutine while waiting for the terminal status in another (or just shell out to `fibe wait task`). Cancel one when the other returns.
 
 ## Webhook-driven automation
+
+:::info[Enterprise]
+Webhooks and Tasks are Enterprise-only; Community installations do not have them.
+:::
 
 Subscribe a webhook to "Task completed" events; let the receiver decide what's next (post to Slack, file a ticket, kick off another Task). The CLI manages webhook subscriptions:
 

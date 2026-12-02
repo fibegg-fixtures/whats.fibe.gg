@@ -99,7 +99,7 @@ Open an Agent in the side panel with access to the run's logs, terminal, source,
 - Debug failing services.
 - Edit source.
 - Run terminal commands.
-- Generate artefacts (reports, diffs, mockups).
+- Generate artefacts (reports, diffs, mockups) (Enterprise).
 - Commit changes via in-browser git.
 - Stay open while you work in other panes.
 
@@ -109,11 +109,15 @@ Switch Agents inside a Playground anytime.
 
 Every chat is a **Conversation**: messages, replies, related activity stored together. A Agent holds many Conversations in parallel. Resume any later.
 
-The **Inbox** collects activity outside a conversation, including notifications, scheduled prompts, and broadcasts.
+The **Inbox** collects activity outside a conversation, including notifications, scheduled prompts, and broadcasts (notifications and scheduled prompts are Enterprise).
 
 <span id="scheduled-prompts" />
 
 ## Schedules
+
+:::info[Enterprise]
+Agent schedules are Enterprise-only; Community installations do not have them.
+:::
 
 Open **Agent settings → Schedules** to send a prompt to a Conversation at a recurring time. Examples include
 
@@ -134,6 +138,10 @@ Delivery requires the Agent runtime to be reachable on its configured Host. Insp
 Schedules count toward the `agent_pokes` owner quota (default 20). The current quota may be configured by the installation administrator.
 
 ## Notifications on activity
+
+:::info[Enterprise]
+Activity notifications are Enterprise-only; Community installations do not have them.
+:::
 
 When an Agent sends a message:
 
@@ -163,6 +171,10 @@ custom_env:
 In a Playground, this Agent starts with the files, environment values, and installed dependencies.
 
 ## Build in Public
+
+:::info[Enterprise]
+Build in Public is Enterprise-only; Community installations do not have it.
+:::
 
 Opt selected Agents into your public profile. Visitors browse what you're working on without a Fibe account.
 
@@ -210,6 +222,10 @@ A Build-in-Public page includes your recent messages to the Agent. Keep any Agen
 
 ## Artefacts, mutters, feedback
 
+:::info[Enterprise]
+Artefacts, Mutters and feedback are Enterprise-only; Community installations do not have them.
+:::
+
 The trail your work leaves behind.
 
 ### Artefact
@@ -251,6 +267,10 @@ Use when:
 
 ### Activity timelines
 
+:::info[Enterprise]
+Activity timelines are Enterprise-only; Community installations do not have them.
+:::
+
 Artefacts, Mutters, feedback, messages, failed Tasks, and rollouts appear chronologically in Playground and Agent timelines.
 
 With Build in Public on, that Agent's timeline appears on your public profile.
@@ -276,31 +296,31 @@ In a Playground, it sees mounted files. In standalone chat, it sees prompts and 
 </details>
 
 <details>
-<summary>How many schedules can I create?</summary>
+<summary>How many schedules can I create? (Enterprise)</summary>
 
 The default limit is 20 schedules across the owner’s Agents. Your installation administrator can change it.
 </details>
 
 <details>
-<summary>Can visitors chat with my public Agent?</summary>
+<summary>Can visitors chat with my public Agent? (Enterprise)</summary>
 
 No. Visitors can only read the profile and timeline. They cannot send messages or change anything.
 </details>
 
 <details>
-<summary>Turning Build in Public off?</summary>
+<summary>Turning Build in Public off? (Enterprise)</summary>
 
 The Agent disappears from the public profile. Old URLs return 404. Re-enable to restore.
 </details>
 
 <details>
-<summary>Profile public without opt-in Agents?</summary>
+<summary>Profile public without opt-in Agents? (Enterprise)</summary>
 
 Your profile page is private by default. Turn the public profile on in your account settings; visitors then see your Build-in-Public Agents there. Both switches matter: the account-level profile *and* the per-Agent opt-in.
 </details>
 
 <details>
-<summary>Artefacts stored forever?</summary>
+<summary>Artefacts stored forever? (Enterprise)</summary>
 
 Agent artefacts are immutable. They remain in your account after the Playground or Agent is deleted. You can edit or delete artefacts created manually in the library.
 
@@ -308,7 +328,7 @@ This matters for Build in Public: the only way to take an Agent's artefacts off 
 </details>
 
 <details>
-<summary>Artefact vs file in a Repository?</summary>
+<summary>Artefact vs file in a Repository? (Enterprise)</summary>
 
 A **Repository file** is source code in Git. An **artefact** is an output or snapshot.
 </details>

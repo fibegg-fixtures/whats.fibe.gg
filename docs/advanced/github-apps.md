@@ -11,13 +11,17 @@ GitHub App installations. Used for private repo access, CI triggers, and direct 
 ## What an installation grants
 
 - **Repo cloning**: Repositories use the installation to clone private repositories. Fibe mints a short-lived installation token at clone time, reuses it for up to 50 minutes, then refreshes it automatically: nothing to rotate.
-- **Webhooks**: push and pull-request events flow into Fibe to fire Tasks, refresh Template versions, and post [commit notifications](/advanced/notifications/).
+- **Webhooks**: push and pull-request events flow into Fibe to fire Tasks (Enterprise), refresh Template versions (Enterprise), and post [commit notifications](/advanced/notifications/) (Enterprise).
 
-Public repositories don't need an installation: they clone without one. Private repositories need one valid credential path: a GitHub App installation that covers the repo, a [Personal Access Token](/concepts/repositories/#3-paste-a-personal-access-token-per-repository) on the Repository, or the matching Gitea connection token for Gitea-backed Repositories. Fibe refuses to save a private Repository that has none of those.
+Public repositories don't need an installation: they clone without one. Private repositories need one valid credential path: a GitHub App installation that covers the repo, a [Personal Access Token](/concepts/repositories/#3-paste-a-personal-access-token-per-repository) on the Repository, or, on Enterprise, the matching Gitea connection token for Gitea-backed Repositories. Fibe refuses to save a private Repository that has none of those.
 
-Runtime Git operations can push code through an attached installation. Repository creation also needs write access. Task results live in Fibe and can reach you via [webhooks](/advanced/webhooks/) and notifications.
+Runtime Git operations can push code through an attached installation. Repository creation also needs write access. On Enterprise, Task results live in Fibe and can reach you via [webhooks](/advanced/webhooks/) and notifications.
 
 ## Install
+
+:::info[Enterprise]
+Team installations (GitHub Apps connected for a Team) and the managed Gitea connection are Enterprise-only; Community installations have Personal installations only.
+:::
 
 1. Connect the GitHub identity that can access the repository or organization, then open Advanced → GitHub Apps. Your Fibe username can differ from that GitHub identity.
 2. Click **Install GitHub App**. GitHub asks which account or organization and which repos to grant.
@@ -45,7 +49,7 @@ Each installation appears as a card showing the GitHub account or organization i
 Remove from Fibe or uninstall from GitHub: either side disconnects the installation and deletes it from your account. If you uninstall from GitHub, Fibe removes every connection for that installation and clears it as the default installation for affected accounts. On Repositories that depended on it:
 
 - Token minting stops immediately. Clones and syncs of private repos fail with an authentication error.
-- Push and pull-request events stop arriving: no branch refresh, no push-triggered Tasks, no commit notifications.
+- Push and pull-request events stop arriving: no branch refresh, no push-triggered Tasks (Enterprise), no commit notifications.
 - Repositories on public repos keep cloning. Repositories with their own Personal Access Token are unaffected.
 
 To recover, reinstall the App and grant the same repositories. Affected Repositories resume without reconfiguration. You can instead paste a [Personal Access Token](/concepts/repositories/#3-paste-a-personal-access-token-per-repository) into each Repository.
@@ -53,4 +57,4 @@ To recover, reinstall the App and grant the same repositories. Affected Reposito
 ## Related
 
 - [Repositories](/concepts/repositories/): what consumes installations.
-- [Tasks](/concepts/tasks/): CI consumers.
+- [Tasks](/concepts/tasks/) (Enterprise): CI consumers.

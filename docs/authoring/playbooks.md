@@ -23,8 +23,8 @@ For each playbook, the [Reference](/reference/intro/) section has a full skill f
 | **Wiki.js** | [`playbook-wikijs`](/reference/playbook-wikijs/) |
 | **WordPress + MariaDB / MySQL** | [`playbook-wordpress`](/reference/playbook-wordpress/) |
 | **Multi-service with shared config** | [`playbook-multi-service`](/reference/playbook-multi-service/) |
-| **Scheduled cron job** | [`playbook-cron-scheduled`](/reference/playbook-cron-scheduled/) |
-| **Test runner on every push or PR** | [`playbook-test-runner`](/reference/playbook-test-runner/) |
+| **Scheduled cron job** (Enterprise) | [`playbook-cron-scheduled`](/reference/playbook-cron-scheduled/) |
+| **Test runner on every push or PR** (Enterprise) | [`playbook-test-runner`](/reference/playbook-test-runner/) |
 
 ## How to use a playbook
 

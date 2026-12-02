@@ -26,6 +26,10 @@ Use [variable placement](/authoring/variable-placement/) for examples.
 
 ## Triggers & schedules
 
+:::info[Enterprise]
+Tasks, triggers and schedules are Enterprise-only; Community installations do not have them.
+:::
+
 Check the intended event and branch, repository webhook delivery, Host
 availability and the enabled state of the Enterprise Task.
 [Schedules and triggers](/concepts/tasks/#schedules--triggers) explains how

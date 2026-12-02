@@ -64,6 +64,10 @@ See [`decide-zero-downtime`](/reference/decide-zero-downtime/) and [`recipe-zero
 
 ## Where does this credential go?
 
+:::info[Enterprise]
+Secret Vault and Job ENV are Enterprise-only; Community installations use template variables.
+:::
+
 | Value | Where to keep it |
 | --- | --- |
 | App-level launch config (app name, environment label) | template variable |
@@ -81,6 +85,10 @@ See [`decide-zero-downtime`](/reference/decide-zero-downtime/) and [`recipe-zero
 See [`decide-secrets-and-randoms`](/reference/decide-secrets-and-randoms/) and [Secret Vault & Job ENV](/advanced/secrets/).
 
 ## Long-running, Task, scheduled, or triggered?
+
+:::info[Enterprise]
+Task, scheduled and triggered shapes are Enterprise-only; Community installations run long-running Playgrounds.
+:::
 
 | Shape | When |
 | --- | --- |

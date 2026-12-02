@@ -99,6 +99,10 @@ for line := range client.Playgrounds.LogsStream(ctx, pg.ID, "web", nil) {
 
 ## Example: trigger a Task and report results
 
+:::info[Enterprise]
+Tasks are Enterprise-only; Community installations do not have them.
+:::
+
 Use an Enterprise job-mode Spec. Read the saved result after the Task reaches
 its terminal status.
 

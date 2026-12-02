@@ -7,7 +7,7 @@ image: /img/og/concepts-hosts.png
 keywords: [Host, Docker, SSH, self-hosted, capacity, routing, TLS]
 ---
 
-A **Host** is a Docker machine that your Fibe installation can reach over SSH. Playgrounds and Tasks run there. You supply and operate the machine, Docker, its storage, network access, DNS, and any required TLS configuration.
+A **Host** is a Docker machine that your Fibe installation can reach over SSH. Playgrounds run there, and on Enterprise so do Tasks. You supply and operate the machine, Docker, its storage, network access, DNS, and any required TLS configuration.
 
 ## Before adding one
 
@@ -15,10 +15,10 @@ Prepare a Linux machine with Docker Engine and an SSH account Fibe can use. Deci
 
 ## Add and verify a Host
 
-1. Select the correct Personal or Team owner in the UI.
+1. Select the correct owner in the UI: Personal, or a Team on Enterprise.
 2. Open **Hosts → New Host** and enter its connection details, root domain, and routing/TLS settings.
 3. Save the Host, then run **Test connection**. This checks the remote connection and the Docker/runtime prerequisites. Resolve any reported connection, permission, or daemon issue on the machine, then test again.
-4. Review the Host's status and runtime details before choosing it for a Playground or Task.
+4. Review the Host's status and runtime details before choosing it for a Playground (or a Task on Enterprise).
 
 The Host API includes create, update, delete, connection-test, runtime-inspection, runtime-reconciliation, SSH-key, ingress, and registry-credential operations. See the [API reference](/api/) for schemas and current installation capabilities.
 
@@ -32,12 +32,12 @@ Do not publish container ports directly to arbitrary Host ports unless your inst
 
 Host capacity is determined by the machine and Docker environment. Fibe can inspect runtime state, but it does not reserve CPU, memory, disk, or network bandwidth for you. Monitor those resources on the Host as well as in Fibe.
 
-Disable a Host before planned maintenance to keep it out of new placement choices. Existing runtime state may remain on the machine; inspect attached Playgrounds and Tasks before changing or deleting a Host. Removing a Host record does not erase or decommission the physical machine or external data.
+Disable a Host before planned maintenance to keep it out of new placement choices. Existing runtime state may remain on the machine; inspect attached Playgrounds (and Tasks on Enterprise) before changing or deleting a Host. Removing a Host record does not erase or decommission the physical machine or external data.
 
 ## Related
 
 - [Repositories](/concepts/repositories/): connect workload source.
 - [Specs](/concepts/specs/): store Compose configuration.
 - [Playgrounds](/concepts/playgrounds/): run long-lived services.
-- [Tasks](/concepts/tasks/): run finite work.
+- [Tasks](/concepts/tasks/) (Enterprise): run finite work.
 - [Self-hosted operation](/concepts/self-hosted/): installation and operator responsibilities.
