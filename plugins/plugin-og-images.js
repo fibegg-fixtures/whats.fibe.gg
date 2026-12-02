@@ -3,10 +3,10 @@ import path from 'node:path';
 
 const W = 1200;
 const H = 630;
-const BG = '#0f0f14';
-const ACCENT = '#a78bfa';
-const FG = '#f9fafb';
-const MUTED = '#c5c9d4';
+const BG = '#f6f7fa';
+const ACCENT = '#4f46e5';
+const FG = '#20242e';
+const MUTED = '#5e6676';
 
 const CATEGORIES = ['.', 'concepts', 'advanced', 'authoring', 'operate', 'sdk', 'api', 'reference', 'reference/tools'];
 
@@ -55,14 +55,14 @@ function renderSvg({title, description, eyebrow}) {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
     <defs>
       <radialGradient id="g" cx="50%" cy="0%" r="80%">
-        <stop offset="0%" stop-color="rgba(167,139,250,0.25)" />
-        <stop offset="100%" stop-color="rgba(167,139,250,0)" />
+        <stop offset="0%" stop-color="rgba(79,70,229,0.16)" />
+        <stop offset="100%" stop-color="rgba(79,70,229,0)" />
       </radialGradient>
     </defs>
     <rect width="${W}" height="${H}" fill="${BG}"/>
     <rect width="${W}" height="${H}" fill="url(#g)"/>
     <rect x="0" y="${H - 8}" width="${W}" height="8" fill="${ACCENT}"/>
-    <g font-family="Inter, system-ui, sans-serif">
+    <g font-family="Instrument Sans, Inter, system-ui, sans-serif">
       <text x="80" y="120" font-size="22" font-weight="600" letter-spacing="6" fill="${ACCENT}">${escapeXml((eyebrow || 'Fibe: user guide').toUpperCase())}</text>
       ${titleLines.map((line, i) => `<text x="80" y="${titleY + i * 78}" font-size="68" font-weight="700" fill="${FG}">${escapeXml(line)}</text>`).join('')}
       ${descLines.map((line, i) => `<text x="80" y="${descY + i * 36}" font-size="26" fill="${MUTED}">${escapeXml(line)}</text>`).join('')}

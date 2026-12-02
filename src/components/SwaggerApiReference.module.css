@@ -1,14 +1,14 @@
 .root {
-  --api-bg: var(--ink-0);
-  --api-bg-soft: var(--ink-2);
-  --api-bg-raised: var(--ink-3);
-  --api-border: var(--ink-4);
-  --api-border-strong: var(--brand-400);
-  --api-text: var(--fg-2);
-  --api-muted: var(--fg-3);
-  --api-code: var(--gold-200);
-  --api-input-bg: #f8fafc;
-  --api-input-text: #111827;
+  --api-bg: var(--fibe-surface);
+  --api-bg-soft: var(--fibe-surface-2);
+  --api-bg-raised: var(--fibe-surface-3);
+  --api-border: var(--fibe-border);
+  --api-border-strong: var(--fibe-primary);
+  --api-text: var(--fibe-text);
+  --api-muted: var(--fibe-muted);
+  --api-code: var(--fibe-accent-text);
+  --api-input-bg: #ffffff;
+  --api-input-text: var(--fibe-text);
   margin-top: 1.5rem;
 }
 
@@ -60,8 +60,7 @@
   border-radius: 6px;
   background: var(--api-bg-soft);
   box-shadow:
-    inset 0 2px 6px rgba(0,0,0,0.24),
-    inset 0 -1px 0 rgba(255,255,255,0.03);
+    var(--fibe-shadow-card);
 }
 
 .root :global(.swagger-ui .scheme-container .schemes) {
@@ -87,8 +86,7 @@
   border-color: var(--api-border);
   background: var(--api-bg-soft);
   box-shadow:
-    inset 0 2px 6px rgba(0,0,0,0.22),
-    inset 0 -1px 0 rgba(255,255,255,0.03);
+    var(--fibe-shadow-card);
 }
 
 .root :global(.swagger-ui .opblock.is-open) {
@@ -118,7 +116,7 @@
 
 .root :global(.swagger-ui .opblock.opblock-get),
 .root :global(.swagger-ui .opblock.opblock-get .opblock-summary) {
-  border-color: var(--brand-400);
+  border-color: var(--fibe-primary);
 }
 
 .root :global(.swagger-ui .opblock.opblock-post),
@@ -130,12 +128,12 @@
 .root :global(.swagger-ui .opblock.opblock-patch),
 .root :global(.swagger-ui .opblock.opblock-put .opblock-summary),
 .root :global(.swagger-ui .opblock.opblock-patch .opblock-summary) {
-  border-color: var(--gold-400);
+  border-color: var(--fibe-primary-hover);
 }
 
 .root :global(.swagger-ui .opblock.opblock-delete),
 .root :global(.swagger-ui .opblock.opblock-delete .opblock-summary) {
-  border-color: var(--ember-400);
+  border-color: var(--fibe-error);
 }
 
 .root :global(.swagger-ui .opblock-description-wrapper),
@@ -156,7 +154,7 @@
 
 .root :global(.swagger-ui code) {
   color: var(--api-code);
-  background: color-mix(in srgb, var(--ink-0) 82%, transparent);
+  background: rgb(255 255 255 / 0.9);
 }
 
 .root :global(.swagger-ui .opblock-section-header) {
@@ -203,7 +201,7 @@
 }
 
 .root :global(.swagger-ui table thead tr th) {
-  background: var(--ink-3);
+  background: var(--fibe-surface-3);
 }
 
 .root :global(.swagger-ui table tbody tr) {
@@ -211,7 +209,7 @@
 }
 
 .root :global(.swagger-ui table tbody tr:nth-child(even)) {
-  background: color-mix(in srgb, var(--ink-3) 78%, var(--ink-2));
+  background: var(--fibe-surface-2);
 }
 
 .root :global(.swagger-ui .parameters-container),
@@ -224,20 +222,20 @@
 }
 
 .root :global(.swagger-ui .btn) {
-  border-radius: 3px;
+  border-radius: var(--fibe-radius-field);
   box-shadow: none;
   font-family: var(--font-display);
 }
 
 .root :global(.swagger-ui .btn.execute) {
-  background: linear-gradient(180deg, var(--gold-300) 0%, var(--gold-500) 100%);
-  border-color: var(--gold-500);
-  color: var(--ink-0);
+  background: var(--fibe-primary);
+  border-color: var(--fibe-primary);
+  color: #ffffff;
 }
 
 .root :global(.swagger-ui .btn.cancel) {
-  color: #fecaca;
-  border-color: var(--ember-500);
+  color: var(--fibe-error);
+  border-color: var(--fibe-error);
 }
 
 .root :global(.swagger-ui input),
@@ -245,8 +243,8 @@
 .root :global(.swagger-ui select) {
   color: var(--api-input-text);
   background: var(--api-input-bg);
-  border-color: #94a3b8;
-  border-radius: 3px;
+  border-color: var(--fibe-field-border);
+  border-radius: var(--fibe-radius-field);
 }
 
 .root :global(.swagger-ui textarea) {
@@ -255,8 +253,8 @@
 
 .root :global(.swagger-ui .highlight-code),
 .root :global(.swagger-ui .microlight) {
-  color: var(--fg-2);
-  background: var(--ink-0);
+  color: var(--fibe-code-text);
+  background: var(--fibe-code-bg);
 }
 
 .root :global(.swagger-ui svg) {

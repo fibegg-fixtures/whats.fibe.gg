@@ -21,7 +21,13 @@ for (const name of ['marquees', 'playspecs', 'props', 'tricks', 'scrolls', 'bill
   assert(!exists(`build/concepts/${name}`), `Stale removed page ${name}`);
 }
 assert(exists('build/advanced/runtime-configuration/index.html'));
-checks.push('Canonical concept/feature pages exist; removed concept routes are absent');
+for (const page of ['community', 'enterprise', 'use-cases', 'questions', 'early-access']) {
+  assert(exists(`build/${page}/index.html`), `Missing section page ${page}`);
+}
+for (const page of ['why', 'where', 'when', 'faq', 'blog', 'uk']) {
+  assert(!exists(`build/${page}`), `Subdomain-era route must not exist: ${page}`);
+}
+checks.push('Canonical concept/feature and section pages exist; removed concept routes are absent');
 
 for (const name of ['content-sources.json', 'schema.json', 'schemas/fibe-compose.v1.schema.json', 'native/openapi.json', 'native/route-manifest.json', 'native/identity.json', 'native/public-contract.json', 'native/sdk-tool-schemas.json']) {
   assert(read(`build/${name}`).equals(read(`static/${name}`)), `Built contract differs: ${name}`);

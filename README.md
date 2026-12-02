@@ -1,10 +1,23 @@
-# Native FIBE public guide
+# Fibe public site
 
-Source for [whats.fibe.gg](https://whats.fibe.gg), the Native self-hosted FIBE guide
-and public product skills. Each edition distributes the Rust API and React UI
-in one application image. Community uses SQLite. Enterprise uses PostgreSQL,
-Redis and S3. Operators supply their own installation URL, Hosts and integrations.
+Source for [whats.fibe.gg](https://whats.fibe.gg): the Fibe guide and the public
+product pages. The guide has two sections. **Community** covers everything both
+editions share (Community uses SQLite). **Enterprise** covers what Enterprise adds
+(PostgreSQL, Redis, S3, Teams, Tasks, Library and more) and links back to the shared
+core. Operators supply their own installation URL, Hosts and integrations.
 
+| Route | Content |
+| --- | --- |
+| `/` | Home: both editions and key concepts |
+| `/community/`, `/enterprise/` | Section overviews; sidebars `community` and `enterprise` in `sidebars.js` |
+| `/use-cases/` | Why builders use Fibe (formerly why.fibe.gg), copy in `src/data/useCases.js` |
+| `/questions/` | Frequently asked questions (formerly faq.fibe.gg), copy in `src/data/questions.js` |
+| `/early-access/` | Newsletter sign-up and early-access request (formerly when.fibe.gg) |
+
+The site uses the Fibe application's light theme (`src/css/custom.css`): the same
+palette and the Instrument Sans, Bricolage Grotesque and JetBrains Mono fonts, served
+from `@fontsource-variable` packages. It is English only. Mark Enterprise-only parts
+of shared pages with a `:::info[Enterprise]` admonition or a trailing `(Enterprise)`.
 ## Content authority
 
 [content-sources.json](content-sources.json) records the reviewed API and UI

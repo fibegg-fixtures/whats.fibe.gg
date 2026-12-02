@@ -70,33 +70,30 @@ const LEGAL_LINKS = [
   {label: 'Privacy Policy', href: 'https://privacy.fibe.gg/'},
 ];
 
-const FAMILY_LINKS = [
-  {name: 'fibe.gg', tag: 'the product', href: 'https://fibe.gg/', primary: true},
-  {name: 'why',     tag: 'six paths',   href: 'https://why.fibe.gg/'},
-  {name: 'where',   tag: 'in the stack', href: 'https://where.fibe.gg/'},
-  {name: 'when',    tag: 'early access', href: 'https://when.fibe.gg/'},
-  {name: 'whats',   tag: 'user guide',  href: 'https://whats.fibe.gg/', current: true},
-  {name: 'faq',     tag: 'questions',   href: 'https://faq.fibe.gg/'},
-  {name: 'blog',    tag: 'updates',     href: 'https://blog.fibe.gg/'},
+const SITE_LINKS = [
+  {name: 'fibe.gg', href: 'https://fibe.gg/'},
+  {name: 'Community', href: '/community/'},
+  {name: 'Enterprise', href: '/enterprise/'},
+  {name: 'Use cases', href: '/use-cases/'},
+  {name: 'Questions', href: '/questions/'},
+  {name: 'Early access', href: '/early-access/'},
 ];
 
 export default function Footer() {
   const year = new Date().getFullYear();
   return (
-    <footer className={`footer footer--dark ${styles.footer}`} role="contentinfo">
+    <footer className={`footer ${styles.footer}`} role="contentinfo">
       <div className={`container ${styles.inner}`}>
 
-        <nav className={styles.family} aria-label="The Fibe family of sites">
-          {FAMILY_LINKS.map((link, i) => (
+        <nav className={styles.family} aria-label="Fibe pages">
+          {SITE_LINKS.map((link, i) => (
             <React.Fragment key={link.name}>
               {i > 0 && (
                 <span className={styles.familySep} aria-hidden="true">·</span>
               )}
               <Link
-                href={link.href}
+                {...(link.href.startsWith('/') ? {to: link.href} : {href: link.href, rel: 'noopener'})}
                 className={styles.familyLink}
-                aria-current={link.current ? 'page' : undefined}
-                rel={link.current ? undefined : 'noopener'}
               >
                 {link.name}
               </Link>

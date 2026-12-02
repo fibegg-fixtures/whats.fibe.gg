@@ -48,6 +48,7 @@ const FEATURES = [
     title: 'Tasks',
     blurb: 'Scheduled, manual, and event-driven jobs.',
     href: '/concepts/tasks/',
+    enterprise: true,
     Icon: TasksIcon,
   },
   {
@@ -66,6 +67,7 @@ const FEATURES = [
     title: 'Teams & Quotas',
     blurb: 'Share resources under Team roles and nonfinancial quotas.',
     href: '/concepts/teams/',
+    enterprise: true,
     Icon: WalletIcon,
   },
 ];
@@ -74,24 +76,23 @@ export default function FeatureGrid() {
   return (
     <section id="key-concepts" className={styles.section}>
       <div className={styles.heading}>
-        <h2>Key Concepts</h2>
+        <h2>Key concepts</h2>
+        <p>The building blocks shared by both editions, plus what Enterprise adds.</p>
       </div>
       <div className={styles.grid}>
-        {FEATURES.map(({title, blurb, href, Icon}) => (
+        {FEATURES.map(({title, blurb, href, Icon, enterprise}) => (
           <Link key={href} to={href} className={styles.card}>
             <span className={styles.iconBox} aria-hidden="true">
               <Icon />
             </span>
-            <h3 className={styles.title}>{title}</h3>
+            <h3 className={styles.title}>
+              {title}
+              {enterprise && <span className="edition-badge edition-badge--enterprise">Enterprise</span>}
+            </h3>
             <p className={styles.blurb}>{blurb}</p>
             <span className={styles.arrow} aria-hidden="true">→</span>
           </Link>
         ))}
-      </div>
-      <div className={styles.actions}>
-        <Link className={`button button--primary button--lg ${styles.actionBtn}`} to="/intro/">
-          Welcome
-        </Link>
       </div>
     </section>
   );

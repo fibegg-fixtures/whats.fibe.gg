@@ -1,6 +1,6 @@
 .footer {
-  background-color: var(--ink-0);
-  border-top: 1px solid var(--ink-4);
+  background-color: var(--fibe-surface);
+  border-top: 1px solid var(--fibe-border);
   padding: 2.5rem 0 2rem;
 }
 
@@ -18,7 +18,7 @@
   align-items: baseline;
   gap: 0.1rem 0.15rem;
   font-size: 0.86rem;
-  color: var(--fg-3);
+  color: var(--fibe-muted);
 }
 .familyLink {
   color: inherit !important;
@@ -28,15 +28,15 @@
   transition: color 0.15s;
 }
 .familyLink:hover {
-  color: var(--fg-1) !important;
+  color: var(--fibe-text) !important;
   text-decoration: underline !important;
 }
 .familyLink[aria-current="page"] {
-  color: var(--fg-1) !important;
+  color: var(--fibe-text) !important;
   font-weight: 600;
 }
 .familySep {
-  color: var(--fg-5);
+  color: var(--fibe-muted);
   margin: 0 0.25rem;
 }
 
@@ -54,15 +54,15 @@
   justify-content: center;
   width: 38px;
   height: 38px;
-  border-radius: 6px;
-  color: var(--fg-3);
+  border-radius: var(--fibe-radius);
+  color: var(--fibe-muted);
   text-decoration: none !important;
   transition: color 0.15s, background-color 0.15s, transform 0.15s;
 }
 .socialIcon:hover,
 .socialIcon:focus-visible {
-  color: var(--brand-300);
-  background-color: color-mix(in srgb, var(--brand-500) 10%, transparent);
+  color: var(--fibe-primary);
+  background-color: var(--fibe-accent);
   transform: translateY(-1px);
 }
 
@@ -71,18 +71,18 @@
   align-items: center;
   gap: 0.6rem;
   padding: 0.55rem 1rem;
-  border: 1px solid color-mix(in srgb, var(--brand-500) 22%, var(--ink-5));
-  border-radius: 6px;
-  background: linear-gradient(180deg, color-mix(in srgb, var(--brand-500) 8%, transparent), color-mix(in srgb, var(--gold-500) 5%, transparent));
-  color: var(--fg-3);
+  border: 1px solid var(--fibe-border);
+  border-radius: var(--fibe-radius);
+  background: var(--fibe-surface-2);
+  color: var(--fibe-muted);
 }
 .flag { font-size: 1.05em; }
-.supportText strong { color: var(--fg-1); margin-right: 0.4rem; }
-.supportSub { color: var(--fg-3); font-size: 0.92rem; }
+.supportText strong { color: var(--fibe-text); margin-right: 0.4rem; }
+.supportSub { color: var(--fibe-muted); font-size: 0.92rem; }
 
 .legalRow {
   font-size: 0.85rem;
-  color: var(--fg-3);
+  color: var(--fibe-muted);
 }
 
 .legalLink {
@@ -95,10 +95,10 @@
 
 .separator {
   margin: 0 0.55rem;
-  color: var(--fg-5);
+  color: var(--fibe-muted);
 }
 
 .copyright {
   font-size: 0.8rem;
-  color: var(--fg-5);
+  color: var(--fibe-muted);
 }

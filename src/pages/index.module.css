@@ -1,0 +1,48 @@
+.more {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 2rem 1.25rem 5rem;
+}
+.moreHeading {
+  margin: 0 0 1.25rem;
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  letter-spacing: -0.02em;
+}
+.moreGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 1rem;
+}
+.moreCard {
+  position: relative;
+  display: block;
+  padding: 1.25rem 2.75rem 1.25rem 1.35rem;
+  border: 1px solid var(--fibe-border);
+  border-radius: var(--fibe-radius);
+  background: var(--fibe-surface-3);
+  color: var(--fibe-text);
+  transition: background 0.15s, border-color 0.15s;
+}
+.moreCard:hover {
+  background: var(--fibe-surface);
+  border-color: rgb(79 70 229 / 0.45);
+  color: var(--fibe-text);
+  text-decoration: none;
+}
+.moreCard h3 {
+  margin: 0 0 0.3rem;
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+}
+.moreCard p {
+  margin: 0;
+  color: var(--fibe-muted);
+  font-size: 0.95rem;
+}
+.moreCard span {
+  position: absolute;
+  top: 1.2rem;
+  right: 1.3rem;
+  color: var(--fibe-primary);
+}

@@ -1,0 +1,44 @@
+---
+title: Fibe Enterprise
+description: Fibe Enterprise adds Teams, the Library, Tasks with schedules and triggers, ENV packs, the Secret Vault, webhooks and Audit Logs to the shared Fibe core.
+slug: /enterprise
+sidebar_position: 0
+sidebar_label: Enterprise overview
+keywords: [Fibe Enterprise, Teams, Tasks, Library, Bazaar, ENV packs, Vault, webhooks, Audit Logs, PostgreSQL]
+---
+
+Fibe Enterprise is the edition for organisations. It runs on PostgreSQL, Redis and S3-compatible storage, and it includes everything in [Fibe Community](/community/): Hosts, Repositories, Specs, Playgrounds, Agents, Fibe Templates and the SDK. The pages in this section cover what Enterprise adds.
+
+<span className="edition-badge edition-badge--enterprise">Enterprise</span> PostgreSQL · Redis · S3 · Teams
+
+## What Enterprise adds
+
+| Area | Result | Read |
+| --- | --- | --- |
+| Teams | Shared ownership of Hosts, Specs, Playgrounds and Agents, with roles and invitations. | [Teams](/concepts/teams/) |
+| Tasks | Finite jobs that run once, on a schedule or on a repository event, and record a watched result. | [Tasks](/concepts/tasks/) |
+| Library | Versioned templates, files, conversations and work activity in one place. | [Library](/concepts/library/) |
+| Bazaar | Published template versions others can discover and copy. | [Bazaar](/concepts/bazaar/) |
+| ENV packs | Reusable environment values attached to Playgrounds and Tasks. | [ENV packs](/concepts/env-packs/) |
+| Agent presets | Reusable Agent configurations with immutable revisions. | [Agent presets](/concepts/agent-presets/) |
+| Secret Vault and Job ENV | Credentials kept out of templates and injected at run time. | [Secrets](/advanced/secrets/) |
+| Webhooks and Inbox | Outgoing events and in-app notification groups. | [Webhooks](/advanced/webhooks/), [Notifications](/advanced/notifications/) |
+| Audit Logs | Recorded changes and their actors. | [Audit Logs](/advanced/audit-log/) |
+| Access | Google sign-in with Team domains, quotas and limits. | [Google sign-in](/advanced/google-sign-in/), [Limits](/advanced/limits/) |
+
+## Automate with Tasks
+
+1. Write a job-mode Spec: a finite command plus the services it needs. See [Job configuration](/operate/job-configuration/).
+2. Choose how it starts: manually, on a schedule or on a repository event. See [Execution modes](/authoring/execution-modes/).
+3. Keep credentials in the [Secret Vault](/advanced/secrets/) and attach shared values with [ENV packs](/concepts/env-packs/).
+4. Read the watched exit result, and send events to other systems with [webhooks](/advanced/webhooks/).
+
+An accepted Task request, its run state, the watched exit result and its cleanup are separate results. A completed run can still report a failed check.
+
+## Share templates
+
+Publish template versions to the [Bazaar](/concepts/bazaar/) with the [publishing checklist](/reference/templates-publish-checklist/). Withdrawing a version does not recall copies that were already made. See [Publishing](/operate/publishing/).
+
+## Operate the installation
+
+Enterprise data moves by manual export rather than a single stopped-directory copy. See [Backup](/advanced/backup/) and [Self-hosted operation](/concepts/self-hosted/).

@@ -8,8 +8,8 @@ const __dirname = path.dirname(__filename);
 
 /** @type {import('@docusaurus/types').Config} */
 const config = {
-  title: 'Fibe user guide and skills',
-  tagline: 'Self-hosted Playgrounds, Tasks, Agents and reusable Specs.',
+  title: 'Fibe',
+  tagline: 'Self-hosted Playgrounds, Tasks, Agents and reusable Specs for Community and Enterprise.',
   favicon: 'img/favicon.ico',
 
   url: 'https://whats.fibe.gg',
@@ -26,13 +26,6 @@ const config = {
 
   future: {v4: true},
 
-  i18n: {
-    defaultLocale: 'en',
-    locales: ['en'],
-    localeConfigs: {
-      en: {label: 'English', htmlLang: 'en-US'},
-    },
-  },
 
   headTags: [
     {tagName: 'link', attributes: {rel: 'icon', type: 'image/svg+xml', sizes: 'any', href: '/img/fibe.svg'}},
@@ -40,10 +33,7 @@ const config = {
     {tagName: 'link', attributes: {rel: 'icon', type: 'image/png', sizes: '192x192', href: '/img/icon-192.png'}},
     {tagName: 'link', attributes: {rel: 'icon', type: 'image/png', sizes: '512x512', href: '/img/icon-512.png'}},
     {tagName: 'link', attributes: {rel: 'manifest', href: '/site.webmanifest'}},
-    {tagName: 'link', attributes: {rel: 'preconnect', href: 'https://fonts.googleapis.com'}},
-    {tagName: 'link', attributes: {rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: 'anonymous'}},
-    {tagName: 'link', attributes: {rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Play:wght@400;700&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap'}},
-    {tagName: 'meta', attributes: {name: 'theme-color', content: '#191c14'}},
+    {tagName: 'meta', attributes: {name: 'theme-color', content: '#f6f7fa'}},
     {tagName: 'meta', attributes: {property: 'og:site_name', content: 'Fibe'}},
     {tagName: 'meta', attributes: {property: 'og:type', content: 'website'}},
     {tagName: 'meta', attributes: {name: 'twitter:card', content: 'summary_large_image'}},
@@ -113,8 +103,8 @@ const config = {
       announcementBar: {
         id: 'native-main-20261102',
         content: 'Native FIBE guide: self-hosted Rust + React. Use your installation URL; feature availability depends on your installed build.',
-        backgroundColor: '#2a2140',
-        textColor: '#ffffff',
+        backgroundColor: '#eeedff',
+        textColor: '#4338ca',
         isCloseable: false,
       },
       metadata: [
@@ -125,19 +115,24 @@ const config = {
         {name: 'robots', content: 'index, follow, max-image-preview:large'},
       ],
       colorMode: {
-        defaultMode: 'dark',
+        defaultMode: 'light',
         disableSwitch: true,
         respectPrefersColorScheme: false,
       },
       navbar: {
-        title: 'Fibe',
+        title: 'fibe',
         logo: {
           alt: 'Fibe',
-          src: 'img/fibe.svg',
-          width: 28,
-          height: 28,
+          src: 'img/icon-192.png',
+          width: 26,
+          height: 26,
         },
         items: [
+          {type: 'docSidebar', sidebarId: 'community', label: 'Community', position: 'left'},
+          {type: 'docSidebar', sidebarId: 'enterprise', label: 'Enterprise', position: 'left'},
+          {to: '/use-cases/', label: 'Use cases', position: 'left'},
+          {to: '/questions/', label: 'Questions', position: 'left'},
+          {to: '/early-access/', label: 'Early access', position: 'left'},
           {type: 'search', position: 'right'},
           {
             href: 'https://fibe.gg/',
@@ -148,12 +143,11 @@ const config = {
         ],
       },
       footer: {
-        style: 'dark',
+        style: 'light',
         copyright: `© ${new Date().getFullYear()} fibe.gg`,
       },
       prism: {
         theme: prismThemes.github,
-        darkTheme: prismThemes.dracula,
         additionalLanguages: ['yaml', 'bash', 'ruby', 'docker'],
       },
     }),

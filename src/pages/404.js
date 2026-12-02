@@ -25,14 +25,14 @@ export default function NotFound() {
           </div>
 
           <div className={styles.ctas}>
-            <Link className={`button button--primary button--lg ${styles.cta}`} to="/intro/">
-              Start the guide →
+            <Link className={`button button--primary button--lg ${styles.cta}`} to="/community/">
+              Community guide
+            </Link>
+            <Link className={`button button--secondary button--lg ${styles.cta}`} to="/enterprise/">
+              Enterprise guide
             </Link>
             <Link className={`button button--secondary button--lg ${styles.cta}`} to="/sdk/intro/">
               SDK &amp; CLI
-            </Link>
-            <Link className={`button button--secondary button--lg ${styles.cta}`} to="/reference/intro/">
-              Reference (skills &amp; tools)
             </Link>
           </div>
 
