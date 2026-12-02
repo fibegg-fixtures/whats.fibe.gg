@@ -46,7 +46,7 @@
 
   --ifm-background-color: var(--fibe-app-bg);
   --ifm-background-surface-color: var(--fibe-surface);
-  --ifm-navbar-background-color: rgb(255 255 255 / 0.9);
+  --ifm-navbar-background-color: #ffffff;
   --ifm-footer-background-color: var(--fibe-surface);
   --ifm-font-color-base: var(--fibe-text);
   --ifm-heading-color: var(--fibe-text);
@@ -106,10 +106,10 @@ body {
 }
 
 /* Navbar */
+/* No backdrop-filter: it would make the navbar the containing block of the
+   fixed mobile drawer and clip the drawer to the navbar's height. */
 .navbar {
   border-bottom: 1px solid var(--fibe-border);
-  backdrop-filter: blur(12px) saturate(140%);
-  -webkit-backdrop-filter: blur(12px) saturate(140%);
 }
 .navbar__brand {
   gap: 0.15rem;
@@ -266,12 +266,6 @@ table tr:nth-child(2n) {
     display: block;
     overflow-x: auto;
     max-width: 100%;
-  }
-  .markdown table tbody,
-  article table tbody {
-    display: table;
-    width: 100%;
-    min-width: max-content;
   }
   .theme-code-block,
   pre {

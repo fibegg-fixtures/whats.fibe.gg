@@ -100,13 +100,6 @@ const config = {
     /** @type {import('@docusaurus/preset-classic').ThemeConfig} */
     ({
       image: 'img/og-default.png',
-      announcementBar: {
-        id: 'native-main-20261102',
-        content: 'Native FIBE guide: self-hosted Rust + React. Use your installation URL; feature availability depends on your installed build.',
-        backgroundColor: '#eeedff',
-        textColor: '#4338ca',
-        isCloseable: false,
-      },
       metadata: [
         {name: 'description', content: 'Native FIBE guide: Hosts, Specs, Repositories, Teams, Tasks, Agents, Library and long-running Playgrounds.'},
         {name: 'keywords', content: 'Fibe, fibe.gg, Docker, Docker Compose, dev environment, AI agent, Agent, Host, Playground, Task, Bazaar, template, developer tools'},

@@ -123,9 +123,12 @@ for (const file of ['static/img/og-default.png', ...actualCards.map(name => `bui
 checks.push(`Default and all ${actualCards.length} per-page cards are valid 1200×630 PNGs`);
 
 const icons = read('src/components/FibeIcons.jsx').toString();
-assert(icons.includes('(props)') && icons.includes('{...props}'), 'Generic React props were lost');
-assert(read('docusaurus.config.js').includes(Buffer.from('Native FIBE guide: self-hosted Rust + React.')));
+assert(icons.includes('...props'), 'Generic React props were lost');
+for (const name of ['host', 'specs', 'playgrounds', 'repositories', 'agents', 'tasks']) {
+  assert(icons.includes(`"${name}": {`), `Application icon ${name} is missing`);
+}
+assert(!read('docusaurus.config.js').includes(Buffer.from('announcementBar')), 'The announcement bar is back');
 assert(!read('src/data/apiReference.js').includes(Buffer.from('HOST_NOT_FUNDED')));
 assert(!read('src/components/FeatureGrid.jsx').includes(Buffer.from('Mana & Sparks')));
-checks.push('React props and current self-hosted content are retained');
+checks.push('Application icons, props and current self-hosted content are retained');
 console.log(JSON.stringify({checks, passed: checks.length, pages: expectedCards.length, publicSeeds: publicSeeds.length}, null, 2));

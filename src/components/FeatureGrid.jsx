@@ -1,74 +1,64 @@
 import React from 'react';
 import Link from '@docusaurus/Link';
 import styles from './FeatureGrid.module.css';
-import {
-  HostIcon,
-  RepositoriesIcon,
-  TemplatesIcon,
-  PlaygroundsIcon,
-  TasksIcon,
-  AgentsIcon,
-  ComposeIcon,
-  SdkIcon,
-  WalletIcon,
-} from './FibeIcons';
+import FibeIcon from './FibeIcons';
 
 const FEATURES = [
   {
     title: 'Hosts',
     blurb: 'Register your own SSH Hosts and prepare them for workloads.',
     href: '/concepts/hosts/',
-    Icon: HostIcon,
+    icon: 'host',
   },
   {
     title: 'Specs',
     blurb: 'Define an application once and launch it many times.',
     href: '/concepts/specs/#templates',
-    Icon: TemplatesIcon,
+    icon: 'specs',
   },
   {
     title: 'Playgrounds',
     blurb: 'A long-running application instance on an owned Host.',
     href: '/concepts/playgrounds/',
-    Icon: PlaygroundsIcon,
+    icon: 'playgrounds',
   },
   {
     title: 'Repositories',
     blurb: 'Git repositories connected to Fibe.',
     href: '/concepts/repositories/',
-    Icon: RepositoriesIcon,
+    icon: 'repositories',
   },
   {
     title: 'Agents',
     blurb: 'AI assistants configured for your product and work.',
     href: '/concepts/agents/',
-    Icon: AgentsIcon,
+    icon: 'agents',
   },
   {
     title: 'Tasks',
     blurb: 'Scheduled, manual, and event-driven jobs.',
     href: '/concepts/tasks/',
     enterprise: true,
-    Icon: TasksIcon,
+    icon: 'tasks',
   },
   {
     title: 'Docker Compose to Fibe',
     blurb: 'Launch a Docker Compose application as a Fibe template.',
     href: '/authoring/compose-to-fibe/',
-    Icon: ComposeIcon,
+    icon: 'package',
   },
   {
     title: 'Fibe SDK / CLI / MCP',
     blurb: 'Use Fibe from code, a terminal, or an AI agent.',
     href: '/sdk/intro/',
-    Icon: SdkIcon,
+    icon: 'terminal',
   },
   {
     title: 'Teams & Quotas',
     blurb: 'Share resources under Team roles and nonfinancial quotas.',
     href: '/concepts/teams/',
     enterprise: true,
-    Icon: WalletIcon,
+    icon: 'teams',
   },
 ];
 
@@ -80,10 +70,10 @@ export default function FeatureGrid() {
         <p>The building blocks shared by both editions, plus what Enterprise adds.</p>
       </div>
       <div className={styles.grid}>
-        {FEATURES.map(({title, blurb, href, Icon, enterprise}) => (
+        {FEATURES.map(({title, blurb, href, icon, enterprise}) => (
           <Link key={href} to={href} className={styles.card}>
             <span className={styles.iconBox} aria-hidden="true">
-              <Icon />
+              <FibeIcon name={icon} />
             </span>
             <h3 className={styles.title}>
               {title}
