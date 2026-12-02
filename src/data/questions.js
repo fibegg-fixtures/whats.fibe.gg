@@ -1,12 +1,5 @@
 // Copy for /questions/ (formerly faq.fibe.gg). Answers are trusted static HTML.
 
-export const TERMINAL = [
-  ['what is fibe?', 'the missing workshop for building software.'],
-  ['do i need to code?', 'no — fibe meets you where you are.'],
-  ['how do i start?', 'start an agent. describe your idea. ship.'],
-  ['is my code private?', 'yes. your code and data stay yours.'],
-];
-
 export const QUESTIONS = [
   {
     q: 'What is Fibe?',

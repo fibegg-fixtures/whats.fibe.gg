@@ -25,6 +25,11 @@ Each group has its own list of event types with a per-event toggle.
 Commit notifications have a second gate on the [Repository](/concepts/repositories/) itself: each Repository carries a **Notifications** toggle, on by default. Flip it off on the Repository's card to silence commit alerts from that one repository without touching your account-wide toggles.
 :::
 
+<figure className="screenshot">
+  <img src="/img/screens/enterprise/inbox.jpg" alt="Inbox Notifications settings with group toggles and per-event switches" loading="lazy" />
+  <figcaption>Profile → Inbox Notifications: group switches and per-event toasts.</figcaption>
+</figure>
+
 ## Bulk toggles
 
 **Enable all** / **Disable all** buttons at the top of the page flip every notification type at once; within each group you toggle events individually.

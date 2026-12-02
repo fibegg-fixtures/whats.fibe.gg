@@ -90,6 +90,11 @@ The gear on a `/tasks` row opens the Spec's Triggers modal. There you can also c
 
 See [Authoring → Execution modes](/authoring/execution-modes/), [`mode-schedule-cron`](/reference/mode-schedule-cron/), [`mode-trigger-vcs`](/reference/mode-trigger-vcs/).
 
+<figure className="screenshot">
+  <img src="/img/screens/enterprise/schedule.jpg" alt="Schedule and Triggers dialog with Git event trigger, branch, repository, Host, Agent and prompt template" loading="lazy" />
+  <figcaption>Spec → Schedule & Triggers: run a Task on a schedule or on a Git push.</figcaption>
+</figure>
+
 ## Job ENV: credentials for Task runs
 
 Tasks often need reusable credentials such as deploy tokens, API keys, and backup passwords.

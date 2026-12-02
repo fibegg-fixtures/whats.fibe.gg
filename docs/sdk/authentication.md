@@ -26,6 +26,11 @@ The code expires after 15 minutes. If you don't confirm in time, the CLI stops p
 
 This is the right path on a personal machine.
 
+<figure className="screenshot">
+  <img src="/img/screens/community/cli.jpg" alt="CLI Authorized confirmation page" loading="lazy" />
+  <figcaption>After approving the device code, the browser confirms and the CLI continues.</figcaption>
+</figure>
+
 ### API key (scripted / CI / agent-accessible)
 
 If you already have an API key (created from your account's [API keys page](/advanced/api-keys/)):

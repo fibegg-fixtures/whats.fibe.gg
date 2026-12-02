@@ -36,6 +36,11 @@ New key values are returned once. Some keys can be marked for Agent use; the nat
 
 Personal key admission has a default quota of 20 undeleted keys, including expired keys. Deleting a key frees a slot. On Enterprise, administrators can inspect and override supported owner quotas through [Limits & Quotas](/advanced/limits/).
 
+<figure className="screenshot">
+  <img src="/img/screens/community/api-key.jpg" alt="Create API Key dialog with label, expiry and per-resource scopes" loading="lazy" />
+  <figcaption>Create API Key: grant only the scopes an integration needs.</figcaption>
+</figure>
+
 ## Use a key
 
 Send it in the HTTP authorization header:

@@ -1,7 +1,25 @@
+.shot {
+  max-width: 1200px;
+  margin: 2.5rem auto 0;
+  padding: 0 1.25rem;
+}
+.shot img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--fibe-border);
+  border-radius: var(--fibe-radius);
+  box-shadow: var(--fibe-shadow-pop);
+}
+.shot figcaption {
+  margin-top: 0.6rem;
+  color: var(--fibe-muted);
+  font-size: 0.875rem;
+}
 .more {
   max-width: 1200px;
   margin: 0 auto;
-  padding: 2rem 1.25rem 5rem;
+  padding: 1.5rem 1.25rem 4.5rem;
 }
 .moreHeading {
   margin: 0 0 1.25rem;
@@ -20,13 +38,12 @@
   padding: 1.25rem 2.75rem 1.25rem 1.35rem;
   border: 1px solid var(--fibe-border);
   border-radius: var(--fibe-radius);
-  background: var(--fibe-surface-3);
+  background: var(--fibe-surface);
   color: var(--fibe-text);
-  transition: background 0.15s, border-color 0.15s;
+  transition: border-color 0.15s;
 }
 .moreCard:hover {
-  background: var(--fibe-surface);
-  border-color: rgb(79 70 229 / 0.45);
+  border-color: var(--fibe-field-border);
   color: var(--fibe-text);
   text-decoration: none;
 }

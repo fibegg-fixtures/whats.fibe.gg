@@ -38,6 +38,15 @@ export default function Home() {
       </Head>
       <Hero />
       <main>
+        <figure className={styles.shot}>
+          <img
+            src="/img/screens/community/playgrounds-list.jpg"
+            alt="Fibe Playgrounds list with status, Host, Spec, expiry and Console actions"
+            width="1920"
+            height="730"
+          />
+          <figcaption>Playgrounds running on a connected Host, as they appear in the application.</figcaption>
+        </figure>
         <FeatureGrid />
         <section className={styles.more} aria-labelledby="more-heading">
           <h2 id="more-heading" className={styles.moreHeading}>

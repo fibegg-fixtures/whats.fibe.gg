@@ -38,6 +38,11 @@ Fields:
 
 Signing secret generated at creation. Use it to verify deliveries.
 
+<figure className="screenshot">
+  <img src="/img/screens/enterprise/webhook-setup.jpg" alt="Webhook endpoint event picker listing playground events" loading="lazy" />
+  <figcaption>New webhook endpoint: subscribe to the event types you need.</figcaption>
+</figure>
+
 ## URL safety
 
 Protected deployments require HTTPS when saving an endpoint. Ordinary requests also reject localhost, loopback and private-network destinations under the installation’s SSRF policy. The supported exception is a Personal endpoint owned by an installation administrator; nondeployment environments also have a policy bypass. Team endpoints do not inherit an administrator creator’s Personal exception. A temporarily unreachable host can be saved without claiming delivery succeeded.

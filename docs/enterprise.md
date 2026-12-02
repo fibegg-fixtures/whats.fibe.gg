@@ -9,7 +9,6 @@ keywords: [Fibe Enterprise, Teams, Tasks, Library, Bazaar, ENV packs, Vault, web
 
 Fibe Enterprise is the edition for organisations. It runs on PostgreSQL, Redis and S3-compatible storage, and it includes everything in [Fibe Community](/community/): Hosts, Repositories, Specs, Playgrounds, Agents, Fibe Templates and the SDK. The pages in this section cover what Enterprise adds.
 
-<span className="edition-badge edition-badge--enterprise">Enterprise</span> PostgreSQL · Redis · S3 · Teams
 
 ## What Enterprise adds
 
@@ -26,12 +25,22 @@ Fibe Enterprise is the edition for organisations. It runs on PostgreSQL, Redis a
 | Audit Logs | Recorded changes and their actors. | [Audit Logs](/advanced/audit-log/) |
 | Access | Google sign-in with Team domains, quotas and limits. | [Google sign-in](/advanced/google-sign-in/), [Limits](/advanced/limits/) |
 
+<figure className="screenshot">
+  <img src="/img/screens/enterprise/library.jpg" alt="Library overview with Templates, ENV packs, Artefacts, Mutters, Feedbacks, Messages, Memories, Activity, Raw Providers and Agent Presets" loading="lazy" />
+  <figcaption>The Library collects templates, ENV packs, Agent output and Agent Presets for a Team.</figcaption>
+</figure>
+
 ## Automate with Tasks
 
 1. Write a job-mode Spec: a finite command plus the services it needs. See [Job configuration](/operate/job-configuration/).
 2. Choose how it starts: manually, on a schedule or on a repository event. See [Execution modes](/authoring/execution-modes/).
 3. Keep credentials in the [Secret Vault](/advanced/secrets/) and attach shared values with [ENV packs](/concepts/env-packs/).
 4. Read the watched exit result, and send events to other systems with [webhooks](/advanced/webhooks/).
+
+<figure className="screenshot">
+  <img src="/img/screens/enterprise/schedule.jpg" alt="Schedule and Triggers dialog with Git event trigger, branch, repository, Host, Agent and prompt template" loading="lazy" />
+  <figcaption>Spec → Schedule & Triggers: start a Task on a schedule or on a Git push, and hand failures to an Agent.</figcaption>
+</figure>
 
 An accepted Task request, its run state, the watched exit result and its cleanup are separate results. A completed run can still report a failed check.
 

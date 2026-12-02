@@ -28,6 +28,11 @@ Open Library for notes and files, inspect raw provider logs when an AI session n
 
 The Agent filter is available in Artefacts, Mutters, Feedback, Messages, Activity and Raw provider traces. It is not a universal Library filter.
 
+<figure className="screenshot">
+  <img src="/img/screens/enterprise/library.jpg" alt="Library overview with Templates, ENV packs, Artefacts, Mutters, Feedbacks, Messages, Memories, Activity, Raw Providers and Agent Presets" loading="lazy" />
+  <figcaption>Library: everything an Agent and its Team produce, in one place.</figcaption>
+</figure>
+
 ## Authoring artefacts
 
 Create an artefact directly in the Artefacts section:

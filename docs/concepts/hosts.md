@@ -22,6 +22,11 @@ Prepare a Linux machine with Docker Engine and an SSH account Fibe can use. Deci
 
 The Host API includes create, update, delete, connection-test, runtime-inspection, runtime-reconciliation, SSH-key, ingress, and registry-credential operations. See the [API reference](/api/) for schemas and current installation capabilities.
 
+<figure className="screenshot">
+  <img src="/img/screens/community/host-autoconnect.jpg" alt="Automatic connection dialog with certificate email, domain and Host IPv4 address fields" loading="lazy" />
+  <figcaption>Hosts → Autoconnect: the Server step generates a one-time connection command.</figcaption>
+</figure>
+
 ## Routing and service URLs
 
 A routed Compose service declares a container port and visibility in its Fibe labels. Fibe configures ingress for the Host's root domain. Public exposure makes the service reachable at its assigned URL; internal exposure is access-controlled. Confirm DNS, certificates, firewall rules, and the selected Host's ingress configuration before expecting a URL to work.

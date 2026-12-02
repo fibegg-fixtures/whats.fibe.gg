@@ -39,6 +39,11 @@ Prefer credential-free HTTPS or SSH repository URLs. Fibe resolves repository cr
 | `fibe.gg/subdomain` | Choose the subdomain under the Host's root domain. Lowercase letters and digits, optional hyphens. Use `@` to bind at the root domain itself. Defaults to the service name. |
 | `fibe.gg/path_rule` | Share a subdomain across multiple services using path matchers like `Path`, `PathPrefix`, and `PathRegexp`. Combine with `&&` or `||`. |
 
+<figure className="screenshot">
+  <img src="/img/screens/community/service-settings.jpg" alt="Service settings with image, subdomain, path rule, target port, visibility and environment variables" loading="lazy" />
+  <figcaption>Console → Configuration: the routing labels as service settings.</figcaption>
+</figure>
+
 ## Rolling updates
 
 Set `fibe.gg/zerodowntime: "true"` when the service is exposed, speaks HTTP, and can run multiple replicas at once. Then add the healthcheck labels so Fibe knows when a new replica is ready:

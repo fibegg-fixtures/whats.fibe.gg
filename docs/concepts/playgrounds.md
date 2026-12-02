@@ -25,6 +25,11 @@ Playground operations require a reachable Host in a state that permits the reque
 | **stopping** | Stop requested. Services shutting down. |
 | **stopped** | Off. Containers and data kept. Start brings it back. |
 
+<figure className="screenshot">
+  <img src="/img/screens/community/playgrounds-list.jpg" alt="Playgrounds list with status, Host, Spec, expiry and actions columns" loading="lazy" />
+  <figcaption>Playgrounds list: status, Host, Spec and expiry at a glance.</figcaption>
+</figure>
+
 ## Actions
 
 - **Rollout:** redeploy with the least disruption. Zero Downtime services are replaced without dropping requests while unchanged services keep running. Otherwise, all services restart and named volumes remain.
@@ -52,6 +57,11 @@ If a Playground expires with uncommitted changes, Fibe keeps it running in **has
 - **Service discovery:** containers use service names inside the Compose network.
 - **Status timeline:** from build to ready.
 - **Agent side panel:** chat with any configured [Agent](/concepts/agents/) in context.
+
+<figure className="screenshot">
+  <img src="/img/screens/community/open-service.jpg" alt="Service URLs panel listing three running services with public and internal URLs" loading="lazy" />
+  <figcaption>Console → Service URLs: each exposed service gets its own subdomain.</figcaption>
+</figure>
 
 ## Plain Docker Compose
 

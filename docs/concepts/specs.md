@@ -28,6 +28,11 @@ A Spec points at a Template version, holds variable values, and lists mounted fi
 
 Relaunching a Spec produces an equivalent environment because its Template Version and variables are fixed. You choose the Host at launch.
 
+<figure className="screenshot">
+  <img src="/img/screens/community/spec.jpg" alt="Spec editor showing three nginx services on a canvas with Compose, Registry, Files, Playgrounds and Diff tabs" loading="lazy" />
+  <figcaption>A Spec with three services. Compose, Registry, Files and Diff are one click away.</figcaption>
+</figure>
+
 ### Launching
 
 Choose a Template or paste YAML, select a Host, fill the variables, and launch. Fibe saves the resulting Spec for later runs.

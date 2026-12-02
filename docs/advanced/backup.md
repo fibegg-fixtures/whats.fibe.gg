@@ -21,6 +21,11 @@ JSONL export is Enterprise-only; Community installations back up the whole insta
 
 The archive is a bounded JSONL transfer format. Secret Vault values are never exported; Secret entries carry metadata only. The export does not include user profile/session data, API keys, Audit Logs, host container data, or external provider contents. A selected resource record may refer to external state that this archive does not contain.
 
+<figure className="screenshot">
+  <img src="/img/screens/enterprise/transfer.jpg" alt="Data Backup history with a completed export and a Download archive button" loading="lazy" />
+  <figcaption>Profile → Data Backup → History: download a completed export.</figcaption>
+</figure>
+
 ## Import an archive
 
 :::info[Enterprise]

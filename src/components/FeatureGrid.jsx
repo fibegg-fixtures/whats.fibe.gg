@@ -87,7 +87,7 @@ export default function FeatureGrid() {
             </span>
             <h3 className={styles.title}>
               {title}
-              {enterprise && <span className="edition-badge edition-badge--enterprise">Enterprise</span>}
+              {enterprise && <span className="edition-label">Enterprise</span>}
             </h3>
             <p className={styles.blurb}>{blurb}</p>
             <span className={styles.arrow} aria-hidden="true">→</span>

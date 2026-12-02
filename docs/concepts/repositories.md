@@ -72,6 +72,11 @@ PATs are per-Repository and don't share across Repositories. Rotate from the Rep
 
 When **both** an App installation and a PAT are available, the PAT wins. The Repository uses what's set on its `credentials` field; if blank, it falls back to the App installation token.
 
+<figure className="screenshot">
+  <img src="/img/screens/community/attach-github.jpg" alt="Attach GitHub Repository form with name, repository URL, default branch and token fields" loading="lazy" />
+  <figcaption>Repositories → New Repository: attach a GitHub repository by URL.</figcaption>
+</figure>
+
 ## Use the Fibe Git service
 
 :::info[Enterprise]

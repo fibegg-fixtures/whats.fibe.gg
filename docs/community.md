@@ -9,7 +9,6 @@ keywords: [Fibe Community, self-hosted, Docker Compose, Host, Spec, Playground, 
 
 Fibe Community is the self-hosted edition for one person or a small group sharing an installation. It ships as one application image with built-in SQLite storage. Every page in this section also applies to Fibe Enterprise, which adds Team and automation features on top.
 
-<span className="edition-badge edition-badge--community">Community</span> SQLite · Personal workspace · one application image
 
 ## The useful path
 
@@ -23,6 +22,11 @@ Fibe Community is the self-hosted edition for one person or a small group sharin
 | 6. Add an Agent | An assistant works inside a Playground or on its own Host runtime. | [Agents](/concepts/agents/) |
 | 7. Automate | The CLI, Go library and MCP server drive the same workflows. | [SDK, CLI & MCP](/sdk/intro/) |
 
+<figure className="screenshot">
+  <img src="/img/screens/community/playgrounds-list.jpg" alt="Playgrounds list with status, Host, Spec, expiry and actions columns" loading="lazy" />
+  <figcaption>Playgrounds in a Community installation: each one runs a Spec on a Host.</figcaption>
+</figure>
+
 ## Write Fibe Templates
 
 A Fibe Template is a Compose file with Fibe service labels and launch variables. Start from the smallest working Compose example, then add routing labels, inline `$$var__NAME` values and whole-field `path` bindings.
@@ -30,6 +34,11 @@ A Fibe Template is a Compose file with Fibe service labels and launch variables.
 - [Compose to Fibe](/authoring/compose-to-fibe/): convert an existing `docker-compose.yml`.
 - [Service labels](/authoring/service-labels/) and [Variables](/authoring/variables/): the syntax.
 - [Recipes](/authoring/recipes/) and [Playbooks](/authoring/playbooks/): copyable shapes for common apps.
+
+<figure className="screenshot">
+  <img src="/img/screens/community/launch.jpg" alt="Launch Docker Compose form with Host, Source and a Compose file using fibe.gg labels" loading="lazy" />
+  <figcaption>Launch → Docker Compose: a Compose file with three fibe.gg labels becomes a running Playground.</figcaption>
+</figure>
 
 ## Operate the installation
 

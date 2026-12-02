@@ -29,12 +29,7 @@ export default function Hero() {
   return (
     <header className={styles.hero}>
       <div className={styles.inner}>
-        <p className={styles.eyebrow}>
-          <span className={styles.dot} aria-hidden="true" /> The Fibe guide
-        </p>
-        <h1 className={styles.title}>
-          What&apos;s fibe<span className={styles.period}>.</span>
-        </h1>
+        <h1 className={styles.title}>Fibe guide</h1>
         <p className={styles.lede}>
           Self-hosted Docker Compose orchestration for developers. Launch Playgrounds on your own Hosts,
           automate Tasks and work alongside Agents.
@@ -42,8 +37,8 @@ export default function Hero() {
         <div className={styles.editions}>
           {EDITIONS.map((edition) => (
             <Link key={edition.id} to={edition.href} className={`${styles.edition} ${styles[edition.id]}`}>
-              <span className={styles.editionTag}>{edition.tag}</span>
               <h2 className={styles.editionName}>{edition.name}</h2>
+              <span className={styles.editionTag}>{edition.tag}</span>
               <p className={styles.editionBlurb}>{edition.blurb}</p>
               <ul className={styles.points}>
                 {edition.points.map((point) => (

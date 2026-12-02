@@ -10,22 +10,16 @@ export default function EarlyAccess() {
     >
       <main className={styles.page}>
         <div className={styles.inner}>
-          <p className={styles.eyebrow}>
-            <span className={styles.dot} aria-hidden="true" /> Closed beta · opening in waves
-          </p>
-          <h1 className={styles.title}>
-            You&apos;re early<span className={styles.period}>.</span>
-          </h1>
+          <h1 className={styles.title}>Early access</h1>
           <p className={styles.lede}>
-            Fibe on fibe.gg opens to new builders in waves. Two ways in: hear about the next wave, or tell us what
+            Fibe on fibe.gg is in closed beta and opens to new builders in waves. Two ways in: hear about the next wave, or tell us what
             you want to build. Prefer to run it yourself? Read the{' '}
             <a href="/community/">Community</a> and <a href="/enterprise/">Enterprise</a> guides.
           </p>
 
           <div className={styles.paths}>
             <section className={styles.path} aria-labelledby="subscribe-heading">
-              <span className={styles.step}>1</span>
-              <h2 id="subscribe-heading">Keep in touch</h2>
+              <h2 id="subscribe-heading">Get notified</h2>
               <p>Subscribe to the latest updates and get one email when the next wave opens.</p>
               <form
                 className={styles.form}
@@ -56,16 +50,11 @@ export default function EarlyAccess() {
               </p>
             </section>
 
-            <div className={styles.or} aria-hidden="true">
-              or
-            </div>
-
             <section className={styles.path} aria-labelledby="request-heading">
-              <span className={styles.step}>2</span>
               <h2 id="request-heading">Request early access</h2>
               <p>Tell us what you are going to use Fibe for. We read all of them.</p>
               <a className="button button--secondary" href="mailto:beta@fibe.gg?subject=Beta%20access%20request">
-                beta@fibe.gg →
+                Email beta@fibe.gg
               </a>
             </section>
           </div>
