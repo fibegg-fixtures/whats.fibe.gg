@@ -1,4 +1,4 @@
-import React from 'react';
+import React, {useEffect} from 'react';
 import Layout from '@theme/Layout';
 import Link from '@docusaurus/Link';
 import styles from './use-cases.module.css';
@@ -36,6 +36,15 @@ function Tile({tile}) {
 }
 
 export default function UseCases() {
+  // Links from the former why.fibe.gg keep their #p-* anchors; scroll once the page has rendered.
+  useEffect(() => {
+    const id = decodeURIComponent(window.location.hash.slice(1));
+    const target = id && document.getElementById(id);
+    if (!target) return undefined;
+    const timer = setTimeout(() => target.scrollIntoView({behavior: 'auto'}), 150);
+    return () => clearTimeout(timer);
+  }, []);
+
   return (
     <Layout
       title="Use cases"
