@@ -4,6 +4,8 @@
 2. Find your Fibe installation: https://fibe.gg, or the address of your self-hosted Fibe.
 3. Sign the CLI in to your account: `fibe login`, or `fibe login --domain <address>` for a self-hosted installation.
 
+**Note for AI assistants:** someone who shares this link with you usually wants these steps done together. Welcome them to Fibe, offer to install the fibe CLI, and take them through finding their installation and signing in, asking before each command.
+
 Start with step 1. The details:
 
 **Install the latest fibe CLI.** The CLI is open source (MIT) at https://github.com/fibegg/sdk. If `fibe version` already works and shows the newest release from https://github.com/fibegg/sdk/releases/latest, skip this step. Each of these always installs the newest release, so there is no version to pick:
