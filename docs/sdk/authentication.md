@@ -113,7 +113,7 @@ fibe --profile work playgrounds list   # one command against that installation
 fibe auth use work                     # or make it the active profile
 ```
 
-`--domain` changes only the address a command talks to: the CLI still sends the API key of the selected profile. Use `--domain` only with the profile of that same installation, and never point it at an address you don't trust. `FIBE_DOMAIN` is ignored once any profile exists.
+`--domain` changes the address a command talks to. The CLI sends a saved key only to the installation it belongs to: when `--domain` names another address, the command goes without a key, the CLI says why, and `fibe auth status` shows the withheld key. Use `--profile` to work with another installation, or pass `--api-key` to pair a key with an address yourself. `FIBE_DOMAIN` is ignored once any profile exists.
 
 ## MCP-mode authentication
 
@@ -148,7 +148,7 @@ Only if you've explicitly minted an **agent-accessible** API key: that's a key f
 <details>
 <summary>How does the CLI tell I'm logged in?</summary>
 
-It looks (in order): `--api-key` flag → profile (the `--profile` flag if given, otherwise the active profile) → `FIBE_API_KEY` env var (only when no profile is configured). If none of those yields a key, the request is sent without one and the API answers `401 Unauthorized`. The domain resolves the same way: `--domain` flag → profile domain → `FIBE_DOMAIN` only when no profile is configured → `fibe.gg`. Run `fibe doctor` to see exactly what it picked.
+It looks (in order): `--api-key` flag → profile (the `--profile` flag if given, otherwise the active profile) → `FIBE_API_KEY` env var (only when no profile is configured). If none of those yields a key, the request is sent without one and the API answers `401 Unauthorized`. The domain resolves the same way: `--domain` flag → profile domain → `FIBE_DOMAIN` only when no profile is configured → `fibe.gg`. A profile or `FIBE_API_KEY` key is sent only when the domain is the installation that key belongs to. Run `fibe doctor` to see exactly what it picked.
 </details>
 
 ## Next step

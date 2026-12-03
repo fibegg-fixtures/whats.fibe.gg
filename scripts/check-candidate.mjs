@@ -116,7 +116,12 @@ for (const needle of [
   'https://github.com/fibegg/sdk/releases/latest',
   '/up.json',
   'fibe login --domain',
+  'fibe auth list',
+  'Approve & Generate API Key',
   'fibe auth status',
+  'fibe playgrounds list --status running',
+  'fibe mcp install --client claude-code --user',
+  'Invoke-RestMethod https://api.github.com/repos/fibegg/sdk/releases/latest',
 ]) {
   assert(startSteps.includes(needle), `llms.txt start steps miss ${needle}`);
 }

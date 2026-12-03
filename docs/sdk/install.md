@@ -55,7 +55,17 @@ mkdir -p ~/.local/bin && mv fibe ~/.local/bin/ && ~/.local/bin/fibe version
 
 Add `~/.local/bin` to your `PATH` if it isn't there yet, or move `fibe` to another directory on your `PATH`. With the GitHub CLI, `gh release download --repo fibegg/sdk --pattern '*_linux_amd64.tar.gz'` also fetches the newest release.
 
-On Windows, download the `windows_amd64` or `windows_arm64` zip from the [latest release](https://github.com/fibegg/sdk/releases/latest), unzip it and put `fibe.exe` on your `PATH`.
+On Windows, this PowerShell snippet installs the newest release into your user folder:
+
+```powershell
+$v = (Invoke-RestMethod https://api.github.com/repos/fibegg/sdk/releases/latest).tag_name.TrimStart('v')
+$arch = if ($env:PROCESSOR_ARCHITECTURE -eq 'ARM64') { 'arm64' } else { 'amd64' }
+$dir = "$env:LOCALAPPDATA\fibe"; New-Item -ItemType Directory -Force $dir | Out-Null
+Invoke-WebRequest "https://github.com/fibegg/sdk/releases/download/v$v/fibe_${v}_windows_$arch.zip" -OutFile "$env:TEMP\fibe.zip"
+Expand-Archive "$env:TEMP\fibe.zip" -DestinationPath $dir -Force; & "$dir\fibe.exe" version
+```
+
+Add `%LOCALAPPDATA%\fibe` to your `PATH`, or download the `windows_amd64` or `windows_arm64` zip from the [latest release](https://github.com/fibegg/sdk/releases/latest) yourself and put `fibe.exe` on your `PATH`.
 
 ## Install the MCP integration
 
