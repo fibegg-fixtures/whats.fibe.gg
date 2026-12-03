@@ -34,7 +34,7 @@ go install github.com/fibegg/sdk/cmd/fibe@latest
 
 This installs into `$(go env GOBIN)` (typically `~/go/bin`). Make sure that's on your `PATH`.
 
-Use `@latest`, a tag (`@v1.2.3`), or a commit SHA. For reproducible CI, pin to a tag.
+`@latest` always installs the newest release.
 
 ## Prebuilt release binaries
 

@@ -10,13 +10,14 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const sdkRepo = 'fibegg/sdk';
 const capturePath = 'source-contracts/sdk/tool-schemas.json';
 const guidancePath = 'source-contracts/sdk/tool-guidance.json';
-const sdkRelease = process.argv[2];
-assert.match(sdkRelease || '', /^v\d+\.\d+\.\d+(?:-[\w.]+)?$/, 'Pass the public SDK release tag');
-
 const read = file => fs.readFileSync(path.join(root, file));
 const readJson = file => JSON.parse(read(file));
 const json = value => `${JSON.stringify(value, null, 2)}\n`;
 const gh = (...args) => execFileSync('gh', args);
+// The guides always describe the newest public SDK release; a tag argument is only for testing.
+const sdkRelease = process.argv[2] ||
+  JSON.parse(gh('release', 'view', '--repo', sdkRepo, '--json', 'tagName')).tagName;
+assert.match(sdkRelease || '', /^v\d+\.\d+\.\d+(?:-[\w.]+)?$/, 'Could not resolve the SDK release tag');
 const release = JSON.parse(gh('release', 'view', sdkRelease, '--repo', sdkRepo,
   '--json', 'tagName,publishedAt,isDraft'));
 assert.equal(release.tagName, sdkRelease);

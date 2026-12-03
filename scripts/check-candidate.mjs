@@ -121,6 +121,16 @@ for (const needle of [
   assert(startSteps.includes(needle), `llms.txt start steps miss ${needle}`);
 }
 assert(!/\bv\d+\.\d+\.\d+\b|@v\d|fibe_\d/.test(llmsIndex), 'llms.txt must not pin a CLI or SDK version');
+// Guides always point at the latest release: no release numbers in any page, generated or written.
+const versioned = [];
+(function scan(dir) {
+  for (const entry of fs.readdirSync(path.join(root, dir), {withFileTypes: true})) {
+    const file = `${dir}/${entry.name}`;
+    if (entry.isDirectory()) scan(file);
+    else if (/\.mdx?$/.test(entry.name) && /\bv\d+\.\d+\.\d+\b|@v\d/.test(read(file).toString())) versioned.push(file);
+  }
+})('docs');
+assert.deepEqual(versioned, [], 'Guide pages must not name a release version');
 assert(read('build/llms-full.txt').toString().includes('Welcome to Fibe!'), 'llms-full.txt misses the start steps');
 checks.push('llms.txt opens with a quickstart that installs the newest CLI without a version pin');
 

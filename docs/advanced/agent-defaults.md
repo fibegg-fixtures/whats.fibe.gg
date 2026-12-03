@@ -19,7 +19,7 @@ The settings cascade for an Agent is: per-Agent → per-provider default → gen
 
 | Field | What it controls |
 | --- | --- |
-| **CLI version** | Pin a provider CLI version (e.g. `v0.12.3`). Blank = latest. |
+| **CLI version** | Pin a provider CLI version. Blank = latest. |
 | **Image tag** | Docker image tag. Blank = provider default. |
 | **CPU limit** | Container CPU (e.g. `1.5` or `2`). |
 | **Memory limit** | Container memory limit for Agents that inherit this value. |
