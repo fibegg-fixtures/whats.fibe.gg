@@ -103,6 +103,24 @@ assert(read('build/llms.txt').includes(Buffer.from(sources.api.revision)), 'LLM 
 assert(read('build/llms-full.txt').includes(Buffer.from(sources.ui.revision)), 'Full LLM document source pin missing');
 checks.push(`${llmLinks.length} LLM index links resolve to built files; source pins are current`);
 
+// A user may hand an assistant only this link: the start steps come first and never pin a release.
+const llmsIndex = read('build/llms.txt').toString();
+const startSteps = llmsIndex.slice(0, llmsIndex.indexOf('\n## '));
+for (const needle of [
+  'Getting started with an AI assistant',
+  'brew install --cask fibegg/sdk/fibe',
+  'go install github.com/fibegg/sdk/cmd/fibe@latest',
+  'https://github.com/fibegg/sdk/releases/latest',
+  '/up.json',
+  'fibe login --domain',
+  'fibe auth status',
+]) {
+  assert(startSteps.includes(needle), `llms.txt start steps miss ${needle}`);
+}
+assert(!/\bv\d+\.\d+\.\d+\b|@v\d|fibe_\d/.test(llmsIndex), 'llms.txt must not pin a CLI or SDK version');
+assert(read('build/llms-full.txt').toString().includes('Getting started with an AI assistant'), 'llms-full.txt misses the start steps');
+checks.push('llms.txt opens with assistant start steps that install the newest CLI without a version pin');
+
 const categories = ['.', 'concepts', 'advanced', 'authoring', 'operate', 'sdk', 'api', 'reference', 'reference/tools'];
 const expectedCards = [];
 for (const category of categories) {

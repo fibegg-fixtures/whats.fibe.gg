@@ -20,7 +20,7 @@ You can keep credentials for multiple self-hosted installations or owner context
 fibe auth login
 ```
 
-The CLI prints a short code and opens your browser to a Fibe URL. You confirm the code in the browser, the CLI polls for completion, and the resulting API key is stored in your profile on disk. No key to copy around; the flow mints one for you.
+For a self-hosted installation, add its address: `fibe auth login --domain https://fibe.example.net`. The CLI prints a short code and opens your browser to a Fibe URL. You confirm the code in the browser, the CLI polls for completion, and the resulting API key is stored in your profile on disk. No key to copy around; the flow mints one for you.
 
 The code expires after 15 minutes. If you don't confirm in time, the CLI stops polling: run `fibe auth login` again for a fresh code.
 
@@ -103,17 +103,17 @@ A typical GitHub Actions step:
 
 Mint a **scoped, expiring** API key for CI (see [Granular resource restriction](/advanced/api-keys/)). Don't reuse your personal-account key for automation; it's a bigger blast radius if it leaks.
 
-## Switching domains
+## Switching installations
 
-For a self-hosted Fibe installation:
+Sign in to each installation under its own profile:
 
 ```sh
-fibe auth login --domain https://fibe.example.net
-# or, ad-hoc:
-FIBE_DOMAIN=https://fibe.example.net fibe playgrounds list
+fibe auth login --profile work --domain https://fibe.example.net
+fibe --profile work playgrounds list   # one command against that installation
+fibe auth use work                     # or make it the active profile
 ```
 
-`--profile` and `--domain` can be combined in any CLI call without changing the active profile.
+`--domain` changes only the address a command talks to: the CLI still sends the API key of the selected profile. Use `--domain` only with the profile of that same installation, and never point it at an address you don't trust. `FIBE_DOMAIN` is ignored once any profile exists.
 
 ## MCP-mode authentication
 

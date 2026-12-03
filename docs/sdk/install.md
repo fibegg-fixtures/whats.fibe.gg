@@ -44,18 +44,22 @@ For systems without Homebrew or Go, download a binary from the project's [releas
 - Linux: amd64, arm64
 - Windows: amd64, arm64
 
-Pick the archive for your platform. Asset names include the version, such as `fibe_<version>_linux_amd64.tar.gz`; Windows uses `.zip`. There is no stable "latest" asset URL, so resolve the latest tag from the releases page or GitHub CLI first:
+Asset names include the version, such as `fibe_<version>_linux_amd64.tar.gz`; Windows uses `.zip`. On macOS or Linux, this finds the newest release by itself, downloads the archive for the current computer and puts `fibe` in `~/.local/bin`:
 
 ```sh
-# Linux example — fetch the newest release with the GitHub CLI
-gh release download --repo fibegg/sdk --pattern '*_linux_amd64.tar.gz' --output - | tar xz
-sudo mv fibe /usr/local/bin/
-fibe version
+v=$(curl -fsSIL -o /dev/null -w '%{url_effective}' https://github.com/fibegg/sdk/releases/latest); v=${v##*/v}
+os=$(uname -s | tr '[:upper:]' '[:lower:]'); arch=$(uname -m); case "$arch" in x86_64) arch=amd64;; aarch64) arch=arm64;; esac
+curl -fsSL "https://github.com/fibegg/sdk/releases/download/v${v}/fibe_${v}_${os}_${arch}.tar.gz" | tar -xzf - fibe
+mkdir -p ~/.local/bin && mv fibe ~/.local/bin/ && ~/.local/bin/fibe version
 ```
+
+Add `~/.local/bin` to your `PATH` if it isn't there yet, or move `fibe` to another directory on your `PATH`. With the GitHub CLI, `gh release download --repo fibegg/sdk --pattern '*_linux_amd64.tar.gz'` also fetches the newest release.
+
+On Windows, download the `windows_amd64` or `windows_arm64` zip from the [latest release](https://github.com/fibegg/sdk/releases/latest), unzip it and put `fibe.exe` on your `PATH`.
 
 ## Install the MCP integration
 
-SDK `v0.3.13` supports MCP edition discovery. After installing the CLI, use its MCP helper to configure your client.
+After installing the CLI, use its MCP helper to configure your client.
 
 ```sh
 fibe mcp install --client codex --profile default

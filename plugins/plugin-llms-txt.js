@@ -3,9 +3,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-const SITE_TITLE = 'Native FIBE: self-hosted user guide & skills';
+const SITE_TITLE = 'Fibe';
 const SITE_DESCRIPTION =
-  'FIBE is a self-hosted Rust and React control plane for owned Hosts, Repositories, Specs, Teams, Tasks, Agents, Library and long-running Playgrounds. This guide describes the pinned Native build and distinguishes accepted operations from completed runtime effects.';
+  'Fibe runs Docker Compose applications as long-running Playgrounds on Hosts you control, together with Agents, Specs and Repositories. Fibe Enterprise adds Teams, Tasks and the Library. Use it on fibe.gg, the hosted platform, or on a self-hosted installation. This file indexes the Fibe guide at https://whats.fibe.gg.';
 const SITE_URL = 'https://whats.fibe.gg';
 
 const CATEGORIES = [
@@ -55,7 +55,10 @@ export default function pluginLlmsTxt() {
     async postBuild({siteConfig, outDir, siteDir}) {
       const docsDir = path.resolve(siteDir, 'docs');
       const sources = JSON.parse(fs.readFileSync(path.join(siteDir, 'content-sources.json'), 'utf8'));
-      const provenance = `Content reviewed ${sources.reviewed_at}; API ${sources.api.revision}; React ${sources.ui.revision}; released SDK consumer ${sources.sdk_release}. Source review does not establish passing runtime or provider workflows.`;
+      // Getting-started steps for an assistant the user shared this file with. Kept free of
+      // version numbers so it always points at the newest CLI release.
+      const start = fs.readFileSync(path.join(siteDir, 'plugins', 'llms-start.md'), 'utf8').trim();
+      const provenance = `Content reviewed ${sources.reviewed_at} against API ${sources.api.revision} and React ${sources.ui.revision}. Source review does not establish passing runtime or provider workflows.`;
 
       const sections = [];
       for (const cat of CATEGORIES) {
@@ -71,9 +74,8 @@ export default function pluginLlmsTxt() {
         sections.push({label: cat.label, entries});
       }
 
-      let llms = `# ${SITE_TITLE}\n\n> ${SITE_DESCRIPTION}\n\n`;
-      llms += `> ${provenance}\n\n`;
-      llms += `## Native machine-readable contracts\n\n- [OpenAPI](${SITE_URL}/native/openapi.json): supported Native public request, response and security schemas.\n- [Route manifest](${SITE_URL}/native/route-manifest.json): supported Native paths and methods.\n- [Source contract identity](${SITE_URL}/native/identity.json): source Native profile, major, revision and digests.\n- [Public contract provenance](${SITE_URL}/native/public-contract.json): source and published contract hashes.\n- [Compose template schema](${SITE_URL}/schema.json): accepted Compose and FIBE extension shapes.\n- [Released SDK tool schemas](${SITE_URL}/native/sdk-tool-schemas.json): reviewed input schemas for the selected public tools in ${sources.sdk_release}.\n- [Public skills index](${SITE_URL}/llm-skills.txt): raw product and released-consumer tool guides.\n\n`;
+      let llms = `# ${SITE_TITLE}\n\n> ${SITE_DESCRIPTION}\n\n${start}\n\n`;
+      llms += `## Machine-readable contracts\n\n- [OpenAPI](${SITE_URL}/native/openapi.json): supported Native public request, response and security schemas.\n- [Route manifest](${SITE_URL}/native/route-manifest.json): supported Native paths and methods.\n- [Source contract identity](${SITE_URL}/native/identity.json): source Native profile, major, revision and digests.\n- [Public contract provenance](${SITE_URL}/native/public-contract.json): source and published contract hashes.\n- [Compose template schema](${SITE_URL}/schema.json): accepted Compose and FIBE extension shapes.\n- [Released SDK tool schemas](${SITE_URL}/native/sdk-tool-schemas.json): input schemas of the public tools in the released SDK.\n- [Public skills index](${SITE_URL}/llm-skills.txt): raw product and released-consumer tool guides.\n\n`;
       for (const s of sections) {
         llms += `## ${s.label}\n\n`;
         for (const e of s.entries) {
@@ -82,11 +84,12 @@ export default function pluginLlmsTxt() {
         }
         llms += '\n';
       }
+      llms += `## About this index\n\n${provenance}\n\n`;
       llms += `## Optional\n\n- [llms-full.txt](${SITE_URL}/llms-full.txt): full Markdown content of every page concatenated.\n`;
 
       fs.writeFileSync(path.join(outDir, 'llms.txt'), llms);
 
-      let full = `# ${SITE_TITLE}\n\n${SITE_DESCRIPTION}\n\n${SITE_URL}\n\n`;
+      let full = `# ${SITE_TITLE} guide\n\n${SITE_DESCRIPTION}\n\n${SITE_URL}\n\n${start}\n\n`;
       full += `${provenance}\n\nMachine-readable API: ${SITE_URL}/native/openapi.json\nCompose template schema: ${SITE_URL}/schema.json\n\n`;
       for (const s of sections) {
         full += `\n---\n\n# ${s.label}\n\n`;

@@ -9,13 +9,13 @@ keywords: [fibe Go library, github.com/fibegg/sdk/fibe, retry, circuit breaker, 
 ---
 
 The `github.com/fibegg/sdk/fibe` package provides a typed client for the Fibe
-API. The examples use the release pinned by this guide. Check the installed
-server's OpenAPI document for its operation set. [Go package reference](https://pkg.go.dev/github.com/fibegg/sdk@v0.3.13/fibe)
+API. The examples use the latest release. Check the installed
+server's OpenAPI document for its operation set. [Go package reference](https://pkg.go.dev/github.com/fibegg/sdk/fibe)
 
 ## Install the library
 
 ```sh
-go get github.com/fibegg/sdk/fibe@v0.3.13
+go get github.com/fibegg/sdk/fibe@latest
 ```
 
 ## Construct a client
@@ -54,7 +54,7 @@ Pass the API key and domain explicitly when matching a named CLI profile.
 Resources such as `client.Playgrounds`, `client.Tasks`, and `client.Agents`
 have their own methods and request types. Playground lifecycle operations use
 `Action` with `PlaygroundActionParams`. Use `Status`, `WaitForStatus`, or
-`LogsStream` to observe the result. [Client fields and methods](https://pkg.go.dev/github.com/fibegg/sdk@v0.3.13/fibe#Client)
+`LogsStream` to observe the result. [Client fields and methods](https://pkg.go.dev/github.com/fibegg/sdk/fibe#Client)
 
 ## Failure handling
 
@@ -131,7 +131,7 @@ log.Printf("job result: %+v", final.JobResult)
 Start a local mock HTTP server with `fibetest.NewMockServer()` and configure
 the client with `fibe.WithDomain(mock.Domain())`. Route interceptors let you
 exercise response and failure handling without an installation.
-[Package examples](https://pkg.go.dev/github.com/fibegg/sdk@v0.3.13/fibetest)
+[Package examples](https://pkg.go.dev/github.com/fibegg/sdk/fibetest)
 
 ## Concurrency
 
