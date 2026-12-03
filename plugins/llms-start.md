@@ -1,10 +1,10 @@
-**Welcome to Fibe!** If someone sent you this link, three steps get you working with Fibe from your terminal or from an AI assistant such as Claude or Codex:
+**Welcome to Fibe!** If someone sent you this link, you are three steps away from working with Fibe in your terminal or through an AI assistant such as Claude or Codex. Sharing this link with your assistant is the easiest way to start: it can walk you through the steps, run each command once you agree, and leave only the sign-in approval in your browser to you.
 
 1. Install the fibe CLI: `brew install --cask fibegg/sdk/fibe` (other ways below).
 2. Find your Fibe installation: https://fibe.gg, or the address of your self-hosted Fibe.
 3. Sign the CLI in to your account: `fibe login`, or `fibe login --domain <address>` for a self-hosted installation.
 
-Using an AI assistant? Ask it to go through these steps with you. It can run each command once you agree, and you approve the sign-in in your browser. The details:
+Start with step 1. The details:
 
 **Install the latest fibe CLI.** The CLI is open source (MIT) at https://github.com/fibegg/sdk. If `fibe version` already works and shows the newest release from https://github.com/fibegg/sdk/releases/latest, skip this step. Each of these always installs the newest release, so there is no version to pick:
 
