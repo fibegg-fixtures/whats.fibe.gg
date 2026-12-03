@@ -51,7 +51,8 @@ This sign-in works in their personal workspace. To work in a Team workspace (Fib
 **Step 5: answer questions.** Run fibe commands and answer in plain words. Add `-o json` when you need exact values.
 
 - "How many playgrounds are running?": `fibe playgrounds list --status running`. With `-o json`, the count is `Meta.total`.
-- An overview of everything: `fibe status` lists the totals of Playgrounds (active means running or deploying), Agents, Repositories, Specs and Hosts.
+- "How many playgrounds do I have?": `fibe playgrounds list`. With `-o json`, the count is `Meta.total`.
+- An overview of everything: `fibe status` lists the totals of Playgrounds, Agents, Repositories, Specs and Hosts. Its Playground totals also count the Playgrounds that Task runs used (Fibe Enterprise), and "active" means running or deploying, so they can be higher than what `fibe playgrounds list` shows. Answer Playground questions from `fibe playgrounds list`.
 - Lists: `fibe playgrounds list`, `fibe agents list`, `fibe hosts list`, `fibe specs list`, `fibe repositories list`.
 - One item: `fibe playgrounds get <name>`, and its logs with `fibe playgrounds logs <name>`.
 - Everything else: `fibe --help` and `fibe <command> --help`.
