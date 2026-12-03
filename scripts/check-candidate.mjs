@@ -104,10 +104,13 @@ assert(read('build/llms-full.txt').includes(Buffer.from(sources.ui.revision)), '
 checks.push(`${llmLinks.length} LLM index links resolve to built files; source pins are current`);
 
 // A user may hand an assistant only this link: the start steps come first and never pin a release.
+// The steps are written for the reader, which Claude relays; Codex only offered the set-up once the
+// short note for assistants was added, so both stay.
 const llmsIndex = read('build/llms.txt').toString();
 const startSteps = llmsIndex.slice(0, llmsIndex.indexOf('\n## '));
 for (const needle of [
   'Welcome to Fibe!',
+  'Note for AI assistants',
   'brew install --cask fibegg/sdk/fibe',
   'go install github.com/fibegg/sdk/cmd/fibe@latest',
   'https://github.com/fibegg/sdk/releases/latest',
