@@ -85,7 +85,7 @@ The tier names are `meta`, `base`, `greenfield`, `brownfield`, `overseer`, `loca
 
 ## Runtime edition discovery
 
-Starting with SDK `v0.3.13`, the default `--edition auto` reads the API server’s public `/route-manifest.json` for both MCP transports. On Community, MCP filters the selected tiers to omit tools and operations when the manifest shows their routes are unavailable. Operations whose routes are uncertain stay available. Generic tools refuse known unavailable operations before sending an API operation request.
+Starting with SDK `v0.3.13`, the default `--edition auto` reads the API server’s public `/route-manifest.json` for both MCP transports. On Community, MCP filters the selected tiers to omit tools and operations when the manifest shows their routes are unavailable. Operations whose routes are uncertain stay available. Generic tools refuse known unavailable operations before sending an API operation request. Since SDK `v0.3.15`, Community also hides Task triggering, which needs Enterprise job-mode Specs, together with its examples in the help text.
 
 Enterprise and servers without a readable manifest offer the complete configured tiers. Set `--edition full` or `FIBE_MCP_EDITION=full` to use the complete configured tiers on Community as well.
 

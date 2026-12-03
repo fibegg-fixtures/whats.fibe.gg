@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "sdk_release": "v0.3.13",
+  "sdk_release": "v0.3.20",
   "reviewed_at": "2026-11-28",
   "description_overrides": {
     "fibe_artefact_upload": "Upload and save an artefact from inline text or file content.",

@@ -8,6 +8,6 @@
     "repository": "https://github.com/viktorvsk/fibe-ui.git",
     "revision": "231ce23d404ded6957adca4a0befc4f8533a0177"
   },
-  "sdk_release": "v0.3.13",
+  "sdk_release": "v0.3.20",
   "qualification": "Content and committed-source review. No Native runtime, provider or released-consumer qualification is implied."
 }
