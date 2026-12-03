@@ -107,7 +107,7 @@ checks.push(`${llmLinks.length} LLM index links resolve to built files; source p
 const llmsIndex = read('build/llms.txt').toString();
 const startSteps = llmsIndex.slice(0, llmsIndex.indexOf('\n## '));
 for (const needle of [
-  'Getting started with an AI assistant',
+  'Welcome to Fibe!',
   'brew install --cask fibegg/sdk/fibe',
   'go install github.com/fibegg/sdk/cmd/fibe@latest',
   'https://github.com/fibegg/sdk/releases/latest',
@@ -118,8 +118,8 @@ for (const needle of [
   assert(startSteps.includes(needle), `llms.txt start steps miss ${needle}`);
 }
 assert(!/\bv\d+\.\d+\.\d+\b|@v\d|fibe_\d/.test(llmsIndex), 'llms.txt must not pin a CLI or SDK version');
-assert(read('build/llms-full.txt').toString().includes('Getting started with an AI assistant'), 'llms-full.txt misses the start steps');
-checks.push('llms.txt opens with assistant start steps that install the newest CLI without a version pin');
+assert(read('build/llms-full.txt').toString().includes('Welcome to Fibe!'), 'llms-full.txt misses the start steps');
+checks.push('llms.txt opens with a quickstart that installs the newest CLI without a version pin');
 
 const categories = ['.', 'concepts', 'advanced', 'authoring', 'operate', 'sdk', 'api', 'reference', 'reference/tools'];
 const expectedCards = [];
