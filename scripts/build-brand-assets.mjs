@@ -23,11 +23,12 @@ let ogSvg = fs.readFileSync(OG_SVG, 'utf8');
 
 const iconBytes = fs.readFileSync(path.join(FIBE_IMAGES, 'icon-192.png'));
 const iconB64 = iconBytes.toString('base64');
-if (!ogSvg.includes('__ICON_BASE64__')) {
+const placeholder = 'data:image/png;base64,__ICON_BASE64__';
+if (!ogSvg.includes(placeholder)) {
   console.error('[build-brand-assets] og-default.svg is missing the __ICON_BASE64__ placeholder.');
   process.exit(1);
 }
-ogSvg = ogSvg.replace('__ICON_BASE64__', iconB64);
+ogSvg = ogSvg.replace(placeholder, 'data:image/png;base64,' + iconB64);
 
 const ogPng = new Resvg(ogSvg, {
   fitTo: {mode: 'width', value: 1200},
