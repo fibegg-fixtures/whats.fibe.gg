@@ -122,6 +122,7 @@ for (const needle of [
   'fibe playgrounds list --status running',
   'fibe mcp install --client claude-code --user',
   'Invoke-RestMethod https://api.github.com/repos/fibegg/sdk/releases/latest',
+  'already names an address',
 ]) {
   assert(startSteps.includes(needle), `llms.txt start steps miss ${needle}`);
 }
@@ -137,6 +138,10 @@ const versioned = [];
 })('docs');
 assert.deepEqual(versioned, [], 'Guide pages must not name a release version');
 assert(read('build/llms-full.txt').toString().includes('Welcome to Fibe!'), 'llms-full.txt misses the start steps');
+// Administrators share one message that names their installation; both edition pages carry it.
+for (const page of ['community', 'enterprise']) {
+  assert(read(`build/${page}/index.html`).toString().includes('using whats.fibe.gg/llms.txt'), `${page} page misses the team message`);
+}
 checks.push('llms.txt opens with a quickstart that installs the newest CLI without a version pin');
 
 const categories = ['.', 'concepts', 'advanced', 'authoring', 'operate', 'sdk', 'api', 'reference', 'reference/tools'];

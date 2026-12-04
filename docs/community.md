@@ -40,6 +40,16 @@ A Fibe Template is a Compose file with Fibe service labels and launch variables.
   <figcaption>Launch → Docker Compose: a Compose file with three fibe.gg labels becomes a running Playground.</figcaption>
 </figure>
 
+## Bring your team
+
+Anyone who knows your installation's address can work with Fibe from Claude, Codex or a similar AI assistant. Send them this message to start a new chat with, using your own address:
+
+```text
+Hey, help me start working with https://fibe.example.com using whats.fibe.gg/llms.txt
+```
+
+The assistant installs the newest fibe CLI, signs them in through their browser with their usual sign-in and saves it for later chats. Then it answers questions such as "how many playgrounds are running?". They approve each step. The assistant reads only whats.fibe.gg, so this also works for an installation on a private network, as long as their computer can open it.
+
 ## Operate the installation
 
 - [Settings](/advanced/overview/): security, API keys, GitHub connections, Agent defaults and preferences.

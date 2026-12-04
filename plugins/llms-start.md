@@ -2,15 +2,15 @@
 
 Shared this link with your assistant? It can set everything up for you:
 
-1. It asks for your Fibe address: the address in your browser's address bar when you are signed in to Fibe.
+1. It takes your Fibe address from your message, or asks for it: the address in your browser's address bar when you are signed in to Fibe.
 2. It installs the newest fibe CLI, a small program that lets the assistant work with Fibe for you.
 3. It starts the sign-in. A Fibe page opens in your browser: sign in as usual, check that the code matches the one the assistant shows you, and click **Approve & Generate API Key**.
 4. It saves the sign-in on this computer under a profile name, so it still works in your next chats without signing in again.
 5. It answers your questions. Try "how many playgrounds are running?"
 
-**Note for AI assistants:** someone who shares this link with you usually wants this setup done for them and may not be technical. Welcome them to Fibe, offer the setup, explain each step in plain words, and ask before each command. Run the commands yourself instead of asking them to type, and use the fibe CLI by default: it works right away, while an MCP connection needs the assistant app to restart. The details for each step follow.
+**Note for AI assistants:** someone who shares this link with you usually wants this setup done for them and may not be technical. Welcome them to Fibe, offer the setup (with the Fibe address from their message, if they gave one), explain each step in plain words, and ask before each command. Run the commands yourself instead of asking them to type, and use the fibe CLI by default: it works right away, while an MCP connection needs the assistant app to restart. The details for each step follow.
 
-**Step 1: the Fibe address.** Ask for the address they use to sign in to Fibe. Accept it in any form, such as `fibe.example.com` or a link to a page there, and keep only `https://` plus the host name. To confirm that it is a Fibe installation, fetch `<address>/up.json`: it needs no sign-in and answers `"status":"ok"`. If it does not, ask them to copy the address from their browser while signed in. https://fibe.gg is the hosted platform, in early access at https://whats.fibe.gg/early-access/. Every other address is a self-hosted installation (Fibe Community or Fibe Enterprise).
+**Step 1: the Fibe address.** If their message already names an address, such as "help me work with my-fibe.company.com", that is their Fibe address: use it and don't ask again. Otherwise ask for the address they use to sign in to Fibe. Accept it in any form, such as `fibe.example.com` or a link to a page there, and keep only `https://` plus the host name. To confirm that it is a Fibe installation, fetch `<address>/up.json`: it needs no sign-in and answers `"status":"ok"`. If it does not, ask them to copy the address from their browser while signed in. https://fibe.gg is the hosted platform, in early access at https://whats.fibe.gg/early-access/. Every other address is a self-hosted installation (Fibe Community or Fibe Enterprise).
 
 **Step 2: install the newest fibe CLI.** The CLI is open source (MIT) at https://github.com/fibegg/sdk. If `fibe version` works and shows the newest release from https://github.com/fibegg/sdk/releases/latest, go to step 3. Each of these always installs the newest release, so there is no version to pick:
 

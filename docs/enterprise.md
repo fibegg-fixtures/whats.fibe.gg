@@ -48,6 +48,18 @@ An accepted Task request, its run state, the watched exit result and its cleanup
 
 Publish template versions to the [Bazaar](/concepts/bazaar/) with the [publishing checklist](/reference/templates-publish-checklist/). Withdrawing a version does not recall copies that were already made. See [Publishing](/operate/publishing/).
 
+## Bring your team
+
+Anyone who knows your installation's address can work with Fibe from Claude, Codex or a similar AI assistant. Send them this message to start a new chat with, using your own address:
+
+```text
+Hey, help me start working with https://fibe.example.com using whats.fibe.gg/llms.txt
+```
+
+The assistant installs the newest fibe CLI, signs them in through their browser with their usual sign-in and saves it for later chats. Then it answers questions such as "how many playgrounds are running?". They approve each step. The assistant reads only whats.fibe.gg, so this also works for an installation on a private network, as long as their computer can open it.
+
+Their sign-in covers their personal workspace. To work in a Team, they create a Team [API key](/advanced/api-keys/) and save it under its own profile; the assistant explains how.
+
 ## Operate the installation
 
 Enterprise data moves by manual export rather than a single stopped-directory copy. See [Backup](/advanced/backup/) and [Self-hosted operation](/concepts/self-hosted/).
