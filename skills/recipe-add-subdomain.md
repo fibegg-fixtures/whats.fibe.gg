@@ -88,7 +88,7 @@ services:
 
 Useful when:
 - The template is THE app on this Host.
-- You want a clean public URL (`https://my-app.example.com` instead of `https://web.my-app.example.com`).
+- A clean public URL is wanted (`https://my-app.example.com` instead of `https://web.my-app.example.com`).
 
 Note the quotes around `@` to keep YAML from interpreting it as a YAML directive marker.
 
@@ -140,7 +140,7 @@ See [reference-fibe-labels](reference-fibe-labels.md) for the schema rules.
 - **Uppercase subdomain**: `MyApp` fails the regex. Use lowercase.
 - **Leading/trailing hyphen**: `-staging` or `staging-` fails. Use `staging`.
 - **Underscore**: not allowed in DNS labels. Use hyphens.
-- **Subdomain longer than DNS label limit**: DNS labels should stay within 63 characters. Fibe's current template validation does not flag this length for you, so keep it short yourself.
+- **Subdomain longer than DNS label limit**: DNS labels should stay within 63 characters. Fibe's current template validation does not flag this length, so authors must keep it short.
 - **Same subdomain on multiple services without `path_rule`**: Traefik routes only one (first match). Add `path_rule` to disambiguate.
 - **`@` without quoting**: YAML may misparse. Always quote: `fibe.gg/subdomain: "@"`.
 

@@ -17,7 +17,7 @@ Compose `ports:` publishes a container port to a host port. On Fibe, **all** use
 | `- "127.0.0.1:8000:8000"` (host-loopback only) | 8000 | `fibe.gg/port: 8000` + `fibe.gg/visibility: internal` (Basic Auth) |
 | `- "9000:9000"` for an admin console | 9000 | `fibe.gg/port: 9000` + `fibe.gg/visibility: internal` |
 
-The PORT in the label is the **container** port (the second number in Compose's `host:container` form, or the only number when bare). Fibe owns host port allocation. You cannot pin a host port unless the template explicitly opts into raw Docker bindings with `x-fibe.gg.metadata.preserve_ports: true`.
+The PORT in the label is the **container** port (the second number in Compose's `host:container` form, or the only number when bare). Fibe owns host port allocation. A host port cannot be pinned unless the template explicitly opts into raw Docker bindings with `x-fibe.gg.metadata.preserve_ports: true`.
 
 ## Step-by-step
 
@@ -31,7 +31,7 @@ The PORT in the label is the **container** port (the second number in Compose's 
    - Keep it when the same file should run locally with `docker compose up`; Fibe strips it by default.
    - Delete it for a cleaner publishable template.
    - Use `preserve_ports: true` only when raw Docker host bindings must exist on Fibe.
-5. **Add `fibe.gg/subdomain`** if you don't want the default (service name) routing. See [recipe-add-subdomain](recipe-add-subdomain.md).
+5. **Add `fibe.gg/subdomain`** to avoid the default (service name) routing. See [recipe-add-subdomain](recipe-add-subdomain.md).
 6. **Ensure the app binds `0.0.0.0`** inside the container: see [decide-exposure-strategy](decide-exposure-strategy.md).
 
 ## Before / after

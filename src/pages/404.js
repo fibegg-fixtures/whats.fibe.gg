@@ -7,7 +7,7 @@ import styles from './404.module.css';
 
 export default function NotFound() {
   return (
-    <Layout title="Page not found" description="The page you're looking for doesn't exist here.">
+    <Layout title="Page not found" description="This page doesn't exist here.">
       <Head>
         <meta name="robots" content="noindex, nofollow" />
       </Head>

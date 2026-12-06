@@ -143,7 +143,7 @@ When `$$var__APP_NAME` is substituted inside the fragment, both services get the
 
 `path:` writes to the **compiled** YAML structure. Aliases are resolved during YAML load; the editor walks the structure once. Writing to `services.web.environment.APP_NAME` does NOT propagate to the aliased other service: they were already separate nodes after the alias expansion.
 
-If you want the same value in two services via a path binding, list both paths:
+To use the same value in two services via a path binding, list both paths:
 
 ```yaml
 x-fibe.gg:
@@ -159,7 +159,7 @@ Or use inline `$$var__NAME` inside an anchored block: that propagates because su
 
 ## Anchors and label keys
 
-You can anchor a labels block too:
+A labels block can be anchored too:
 
 ```yaml
 x-fibe-app-labels: &fibe-app-labels
@@ -191,8 +191,8 @@ Use this when several roles build from the same repository but expose different 
 ## Limits
 
 - Anchors and aliases are **YAML-level**: they're expanded by the parser before any Fibe processing.
-- The schema validates the expanded form. If your anchor produces invalid labels, validation fails at that service after expansion.
-- Some YAML tools strip aliases on round-trip: if you reformat with a custom tool, verify aliases survive.
+- The schema validates the expanded form. If an anchor produces invalid labels, validation fails at that service after expansion.
+- Some YAML tools strip aliases on round-trip: after reformatting with a custom tool, verify aliases survive.
 
 ## Pitfalls
 

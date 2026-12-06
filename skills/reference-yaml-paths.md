@@ -17,7 +17,7 @@ Path is split on `.` with three special cases:
 2. **Bracketed index `[N]`**: normalized to `N`; used as an array index when the parent is an array.
 3. **Longest-prefix-key match**: when navigating a Hash, the editor first tries the longest contiguous run of dotted segments that matches an existing key, then falls back to single-segment descent. This is the reason `fibe.gg/subdomain` works as a single segment despite containing dots.
 
-## Practical paths you will write
+## Practical paths to write
 
 ### Environment scalar
 
@@ -42,7 +42,7 @@ paths:
   - services.gitea.labels.fibe.gg/subdomain
 ```
 
-You may also write `services.web.labels.fibe\.gg/subdomain` for clarity; both work.
+Authors may also write `services.web.labels.fibe\.gg/subdomain` for clarity; both work.
 
 ### A namespace-level field
 
@@ -76,7 +76,7 @@ The value being written is detected from its string form:
 | `^(?i)(true|false)$` | boolean |
 | anything else | string |
 
-So `default: 3` paths into `deploy.replicas` lands as YAML integer `3`. `default: "true"` paths into a boolean key lands as boolean `true`. If you need a literal string `"3"`, you must accept the typing: the runtime does not currently support an explicit "string" hint.
+So `default: 3` paths into `deploy.replicas` lands as YAML integer `3`. `default: "true"` paths into a boolean key lands as boolean `true`. A literal string `"3"` is not possible; accept the typing: the runtime does not currently support an explicit "string" hint.
 
 ## Multiple paths
 
@@ -110,9 +110,9 @@ paths:                                      # array
 
 By default, `create_missing: true` is used: intermediate hashes are created if missing. The path is still expected to make sense (cannot index a scalar). For a path that touches a non-existent service, the compile fails silently for that path; runtime validation surfaces this only via missing-reference checks.
 
-To be safe, ensure every path's parent already exists in the static portion of your template (declare the env block as an empty object if you need: `environment: {}`).
+To be safe, ensure every path's parent already exists in the static portion of the template (declare the env block as an empty object if needed: `environment: {}`).
 
-### Edge behavior you should expect
+### Edge behavior to expect
 
 - Path writes happen **after** inline substitution.
 - The compiler ignores write failures per-path (it does not fail the compile when one path cannot be written); this is most visible when the destination parent is a scalar, an out-of-range array index is targeted, or YAML shape has drifted.

@@ -27,7 +27,7 @@ Setting a literal `container_name:` blocks replicas, breaks rolling updates, and
 
 ### Remove `hostname:`
 
-You can leave it in for local debugging if you want, but Fibe strips `hostname:` lines during template compilation. For a clean template, remove it.
+It can stay for local debugging, but Fibe strips `hostname:` lines during template compilation. For a clean template, remove it.
 
 ## Keys that pass through (just stay)
 

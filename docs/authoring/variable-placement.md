@@ -1,13 +1,13 @@
 ---
 title: Variable placement (paths)
-description: When you bind a variable to a location with path or paths, the location is a dotted reference into the template body.
+description: When a variable is bound to a location with path or paths, the location is a dotted reference into the template body.
 slug: /authoring/variable-placement
 sidebar_position: 6
 image: /img/og/authoring-variable-placement.png
 keywords: [path, paths, YAML path, dotted notation, array index, fibe.gg/port]
 ---
 
-When you bind a variable to a location with `path:` or `paths:`, the location is a dotted reference into the template body.
+When a variable is bound to a location with `path:` or `paths:`, the location is a dotted reference into the template body.
 
 ## Typical paths
 
@@ -49,12 +49,12 @@ Fibe infers the type of the written value:
 - `true` / `false` in any letter case → booleans.
 - Anything else → strings.
 
-If you need a literal `"3"`, supply the value with quotes via a different mechanism: a path write of `3` will become an integer.
+A literal `"3"` has to be supplied with quotes via a different mechanism: a path write of `3` will become an integer.
 
 ## Useful behaviors
 
 - **Path writes happen after any inline substitution.** If both target the same value, the path write wins.
-- **Missing intermediate maps are created for you**, but they are ordinary nested maps. They don't invent new dotted label keys under `labels:`.
+- **Missing intermediate maps are created automatically**, but they are ordinary nested maps. They don't invent new dotted label keys under `labels:`.
 - **Missing leaf nodes under existing services can be created.** A path that targets a missing `services.<name>` root is rejected during validation, and path-write failures are returned as compile errors. Always double-check paths against the template's actual YAML structure.
 
 ## Related

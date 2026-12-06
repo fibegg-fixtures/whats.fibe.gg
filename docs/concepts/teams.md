@@ -11,7 +11,7 @@ A **Team** is an owner context for shared Fibe resources. Team Hosts, Repositori
 
 ## Select a Team
 
-Use the owner selector to switch between Personal and a Team you belong to. New resources are created under the selected owner. Switching owner context does not move or transfer resources that already exist.
+Use the owner selector to switch between Personal and a Team the user belongs to. New resources are created under the selected owner. Switching owner context does not move or transfer resources that already exist.
 
 ## Membership and administration
 

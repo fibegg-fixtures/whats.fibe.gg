@@ -12,7 +12,7 @@ Templates that get published (Bazaar) need metadata. Templates intended only for
 ```yaml
 x-fibe.gg:
   metadata:
-    description: "One-sentence summary of what launches when you run this template."
+    description: "One-sentence summary of what launches when this template runs."
     category: "Web"
 ```
 
@@ -66,7 +66,7 @@ A sentence or two. No markdown.
 
 ## `category` conventions
 
-Use a short noun phrase. `metadata.category` is a free-form string shown with the template description; the Bazaar's filterable category is picked from the curated category list when you create or edit the template: keep `metadata.category` aligned with one of those names:
+Use a short noun phrase. `metadata.category` is a free-form string shown with the template description; the Bazaar's filterable category is picked from the curated category list when the template is created or edited: keep `metadata.category` aligned with one of those names:
 
 - `Web`, `Productivity`, `CI`, `Operations`, `Development`, `Database`, `AI`, `Storage`, `Communication`, `Security`.
 
@@ -105,7 +105,7 @@ Schema accepts these at both `x-fibe.gg.<key>` and `x-fibe.gg.metadata.<key>`. C
 - Launchers and import flows can carry the template's execution shape with its description/category.
 - `source_defaults` can fill trigger repo/branch in the same object that owns `trigger_config`.
 
-If you mirror root-level fields for schema-facing tools, keep the values identical.
+When root-level fields are mirrored for schema-facing tools, keep the values identical.
 
 ## Skipping metadata
 
@@ -116,7 +116,7 @@ Private one-off templates can skip `metadata` entirely. The template will still 
 
 ## Variable-driven metadata
 
-You can parameterize description text:
+Description text can be parameterized:
 
 ```yaml
 x-fibe.gg:

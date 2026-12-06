@@ -127,7 +127,7 @@ Drive through MCP, CLI, API, or UI launch/preview. Catches:
 - `$$var__NAME` works in whole-label values for old templates, but validation warns because `path`/`paths` preserves local Compose parity and is the primary contract.
 - Defaults are not templates. `default: "api-$$var__SUBDOMAIN"` is invalid; create explicit path-bound variables for derived public values.
 - The schema **does not** prove the template compiles to runnable Compose. Always run a preview/launch.
-- Quoting matters: YAML 1.1 treats `yes`/`no`/`on`/`off` as booleans. Boolean Fibe labels accept only `true`/`false`. Quote your boolean strings.
+- Quoting matters: YAML 1.1 treats `yes`/`no`/`on`/`off` as booleans. Boolean Fibe labels accept only `true`/`false`. Quote boolean strings.
 
 ## Related skills
 

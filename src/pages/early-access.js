@@ -12,8 +12,8 @@ export default function EarlyAccess() {
         <div className={styles.inner}>
           <h1 className={styles.title}>Early access</h1>
           <p className={styles.lede}>
-            Fibe on fibe.gg is in closed beta and opens to new builders in waves. Two ways in: hear about the next wave, or tell us what
-            you want to build. Prefer to run it yourself? Read the{' '}
+            Fibe on fibe.gg is in closed beta and opens to new builders in waves. Two ways in: hear about the next wave, or tell the Fibe team what
+            to build. Prefer self-hosting? Read the{' '}
             <a href="/community/">Community</a> and <a href="/enterprise/">Enterprise</a> guides.
           </p>
 
@@ -34,7 +34,7 @@ export default function EarlyAccess() {
                   type="email"
                   name="email"
                   id="bd-email"
-                  placeholder="your@email.com"
+                  placeholder="name@email.com"
                   className={styles.input}
                   required
                   autoComplete="email"
@@ -52,7 +52,7 @@ export default function EarlyAccess() {
 
             <section className={styles.path} aria-labelledby="request-heading">
               <h2 id="request-heading">Request early access</h2>
-              <p>Tell us what you are going to use Fibe for. We read all of them.</p>
+              <p>Tell the Fibe team what Fibe will be used for. Every request gets read.</p>
               <a className="button button--secondary" href="mailto:beta@fibe.gg?subject=Beta%20access%20request">
                 Email beta@fibe.gg
               </a>

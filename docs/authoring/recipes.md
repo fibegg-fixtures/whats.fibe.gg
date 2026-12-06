@@ -9,7 +9,7 @@ keywords: [recipes, patterns, ports to expose, subdomain, path_rule, build, sour
 
 Pattern-level building blocks. Each one is a small set of changes that solve a single authoring question.
 
-For each recipe, the [Reference](/reference/intro/) section has a full skill file with the exact YAML. This page is an index: pick the recipe that matches your need and follow the link.
+For each recipe, the [Reference](/reference/intro/) section has a full skill file with the exact YAML. This page is an index: pick the recipe that matches the need and follow the link.
 
 ## Routing & exposure
 

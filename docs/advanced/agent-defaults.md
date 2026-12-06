@@ -10,7 +10,7 @@ Personal defaults are inherited by new Agents and by existing Agents where a val
 
 There are two personal-default levels:
 
-- **General defaults**: shared across your providers unless a provider-specific value takes precedence.
+- **General defaults**: shared across providers unless a provider-specific value takes precedence.
 - **Per-provider defaults**: override General defaults for Agents using that provider (Claude, Gemini, OpenCode, etc.).
 
 The settings cascade for an Agent is: per-Agent → per-provider default → general default → platform default → built-in default. See [Agents → Settings cascade](/concepts/agents/#settings-cascade).
@@ -36,7 +36,7 @@ The settings cascade for an Agent is: per-Agent → per-provider default → gen
 
 ## Content modes
 
-For the System Prompt and Agent Rules fields, three modes control how your text relates to an upstream value (per-provider, platform, or built-in default):
+For the System Prompt and Agent Rules fields, three modes control how the entered text relates to an upstream value (per-provider, platform, or built-in default):
 
 - **Use default**: inherit verbatim.
 - **Append**: extend the upstream value.
@@ -54,5 +54,5 @@ Each field has a reset action: drop the account value and fall back to the next 
 
 ## Related
 
-- [Your Agents](/concepts/agents/): per-Agent configuration.
+- [Agents](/concepts/agents/): per-Agent configuration.
 - [MCP server](/sdk/mcp-server/): what custom MCP JSON points at.

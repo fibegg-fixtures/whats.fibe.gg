@@ -5,7 +5,7 @@ description: Use to identify Native Fibe environment variables reserved for Comp
 
 # Reference: Fibe-managed environment variables
 
-The Native API supplies some `FIBE_*` values to Compose interpolation, Task runs, image builds, and Agent containers. Treat these as Fibe-owned context. Do not declare a Spec variable or service environment entry that overwrites a reserved name. Use the names expected by your application for its own settings.
+The Native API supplies some `FIBE_*` values to Compose interpolation, Task runs, image builds, and Agent containers. Treat these as Fibe-owned context. Do not declare a Spec variable or service environment entry that overwrites a reserved name. Use the names the application expects for its own settings.
 
 ## Compose interpolation
 
@@ -13,7 +13,7 @@ The Native API supplies some `FIBE_*` values to Compose interpolation, Task runs
 | --- | --- | --- |
 | `FIBE_SERVICES_<SERVICE_TOKEN>_PATH` | Compose interpolation for source-backed services | Absolute path to a service's checked-out source. The service token is its name uppercased with non-alphanumeric characters replaced by `_`. |
 
-This is a Compose interpolation value. Do not assume it is present inside a running container unless you explicitly pass it through using a different application variable.
+This is a Compose interpolation value. Do not assume it is present inside a running container unless it is explicitly passed through using a different application variable.
 
 ## Task run context
 

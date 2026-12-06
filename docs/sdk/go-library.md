@@ -1,6 +1,6 @@
 ---
 title: Go library
-description: Embed Fibe in your own Go programs. Client construction, resource managers, auto-retry, circuit breaker, idempotency, structured errors.
+description: Embed Fibe in custom Go programs. Client construction, resource managers, auto-retry, circuit breaker, idempotency, structured errors.
 slug: /sdk/go-library
 sidebar_position: 5
 sidebar_label: Go library
@@ -129,15 +129,15 @@ log.Printf("job result: %+v", final.JobResult)
 ## Testing with `fibetest`
 
 Start a local mock HTTP server with `fibetest.NewMockServer()` and configure
-the client with `fibe.WithDomain(mock.Domain())`. Route interceptors let you
+the client with `fibe.WithDomain(mock.Domain())`. Route interceptors let tests
 exercise response and failure handling without an installation.
 [Package examples](https://pkg.go.dev/github.com/fibegg/sdk/fibetest)
 
 ## Concurrency
 
-The client is safe to share across goroutines. Each call is independent; the rate limiter and circuit breaker coordinate across goroutines so you don't have to.
+The client is safe to share across goroutines. Each call is independent; the rate limiter and circuit breaker coordinate across goroutines so callers don't have to.
 
-For workloads doing many parallel calls, bound the parallelism yourself: e.g. an `errgroup.Group` with `SetLimit`: the client respects context cancellation.
+For workloads doing many parallel calls, bound the parallelism explicitly: e.g. an `errgroup.Group` with `SetLimit`: the client respects context cancellation.
 
 ## Other clients
 

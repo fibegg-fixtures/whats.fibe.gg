@@ -8,7 +8,7 @@ image: /img/og/sdk-mcp-server.png
 keywords: [MCP, Model Context Protocol, Claude Code, Cursor, AI agent, fibe mcp serve, Antigravity, Codex]
 ---
 
-The `fibe` binary can expose MCP tools to an AI client over stdio or HTTP. The running server’s tool list depends on the configured tool tiers, the API server’s edition and the transport. API credentials determine which operations you can perform.
+The `fibe` binary can expose MCP tools to an AI client over stdio or HTTP. The running server’s tool list depends on the configured tool tiers, the API server’s edition and the transport. API credentials determine which operations are permitted.
 
 ## Run the server
 
@@ -23,7 +23,7 @@ fibe mcp serve --http "$MCP_LISTEN_ADDR" --require-auth
 fibe mcp serve --http "$MCP_LISTEN_ADDR" --streamable --require-auth
 ```
 
-The server inherits your active CLI profile by default. For HTTP, set `MCP_LISTEN_ADDR` to the desired listen address. Non-loopback listeners require authentication.
+The server inherits the active CLI profile by default. For HTTP, set `MCP_LISTEN_ADDR` to the desired listen address. Non-loopback listeners require authentication.
 
 Tool errors reflect the API response from the configured Fibe installation. Use the endpoint contract and returned error code when deciding whether a failed call can be retried.
 
@@ -40,7 +40,7 @@ fibe mcp install --client antigravity
 fibe mcp install --client codex
 ```
 
-If your client isn't on that list, the snippet is small enough to write by hand. The `mcp install` command also prints what it added: copy-paste it into a config file the client picks up.
+If a client isn't on that list, the snippet is small enough to write by hand. The `mcp install` command also prints what it added: copy-paste it into a config file the client picks up.
 
 For stdio, `fibe mcp install` records the selected edition mode in the client configuration. Use `--edition full` to opt out of edition filtering for that client.
 
@@ -67,7 +67,7 @@ fibe mcp install --client antigravity --transport streamable-http --url "$MCP_UR
 }
 ```
 
-`--profile` pins the server to one saved profile, the same way `fibe mcp install` does. Don't put `FIBE_API_KEY` in the client's `env` on a machine where you've run `fibe login`: once any profile exists, the server ignores `FIBE_API_KEY` and `FIBE_DOMAIN`. They only apply where no profile is configured, such as CI or a container.
+`--profile` pins the server to one saved profile, the same way `fibe mcp install` does. Don't put `FIBE_API_KEY` in the client's `env` on a machine where `fibe login` has run: once any profile exists, the server ignores `FIBE_API_KEY` and `FIBE_DOMAIN`. They only apply where no profile is configured, such as CI or a container.
 
 Restart the client; it picks up the server on start. Tools appear as `fibe_*` in the agent's tool list.
 
@@ -117,7 +117,7 @@ Tools that act on a Host require that Host to be reachable and enabled for the r
 
 ## Multi-tenant auth
 
-When you host the MCP server as a shared process, configure authentication and network access for each caller. Do not share a broad Personal API key across independent users.
+When hosting the MCP server as a shared process, configure authentication and network access for each caller. Do not share a broad Personal API key across independent users.
 
 Three options stack:
 
@@ -135,7 +135,7 @@ With that env var set, the server refuses any request that doesn't carry credent
 
 ## The "yolo" flag
 
-By default, destructive tools (delete, rollout, switch-template apply) require a `confirm: true` argument. A call without it returns a `CONFIRM_REQUIRED` error, so the agent must deliberately re-call with `confirm: true`. For known-good automation, you can disable the gate:
+By default, destructive tools (delete, rollout, switch-template apply) require a `confirm: true` argument. A call without it returns a `CONFIRM_REQUIRED` error, so the agent must deliberately re-call with `confirm: true`. For known-good automation, the gate can be disabled:
 
 ```sh
 FIBE_MCP_YOLO=1 fibe mcp serve   # or pass --yolo
@@ -176,8 +176,8 @@ On Community, the catalog, schema and help report the edition and omit known uns
 | The client can't find `fibe` | Make sure it's on `PATH` for the user the client runs as. `command: "/usr/local/bin/fibe"` in the config is sometimes needed. |
 | Calls fail with `401 Unauthorized` | The server found no valid key: the `--profile` it runs with has no saved key, or `FIBE_API_KEY` is missing where no profile exists (or ignored because one does). Run `fibe auth status` outside the client to confirm. |
 | Tools list is empty | Check `FIBE_MCP_TOOLS`: it might be set to a tier with no matching tools. |
-| Agent gets stuck waiting | The destructive-confirm gate is on. Have the agent retry the tool call with `confirm: true`, or set `FIBE_MCP_YOLO=1` if you trust the workflow. |
-| "Where did my print go?": server-side output vanishes in stdio mode | Deliberate. In stdio mode stdout **is** the JSON-RPC channel, so the server reroutes stray writes (prints, log output, panic traces) to stderr to keep the protocol pipe clean: look for them there; most MCP hosts surface stderr as a debug log. Anything else that echoes onto the server's stdout (a wrapper script, for example) corrupts the stream, and the client reports parse errors like `invalid message version tag`. |
+| Agent gets stuck waiting | The destructive-confirm gate is on. Have the agent retry the tool call with `confirm: true`, or set `FIBE_MCP_YOLO=1` if the workflow is trusted. |
+| "Where did a print go?": server-side output vanishes in stdio mode | Deliberate. In stdio mode stdout **is** the JSON-RPC channel, so the server reroutes stray writes (prints, log output, panic traces) to stderr to keep the protocol pipe clean: look for them there; most MCP hosts surface stderr as a debug log. Anything else that echoes onto the server's stdout (a wrapper script, for example) corrupts the stream, and the client reports parse errors like `invalid message version tag`. |
 | `Authorization` header isn't being honored | Make sure `FIBE_MCP_REQUIRE_AUTH=1` and the server was started with `--http host:port` (stdio is single-tenant). |
 
 ## Next step

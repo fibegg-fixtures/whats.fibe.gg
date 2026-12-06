@@ -16,7 +16,7 @@ A Fibe template runs in one of four execution shapes. Pick first; everything els
 | Scheduled job | Job-mode + `x-fibe.gg.metadata.schedule_config` | Cron-driven launch of a job-mode template. |
 | Triggered job | Job-mode + `x-fibe.gg.metadata.trigger_config` | VCS event-driven launch (push, pull_request). |
 
-You can combine schedule + trigger on one template: Fibe will launch on either.
+A template can combine schedule + trigger: Fibe will launch on either.
 
 ## Choosing
 
@@ -132,8 +132,8 @@ See [mode-trigger-vcs](mode-trigger-vcs.md).
 
 ## Pitfalls
 
-- "I want a scheduled HTTP service": Fibe does not do this. Long-running services serve continuously; if you want periodic work behind an HTTP endpoint, use a long-running service that runs a job internally (cron in-app), OR run a job-mode template alongside.
-- "I want a triggered HTTP preview environment": use `fibe_resource_mutate(resource: "playground", operation: "create")` from a webhook, not the template's `trigger_config`. Trigger config only fires the job-mode template, not arbitrary long-running ones.
+- A scheduled HTTP service: Fibe does not do this. Long-running services serve continuously; for periodic work behind an HTTP endpoint, use a long-running service that runs a job internally (cron in-app), OR run a job-mode template alongside.
+- A triggered HTTP preview environment: use `fibe_resource_mutate(resource: "playground", operation: "create")` from a webhook, not the template's `trigger_config`. Trigger config only fires the job-mode template, not arbitrary long-running ones.
 - Forgetting `metadata.job_mode: true`: services with `job_watch` may still not enter job lifecycle. Set both metadata job mode and a watched service label.
 
 ## Related skills

@@ -16,7 +16,7 @@ Open **Profile → Advanced Settings** for account-level configuration. The curr
 | [Limits & Quotas](/advanced/limits/) (Enterprise) | Resource usage, quotas, per-parent caps. |
 | [API Keys](/advanced/api-keys/) | Programmatic-access credentials. |
 | [Secret Vault](/advanced/secrets/) (Enterprise) | Encrypted credential storage reused across agents and integrations. |
-| [Webhooks](/advanced/webhooks/) (Enterprise) | HTTP notifications when events occur on your account. |
+| [Webhooks](/advanced/webhooks/) (Enterprise) | HTTP notifications when events occur on the account. |
 | [GitHub Apps](/advanced/github-apps/) | GitHub App installations: private repo access, CI triggers, agent integration. |
 | [Agent Defaults](/advanced/agent-defaults/) | Account-wide defaults for new Agents. |
 | [Feature Preferences](/advanced/features/) | Account preferences and per-browser interface tuning. |

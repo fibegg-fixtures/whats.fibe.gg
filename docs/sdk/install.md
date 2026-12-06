@@ -1,6 +1,6 @@
 ---
 title: Install the fibe CLI
-description: Homebrew, Go install, or prebuilt release binaries. Whatever fits your environment. First run is fibe doctor.
+description: Homebrew, Go install, or prebuilt release binaries. Whatever fits the environment. First run is fibe doctor.
 slug: /sdk/install
 sidebar_position: 2
 sidebar_label: Install
@@ -17,7 +17,7 @@ The easiest path for individual machines:
 ```sh
 brew install --cask fibegg/sdk/fibe
 
-# or, two-step if you prefer:
+# or, two-step if preferred:
 brew tap fibegg/sdk
 brew install --cask fibe
 ```
@@ -26,13 +26,13 @@ This installs the latest release and keeps it up to date with `brew upgrade --ca
 
 ## `go install`
 
-If you have a Go toolchain handy:
+With a Go toolchain at hand:
 
 ```sh
 go install github.com/fibegg/sdk/cmd/fibe@latest
 ```
 
-This installs into `$(go env GOBIN)` (typically `~/go/bin`). Make sure that's on your `PATH`.
+This installs into `$(go env GOBIN)` (typically `~/go/bin`). Make sure that's on the `PATH`.
 
 `@latest` always installs the newest release.
 
@@ -53,9 +53,9 @@ curl -fsSL "https://github.com/fibegg/sdk/releases/download/v${v}/fibe_${v}_${os
 mkdir -p ~/.local/bin && mv fibe ~/.local/bin/ && ~/.local/bin/fibe version
 ```
 
-Add `~/.local/bin` to your `PATH` if it isn't there yet, or move `fibe` to another directory on your `PATH`. With the GitHub CLI, `gh release download --repo fibegg/sdk --pattern '*_linux_amd64.tar.gz'` also fetches the newest release.
+Add `~/.local/bin` to the `PATH` if it isn't there yet, or move `fibe` to another directory on the `PATH`. With the GitHub CLI, `gh release download --repo fibegg/sdk --pattern '*_linux_amd64.tar.gz'` also fetches the newest release.
 
-On Windows, this PowerShell snippet installs the newest release into your user folder:
+On Windows, this PowerShell snippet installs the newest release into the user folder:
 
 ```powershell
 $v = (Invoke-RestMethod https://api.github.com/repos/fibegg/sdk/releases/latest).tag_name.TrimStart('v')
@@ -65,11 +65,11 @@ Invoke-WebRequest "https://github.com/fibegg/sdk/releases/download/v$v/fibe_${v}
 Expand-Archive "$env:TEMP\fibe.zip" -DestinationPath $dir -Force; & "$dir\fibe.exe" version
 ```
 
-Add `%LOCALAPPDATA%\fibe` to your `PATH`, or download the `windows_amd64` or `windows_arm64` zip from the [latest release](https://github.com/fibegg/sdk/releases/latest) yourself and put `fibe.exe` on your `PATH`.
+Add `%LOCALAPPDATA%\fibe` to the `PATH`, or download the `windows_amd64` or `windows_arm64` zip from the [latest release](https://github.com/fibegg/sdk/releases/latest) manually and put `fibe.exe` on the `PATH`.
 
 ## Install the MCP integration
 
-After installing the CLI, use its MCP helper to configure your client.
+After installing the CLI, use its MCP helper to configure the client.
 
 ```sh
 fibe mcp install --client codex --profile default
@@ -79,7 +79,7 @@ A stdio client starts the local executable. For a client that connects over Stre
 
 ## Docker
 
-A public Docker image isn't offered yet. In containers, use Homebrew, `go install`, or drop in a release binary as part of your image build.
+A public Docker image isn't offered yet. In containers, use Homebrew, `go install`, or drop in a release binary as part of an image build.
 
 ## Verify the install
 
@@ -88,7 +88,7 @@ fibe version
 fibe doctor
 ```
 
-`fibe doctor` runs a self-check: connectivity to the Fibe API, validity of any cached credentials, basic environment sanity. If it's green you're ready to go. If it's red, the output points at the problem (no API key, wrong domain, network, expired token).
+`fibe doctor` runs a self-check: connectivity to the Fibe API, validity of any cached credentials, basic environment sanity. If it's green, setup is ready. If it's red, the output points at the problem (no API key, wrong domain, network, expired token).
 
 ## Shell completion
 
@@ -123,4 +123,4 @@ The CLI is backward-compatible across patch versions; minor versions occasionall
 
 ## Next step
 
-You have a binary. Now [authenticate](/sdk/authentication/) it so it can talk to Fibe.
+With the binary installed, [authenticate](/sdk/authentication/) it so it can talk to Fibe.

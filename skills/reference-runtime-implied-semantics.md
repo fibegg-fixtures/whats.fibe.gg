@@ -1,13 +1,13 @@
 ---
 name: reference-runtime-implied-semantics
-description: Use when you need to know what behavior Fibe infers from Compose YAML/labels at runtime (forced lifecycle fields, hidden constraints, stripped keys, and required co-conditions).
+description: Use for the behavior Fibe infers from Compose YAML/labels at runtime (forced lifecycle fields, hidden constraints, stripped keys, and required co-conditions).
 ---
 
 # Reference: template signals that imply runtime behavior
 
 These behaviors are not full "syntax rules"; they are **platform inferences** derived from how the template is interpreted. They are stable in behavior even though they are not all visible as schema fields.
 
-Use this as a preflight checklist whenever you touch lifecycle, routing, scaling, or source-backed blocks.
+Use this as a preflight checklist whenever lifecycle, routing, scaling, or source-backed blocks change.
 
 ## One-off setup services (migrations/tests/maintenance)
 
@@ -18,7 +18,7 @@ When a template runs as a job (`x-fibe.gg.metadata.job_mode: true` and at least 
 - completion when all watched services exit `0`
 - teardown of all services once watched services finish
 
-If your setup service runs under a long-running command (`sleep`, dev server, watch mode), the job will never finish.
+If a setup service runs under a long-running command (`sleep`, dev server, watch mode), the job will never finish.
 
 ```yaml
 services:

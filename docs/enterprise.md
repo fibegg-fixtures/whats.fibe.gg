@@ -48,9 +48,9 @@ An accepted Task request, its run state, the watched exit result and its cleanup
 
 Publish template versions to the [Bazaar](/concepts/bazaar/) with the [publishing checklist](/reference/templates-publish-checklist/). Withdrawing a version does not recall copies that were already made. See [Publishing](/operate/publishing/).
 
-## Bring your team
+## Bring the team
 
-Anyone who knows your installation's address can work with Fibe from Claude, Codex or a similar AI assistant. Send them this message to start a new chat with, using your own address:
+Anyone who knows the installation's address can work with Fibe from Claude, Codex or a similar AI assistant. Administrators send them this message to start a new chat with, filling in the installation's address:
 
 ```text
 Hey, help me start working with https://fibe.example.com using whats.fibe.gg/llms.txt

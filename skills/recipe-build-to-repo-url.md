@@ -27,7 +27,7 @@ Only delete `build:` when the template is Fibe-only or when the service is sourc
 1. **Identify the repo** (`https://github.com/owner/repo`, a configured Gitea URL, or a full `ssh://` URL).
 2. **Add `fibe.gg/repo_url`** with that URL. If the Spec form should choose, use `$$var__REPO_URL` and declare the variable.
 3. **Pin Dockerfile** if it isn't at repo root: `fibe.gg/dockerfile: <path>`.
-4. **Pin branch** if you don't want the default: `fibe.gg/branch: <ref>`. Default branch is the repo default.
+4. **Pin branch** to avoid the default: `fibe.gg/branch: <ref>`. Default branch is the repo default.
 5. **Move build target** if multi-stage: `fibe.gg/build_target: <stage>`.
 6. **Move build args** to comma-separated string: `fibe.gg/build_args: "K=v,..."`.
 7. **Keep `build:` when local Docker Compose parity matters.** It must point at a buildable local context.

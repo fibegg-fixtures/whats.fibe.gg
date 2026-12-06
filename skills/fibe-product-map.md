@@ -5,7 +5,7 @@ description: Use to understand Fibe's self-hosted product model, core resources,
 
 # Fibe product map
 
-Fibe is a self-hosted application for running containerized environments on Hosts you configure. The Native application combines a Rust API backed by SQLite with a React interface. A Host is the machine and Docker environment where Fibe runs work.
+Fibe is a self-hosted application for running containerized environments on Hosts the operator configures. The Native application combines a Rust API backed by SQLite with a React interface. A Host is the machine and Docker environment where Fibe runs work.
 
 ## Mental model
 

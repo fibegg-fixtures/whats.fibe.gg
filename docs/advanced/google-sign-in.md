@@ -11,7 +11,7 @@ Google sign-in is available when an installation administrator configures the Go
 
 ## Sign in or create an account
 
-Use the Google button on the Fibe sign-in or signup page when it is enabled. If registration is restricted, first use the invitation provided by your installation administrator. A Team invitation is not accepted until the invitee completes its acceptance flow.
+Use the Google button on the Fibe sign-in or signup page when it is enabled. If registration is restricted, first use the invitation provided by the installation administrator. A Team invitation is not accepted until the invitee completes its acceptance flow.
 
 If the Google identity belongs to an existing Fibe account, sign in to that account using its existing method and link Google from **Profile → Security & Sessions**. Fibe does not link accounts solely because their email addresses match.
 
@@ -21,11 +21,11 @@ Google authentication does not make someone a Team member or administrator. A Te
 
 ## Link or remove an identity
 
-1. Sign in to the account you want to keep.
+1. Sign in to the account to keep.
 2. Open **Profile → Security & Sessions**.
 3. Choose the Google identity action and complete the verification flow.
 
-Sensitive account changes may require a recent-authentication challenge. Before removing a sign-in method, make sure another usable method is configured so you can continue to access the account.
+Sensitive account changes may require a recent-authentication challenge. Before removing a sign-in method, make sure another usable method is configured to keep access to the account.
 
 ## Two-factor authentication
 

@@ -1,17 +1,17 @@
 ---
 title: What deleting or disabling affects
-description: "Before you disable or delete a Host, Agent, Repository, or API key: exactly what cascades to your running environments, what's blocked to protect you, and what touches data."
+description: "Before disabling or deleting a Host, Agent, Repository, or API key: exactly what cascades to running environments, what's blocked as protection, and what touches data."
 slug: /operate/cleanup-and-cascades
 sidebar_position: 3
 image: /img/og/operate-cleanup-and-cascades.png
 keywords: [delete, disable, cleanup, cascade, Host, Agent, Repository, API key, data safety, destroy]
 ---
 
-Fibe is built to protect you from foot-guns. The actions that *could* take other things down with them are **blocked** until you've cleared the dependency, and the few that actually delete data say so first. Here's exactly what each action touches.
+Fibe is built to protect against foot-guns. The actions that *could* take other things down with them are **blocked** until the dependency is cleared, and the few that actually delete data say so first. Here's exactly what each action touches.
 
 ## At a glance
 
-| You do this… | …and this happens | Data |
+| Action | …and this happens | Data |
 | --- | --- | --- |
 | **Disable a Host** | New launches, schedules, and triggered runs are blocked, and automatic maintenance stops. Running Playgrounds and live Agent chats may remain on the Host until stopped or removed. | Kept |
 | **Delete a Host** | **Blocked** while Playgrounds or Tasks are attached: move or remove them first. Agent chat sessions on the Host are removed along with it automatically and do not block deletion. A self-hosted host machine is never touched. | Kept |
@@ -21,7 +21,7 @@ Fibe is built to protect you from foot-guns. The actions that *could* take other
 | **Rotate / revoke an API key** | Running Agents that used it **redeploy** to pick up the change. Nothing is deleted. | Kept |
 | **Delete a Repository** | **Blocked** while a Spec still references it. A Template imported from the Repository is *not* a blocker: it keeps working but quietly loses its source connection, so detach or re-point such Templates first. | n/a |
 | **Expire a Playground** | Clean → destroyed (containers, named volumes unless persistence is on, and the record). Uncommitted changes → **parked, not destroyed**. | Volume kept only if persistence is on |
-| **Destroy a Playground** | Always tears down containers, volumes (unless persistence is on), and the record: **uncommitted changes included**. Commit or push your work before destroying. | Volume kept only if persistence is on |
+| **Destroy a Playground** | Always tears down containers, volumes (unless persistence is on), and the record: **uncommitted changes included**. Commit or push work before destroying. | Volume kept only if persistence is on |
 
 ## What happens to named volumes
 
@@ -35,9 +35,9 @@ Routine lifecycle actions never remove named volumes. During teardown, the Spec'
 
 ## The three rules behind the table
 
-- **You can't pull the ground out from under a running thing.** A Host won't delete while Playgrounds or Tasks live on it, and a Repository won't delete while a Spec points at it. Clear the dependency first: the product lists what's in the way.
+- **Nothing can be pulled out from under a running thing.** A Host won't delete while Playgrounds or Tasks live on it, and a Repository won't delete while a Spec points at it. Clear the dependency first: the product lists what's in the way.
 - **Disabling is reversible; deleting and cleaning up are not.** Re-enabling a Host restores its services. Repository disablement is internal; users can delete a Repository only after removing Spec references. **Clean up / purge** permanently deletes a runtime's stored data after confirmation.
-- **Your configuration outlives any runtime.** Agent settings, mounted files, credentials, and Templates are account-level. Stopping, restarting, or cleaning up a *runtime* never touches them.
+- **Configuration outlives any runtime.** Agent settings, mounted files, credentials, and Templates are account-level. Stopping, restarting, or cleaning up a *runtime* never touches them.
 
 ## See also
 

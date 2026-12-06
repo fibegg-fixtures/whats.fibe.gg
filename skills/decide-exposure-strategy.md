@@ -23,9 +23,9 @@ Internal services talk over the Compose `default` network using their service na
 ## Step 2: Pick internal vs external
 
 - **`fibe.gg/visibility: external`**: public HTTPS route via Traefik on `https://<subdomain>.<host-root-domain>`. No additional auth from Fibe. Use for the user-facing app.
-- **`fibe.gg/visibility: internal`**: same routing, but Fibe protects the route with Basic Auth using the Playground's internal access credentials (shown on the Playground page). Use for admin consoles (Sidekiq Dashboard, RailsAdmin, Grafana, pgAdmin) that shouldn't be public but you still want a browser URL.
+- **`fibe.gg/visibility: internal`**: same routing, but Fibe protects the route with Basic Auth using the Playground's internal access credentials (shown on the Playground page). Use for admin consoles (Sidekiq Dashboard, RailsAdmin, Grafana, pgAdmin) that shouldn't be public but still need a browser URL.
 
-If you want no public surface at all (only reachable from other containers in the network), do NOT set `fibe.gg/port`. The service is then only reachable inside Compose's network.
+For no public surface at all (only reachable from other containers in the network), do NOT set `fibe.gg/port`. The service is then only reachable inside Compose's network.
 
 ## Step 3: Pick the subdomain
 
@@ -79,7 +79,7 @@ See [recipe-add-path-rule](recipe-add-path-rule.md).
 
 ## Step 5: Pick the port
 
-`fibe.gg/port: PORT` is the **container** port the service listens on, not a host port. Set `fibe.gg/visibility` separately when you need `internal`; otherwise visibility defaults to `external`. Fibe owns host port allocation.
+`fibe.gg/port: PORT` is the **container** port the service listens on, not a host port. Set `fibe.gg/visibility` separately when `internal` is needed; otherwise visibility defaults to `external`. Fibe owns host port allocation.
 
 The PORT must be `1..65535`. Omitting `fibe.gg/visibility` defaults to `external`.
 

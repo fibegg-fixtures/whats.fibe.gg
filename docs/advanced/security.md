@@ -14,7 +14,7 @@ On a fresh installation, create the initial setup token locally with `docker com
 
 ## Authenticator app codes (TOTP)
 
-Scan the QR code with your authenticator app and verify it to enable TOTP. Future password sign-ins require a current authenticator code or an unused recovery code. Codes are checked against a short time window, and a used code cannot be replayed.
+Scan the QR code with an authenticator app and verify it to enable TOTP. Future password sign-ins require a current authenticator code or an unused recovery code. Codes are checked against a short time window, and a used code cannot be replayed.
 
 Baseline. Set this up first.
 
@@ -27,11 +27,11 @@ Once registered, use a key to:
 - Confirm protected actions that ask for recent authentication.
 - Restore trust on a session that needs another security check.
 
-You can register multiple keys. Keep a backup authentication method available before removing a key.
+Multiple keys can be registered. Keep a backup authentication method available before removing a key.
 
 ## Recovery codes
 
-A set of 10 single-use codes is generated when you enable TOTP. **Save them somewhere safe.** They are shown once during setup; the display must be confirmed within 10 minutes. If you lose both your authenticator and all recovery codes, ask the installation operator to use the local account recovery procedure.
+A set of 10 single-use codes is generated when TOTP is enabled. **Save them somewhere safe.** They are shown once during setup; the display must be confirmed within 10 minutes. If both the authenticator and all recovery codes are lost, ask the installation operator to use the local account recovery procedure.
 
 - Each code works exactly once.
 - Print, password manager, or both.
@@ -54,7 +54,7 @@ Sign out a single session or all other sessions. Useful after losing a device or
 
 By default, sessions expire after 24 hours without activity or 30 days total. An installation can set `sessions.duration_hours`; when set, that configured lifetime replaces the default session and idle limits.
 
-If Fibe detects an unexpected change in network context, it can ask you to restore trust by confirming a security factor. Use the authenticator, a recovery code, or a registered passkey.
+If Fibe detects an unexpected change in network context, it can ask the user to restore trust by confirming a security factor. Use the authenticator, a recovery code, or a registered passkey.
 
 ## Timeouts & protections
 

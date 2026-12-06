@@ -8,13 +8,13 @@ keywords: [Fibe API, self-hosted, REST API, bearer token, async operations]
 
 # API reference
 
-Fibe's HTTP API is served by the installation you operate. This reference is generated from the native Rust server's OpenAPI contract. Use the API host for your own installation; there is no shared staging or hosted-service base URL.
+Fibe's HTTP API is served by the installation the operator runs. This reference is generated from the native Rust server's OpenAPI contract. Use the API host of the operator's own installation; there is no shared staging or hosted-service base URL.
 
 The server contract advertises the `self_hosted` profile, major version `1`. Endpoints outside `/api` also serve the browser application, health checks, setup, and operator interfaces. API operations require the authentication mode and scope documented by that endpoint.
 
 ## Base URL
 
-Use your installation origin followed by `/api` for API routes. For example, if Fibe is at `https://fibe.example.net`, the API base is `https://fibe.example.net/api`.
+Use the installation origin followed by `/api` for API routes. For example, if Fibe is at `https://fibe.example.net`, the API base is `https://fibe.example.net/api`.
 
 ## Authentication
 
@@ -44,7 +44,7 @@ Long-running operations use durable request or operation records where the endpo
 | [Agents and knowledge](./agents-and-knowledge.mdx) | Agents, conversations, Library activity (Enterprise), and related records. |
 | [Integrations](./integrations.mdx) | API keys, Secrets (Enterprise), Job ENV (Enterprise), Git integrations, webhooks (Enterprise), and Audit Logs (Enterprise). |
 
-Each group uses the OpenAPI contract for the pinned native API identity. The reference UI origin selector defaults to `https://fibe.example`; replace it with the origin of the Fibe installation you operate before trying a request. Use **Authorize** only with a disposable key scoped for the operation you are inspecting, and confirm the selected origin before submitting a mutation. This guide publishes its reviewed specification at [the public contract mirror](https://whats.fibe.gg/native/openapi.json). A Native installation serves its own contract at `/openapi.json` and route inventory at `/route-manifest.json`; use those installation-local documents when checking a different installed revision.
+Each group uses the OpenAPI contract for the pinned native API identity. The reference UI origin selector defaults to `https://fibe.example`; replace it with the origin of the operator's Fibe installation before trying a request. Use **Authorize** only with a disposable key scoped for the operation being inspected, and confirm the selected origin before submitting a mutation. This guide publishes its reviewed specification at [the public contract mirror](https://whats.fibe.gg/native/openapi.json). A Native installation serves its own contract at `/openapi.json` and route inventory at `/route-manifest.json`; use those installation-local documents when checking a different installed revision.
 
 ## SDK and tool coverage
 

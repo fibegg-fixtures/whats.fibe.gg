@@ -309,7 +309,7 @@ services:
 
 Rails apps need migrations + asset compilation BEFORE the web tier accepts traffic. `setup`:
 
-- Runs `bin/setup --skip-server` (your repo's setup script).
+- Runs `bin/setup --skip-server` (the repo's setup script).
 - Runs `bin/rails db:prepare` (db create + migrate + seed).
 - Runs `bin/rails assets:precompile`.
 - Exits 0.

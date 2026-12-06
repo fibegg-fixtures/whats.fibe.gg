@@ -1,6 +1,6 @@
 ---
 title: Fibe Community
-description: Fibe Community runs Docker Compose applications on Hosts you control, from a Personal workspace, with Agents, Repositories, Specs and long-running Playgrounds.
+description: Fibe Community runs Docker Compose applications on Hosts the operator controls, from a Personal workspace, with Agents, Repositories, Specs and long-running Playgrounds.
 slug: /community
 sidebar_position: 0
 sidebar_label: Community overview
@@ -40,9 +40,9 @@ A Fibe Template is a Compose file with Fibe service labels and launch variables.
   <figcaption>Launch → Docker Compose: a Compose file with three fibe.gg labels becomes a running Playground.</figcaption>
 </figure>
 
-## Bring your team
+## Bring the team
 
-Anyone who knows your installation's address can work with Fibe from Claude, Codex or a similar AI assistant. Send them this message to start a new chat with, using your own address:
+Anyone who knows the installation's address can work with Fibe from Claude, Codex or a similar AI assistant. Administrators send them this message to start a new chat with, filling in the installation's address:
 
 ```text
 Hey, help me start working with https://fibe.example.com using whats.fibe.gg/llms.txt

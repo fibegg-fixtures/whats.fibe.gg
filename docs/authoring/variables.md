@@ -24,7 +24,7 @@ services:
       fibe.gg/path_rule: PathPrefix(`/$$var__PATH_PREFIX`)
 ```
 
-`$$root_domain` is special: Fibe always replaces it with the launching Host's root domain. You don't need to declare it.
+`$$root_domain` is special: Fibe always replaces it with the launching Host's root domain. It does not need to be declared.
 
 Every declared variable must be used. Either reference it inline with `$$var__NAME`, or bind it with `path:` / `paths:`. A variable declared for later but not used anywhere fails validation with `unused_var` ("declared but never used").
 
@@ -73,7 +73,7 @@ Defaults are literal values only. Do not put `$$var__*`, `$$random__*`, or `$$ro
 ## Random values
 
 - Set `random: true` and the launcher doesn't have to supply anything.
-- Fibe's Spec workflows generate missing random values once and store them encrypted with the Spec, so later compiles and template-version switches reuse them. The lower-level Compose compiler only caches a generated value within one compile; when using it directly, supply the value yourself if it must stay stable.
+- Fibe's Spec workflows generate missing random values once and store them encrypted with the Spec, so later compiles and template-version switches reuse them. The lower-level Compose compiler only caches a generated value within one compile; when using it directly, supply the value explicitly if it must stay stable.
 - Mark a variable `secret` or `sensitive` to nudge the launcher UI to mask the value.
 
 ## Validation patterns

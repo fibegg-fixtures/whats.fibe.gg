@@ -70,7 +70,7 @@ APP_NAME:
   path: services.web.environment.APP_NAME   # written as string "my-app"
 ```
 
-If you need a literal string `"3"` and not integer `3`, you currently cannot force it via `path:`. Use inline `$$var__` instead (string substitution preserves quote-friendliness).
+A literal string `"3"` rather than integer `3` currently cannot be forced via `path:`. Use inline `$$var__` instead (string substitution preserves quote-friendliness).
 
 ## Path syntax
 
@@ -78,7 +78,7 @@ Dotted segments. Special cases:
 
 - `[N]`: array index when the parent is an array.
 - `\.`: literal `.` in a key (rarely needed).
-- The editor matches the **longest contiguous run** of dotted segments against existing keys before descending. This lets you target `fibe.gg/port` as a single key with a dot in it.
+- The editor matches the **longest contiguous run** of dotted segments against existing keys before descending. This allows targeting `fibe.gg/port` as a single key with a dot in it.
 
 Allowed regex: `^[A-Za-z0-9_./\[\]-]+$`.
 
@@ -161,7 +161,7 @@ x-fibe.gg:
       path: services.web.labels.fibe.gg/path_rule
 ```
 
-This is valid, but you should usually either:
+This is valid, but usually either of these is better:
 - supply `default`, or
 - keep it inline where `placeholder` is easier to spot.
 
@@ -190,7 +190,7 @@ Do not write `fibe.gg/port: $$var__PORT` for the same whole node. Validation war
 ### When to avoid path-binding
 
 - Numeric-looking values in path bindings are always parsed (`"4"` becomes integer `4`).
-- You can’t use `path:` to inject nested structures (arrays/maps); use inline string templates for those.
+- `path:` can’t be used to inject nested structures (arrays/maps); use inline string templates for those.
 ## When the destination exists
 
 The default behavior is `create_missing: true`: intermediate hashes are created under existing services. So even if `services.web.environment` doesn't exist statically, the path write creates it. Runtime validation rejects paths aimed at missing `services.<name>` roots because those usually mean a typo.
@@ -231,7 +231,7 @@ APP_NAME:
 
 ## Combining with inline `$$var__`
 
-Both run on the same variable name, but you usually want one or the other:
+Both run on the same variable name, but usually only one of them is wanted:
 
 - `$$var__NAME` is **string substitution**, runs first.
 - `path:` is **node write**, runs second, and overwrites whatever string substitution produced.
@@ -242,10 +242,10 @@ See [recipe-inline-variables](recipe-inline-variables.md) for inline-only patter
 
 ## Pitfalls
 
-- **Wrong typing**: `default: "0"` lands as integer 0, not string "0". If you need string, use inline.
+- **Wrong typing**: `default: "0"` lands as integer 0, not string "0". For a string, use inline.
 - **Path doesn't exist and parent is a scalar/array**: silent failure for that path; other paths still process.
 - **Path includes invalid characters**: regex `^[A-Za-z0-9_./\[\]-]+$` only. No spaces, no `=`, no `:`.
-- **Trying to inject YAML structure**: `path:` writes one scalar/bool/int. You cannot inject `[a, b, c]` or `{ k: v }` as a node via `path:`.
+- **Trying to inject YAML structure**: `path:` writes one scalar/bool/int. `[a, b, c]` cannot be injected or `{ k: v }` as a node via `path:`.
 
 ## Related skills
 

@@ -18,7 +18,7 @@ $$var__NAME
 
 Where `NAME` matches `[A-Za-z0-9_]+` and is declared in `x-fibe.gg.variables`. Always write `$$var__NAME`. `$$random__NAME` in older templates is only recognized by the declared/unused validation: it is NOT substituted at compile time, so migrate it to `$$var__NAME`; never author it.
 
-## Where you can put it
+## Where it can go
 
 - **Compose string values:** image tags, environment values, command strings, volume mount paths, healthcheck commands.
 - **Known `fibe.gg/*` label values:** the schema's `templatedFibeLabelString` permits `$$var__NAME` inline, but whole-label values should use `path:`/`paths:`.
@@ -181,13 +181,13 @@ Practical differences:
 
 - `$$var__` integrates with `x-fibe.gg.variables` validation, `random`, `required` semantics.
 - `$$var__` is bypassed by Docker's `${...}` engine: it doesn't accidentally try to expand from the Host host's environment.
-- The double-dollar `$$` in `$$var__` is also how you escape a single `$` in Compose to prevent its substitution: convenient by design.
+- The double-dollar `$$` in `$$var__` is also how a single `$` is escaped in Compose to prevent its substitution: convenient by design.
 
 ## Escaping `$` in Compose values
 
 Outside of Fibe templating: a literal `$` in a Compose value must be written `$$`. So `$$VAR` in a regular Compose file becomes `$VAR` at runtime. In Fibe templates, `$$var__NAME` is the Fibe marker, not Compose-escaped `$$`. Fibe handles the whole `$$var__NAME` token before Compose sees it.
 
-If you need an actual `$$` in a final Compose value (e.g. in a shell command), write `$$$$`: Fibe doesn't touch it (no `var__` follows) and Compose un-escapes one level to `$$`.
+An actual `$$` in a final Compose value (e.g. in a shell command), write `$$$$`: Fibe doesn't touch it (no `var__` follows) and Compose un-escapes one level to `$$`.
 
 ## Pitfalls
 

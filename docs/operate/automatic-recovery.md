@@ -1,6 +1,6 @@
 ---
 title: What Fibe recovers on its own
-description: "Transient states that aren't problems: a brief outage, a missed healthcheck, TLS still provisioning, and how to tell \"just wait\" from \"you need to act.\""
+description: "Transient states that aren't problems: a brief outage, a missed healthcheck, TLS still provisioning, and how to tell \"just wait\" from \"action is needed.\""
 slug: /operate/automatic-recovery
 sidebar_position: 4
 image: /img/og/operate-automatic-recovery.png
@@ -19,7 +19,7 @@ Fibe recovers from several transient failures automatically. This page separates
 - **Agent chat recovery is bounded and observation-based.** A Host cycle can queue one repair for an eligible stored-running chat after a positive HTTP 404 health response, under the chat's captured start authority. Timeouts and unknown observations do not queue repair. An explicit health probe reports a TLS handshake failure as `ssl_pending` without queueing a redeploy. This is not a general promise that an Agent redeploys after any sustained outage. See [Agents](/concepts/agents/) and the current API contract for the installed build.
 - **Task runs are the exception**: a finished or failed run stays that way. Fibe does not redeploy it. Run the Task again instead. A launch that stalls before execution still recovers automatically.
 
-## Needs you: act
+## Needs action
 
 These are real and won't fix themselves:
 

@@ -98,8 +98,8 @@ The recommended pattern is:
 ## Vite-specific (essential for Vite 6+)
 
 Vite checks the hostname forwarded to the development server. Set
-`server.allowedHosts` to the Playground hostname or custom domain you
-control. For example, in `vite.config.js`:
+`server.allowedHosts` to the Playground hostname or custom domain
+in use. For example, in `vite.config.js`:
 
 ```js
 export default {
@@ -229,7 +229,7 @@ x-fibe.gg:
 - **Vite returns 403 for an unknown Host**. Add the exact Playground hostname to `server.allowedHosts`.
 - **Dockerfile not needed for image-based dev services**: a dev service that declares `image:` and has no `build:` section needs no Dockerfile: the image provides the runtime and the source is cloned and mounted. A Dockerfile is only needed if the service has a `build:` section (production build workflow).
 - **Production mode with a development source bind**: production services preserve user-authored volumes but do not receive Core's generated `working_dir` bind. Use one mode or the other.
-- **`fibe.gg/start_command: npm start`** when `start` is a build, not a dev server: container exits. Use `npm run dev` or your actual watcher.
+- **`fibe.gg/start_command: npm start`** when `start` is a build, not a dev server: container exits. Use `npm run dev` or the project's actual watcher.
 
 ## Related skills
 

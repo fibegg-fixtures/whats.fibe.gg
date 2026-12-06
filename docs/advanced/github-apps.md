@@ -15,7 +15,7 @@ GitHub App installations. Used for private repo access, CI triggers, and direct 
 
 Public repositories don't need an installation: they clone without one. Private repositories need one valid credential path: a GitHub App installation that covers the repo, a [Personal Access Token](/concepts/repositories/#3-paste-a-personal-access-token-per-repository) on the Repository, or, on Enterprise, the matching Gitea connection token for Gitea-backed Repositories. Fibe refuses to save a private Repository that has none of those.
 
-Runtime Git operations can push code through an attached installation. Repository creation also needs write access. On Enterprise, Task results live in Fibe and can reach you via [webhooks](/advanced/webhooks/) and notifications.
+Runtime Git operations can push code through an attached installation. Repository creation also needs write access. On Enterprise, Task results live in Fibe and can reach users via [webhooks](/advanced/webhooks/) and notifications.
 
 ## Install
 
@@ -23,7 +23,7 @@ Runtime Git operations can push code through an attached installation. Repositor
 Team installations (GitHub Apps connected for a Team) and the managed Gitea connection are Enterprise-only; Community installations have Personal installations only.
 :::
 
-1. Connect the GitHub identity that can access the repository or organization, then open Advanced → GitHub Apps. Your Fibe username can differ from that GitHub identity.
+1. Connect the GitHub identity that can access the repository or organization, then open Advanced → GitHub Apps. The Fibe username can differ from that GitHub identity.
 2. Click **Install GitHub App**. GitHub asks which account or organization and which repos to grant.
 3. Pick repos. Return to Fibe; the installation is registered.
 
@@ -35,7 +35,7 @@ If GitHub says the App is installed but Fibe cannot verify it, reconnect the Git
 
 ## Permissions
 
-Cloning and reading source require repository contents read plus GitHub's mandatory metadata permission. Runtime pushes require contents write; creating repositories requires administration write. The configured GitHub App may request permissions beyond repository reads. Those permissions come from the GitHub App configuration, so review the consent screen and limit access to what your installation needs.
+Cloning and reading source require repository contents read plus GitHub's mandatory metadata permission. Runtime pushes require contents write; creating repositories requires administration write. The configured GitHub App may request permissions beyond repository reads. Those permissions come from the GitHub App configuration, so review the consent screen and limit access to what the installation needs.
 
 ## Installation cards
 
@@ -46,13 +46,13 @@ Each installation appears as a card showing the GitHub account or organization i
 
 ## Revoking
 
-Remove from Fibe or uninstall from GitHub: either side disconnects the installation and deletes it from your account. If you uninstall from GitHub, Fibe removes every connection for that installation and clears it as the default installation for affected accounts. On Repositories that depended on it:
+Remove from Fibe or uninstall from GitHub: either side disconnects the installation and deletes it from the account. If the App is uninstalled from GitHub, Fibe removes every connection for that installation and clears it as the default installation for affected accounts. On Repositories that depended on it:
 
 - Token minting stops immediately. Clones and syncs of private repos fail with an authentication error.
 - Push and pull-request events stop arriving: no branch refresh, no push-triggered Tasks (Enterprise), no commit notifications.
 - Repositories on public repos keep cloning. Repositories with their own Personal Access Token are unaffected.
 
-To recover, reinstall the App and grant the same repositories. Affected Repositories resume without reconfiguration. You can instead paste a [Personal Access Token](/concepts/repositories/#3-paste-a-personal-access-token-per-repository) into each Repository.
+To recover, reinstall the App and grant the same repositories. Affected Repositories resume without reconfiguration. Alternatively, paste a [Personal Access Token](/concepts/repositories/#3-paste-a-personal-access-token-per-repository) into each Repository.
 
 ## Related
 

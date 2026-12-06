@@ -45,7 +45,7 @@ x-fibe.gg:
 | `ports: ["80:80"]` | `fibe.gg/port: 80` + `fibe.gg/visibility: external` | Routed through Traefik |
 | `volumes: - ./public:/usr/share/nginx/html:ro` | dropped | Host-path bind isn't portable across Hosts |
 
-If you have actual HTML files to ship, two options:
+To ship actual HTML files, there are two options:
 
 ### Option A: inline content via `configs:` (small)
 
@@ -164,7 +164,7 @@ URL becomes `https://<root-domain>/`, no leftmost label.
 
 ## Pitfalls
 
-- **Forgetting to omit `ports:`**: schema accepts, but Traefik can't route until you remove it. Always remove.
+- **Forgetting to omit `ports:`**: schema accepts, but Traefik can't route until it is removed. Always remove.
 - **Mounting a host path**: won't exist on the Host. Use `configs:`, source mount, or pre-built image.
 - **Bind-mounting `/etc/nginx/nginx.conf` from host**: same issue. Use `configs:` to ship the nginx config inline.
 

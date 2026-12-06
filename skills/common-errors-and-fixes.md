@@ -15,7 +15,7 @@ Some signals change behavior even when no explicit error is raised:
   If `x-fibe.gg.metadata.job_mode: true` is enabled, Fibe applies:
   - `restart: "no"` on all services
   - `deploy.replicas: 1` on all services
-  If you intended a long-running app, remove job-mode.
+  If a long-running app was intended, remove job-mode.
 
 - **`hostname:` is removed from compiled compose**
   Hostnames are stripped at compile time by platform-level routing rules.
@@ -85,7 +85,7 @@ Only lowercase `internal` or `external`.
 
 ### `Service '<n>': fibe.gg/visibility requires fibe.gg/port`
 
-You set `fibe.gg/visibility` on a service that has no `fibe.gg/port`.
+`fibe.gg/visibility` is set on a service that has no `fibe.gg/port`.
 
 **Fix:** Add the port label, or remove the visibility label.
 
@@ -133,7 +133,7 @@ Boolean labels accept only `true`/`false` (string or YAML bool).
 
 ### JSON Schema: unknown property under `x-fibe.gg.variables.X`
 
-A variable definition has a non-standard field. The schema allows `additionalProperties: true`, so this is rare. If you see it, you're probably using a strict validator.
+A variable definition has a non-standard field. The schema allows `additionalProperties: true`, so this is rare. If it appears, a strict validator is probably in use.
 
 **Fix:** Remove the unknown field, or accept it (pass-through fields like `secret`/`sensitive` are common).
 
@@ -221,9 +221,9 @@ Slow startup uses the Compose healthcheck `start_period`, `interval`, `timeout`,
 
 ### `trigger_config.repository_id <N> not found`
 
-The Repository ID doesn't exist or you don't have access.
+The Repository ID doesn't exist or the user lacks access.
 
-**Fix:** Verify with `fibe_resource_get(resource: "repository", id: N)`. Re-set the trigger to a valid Repository you own.
+**Fix:** Verify with `fibe_resource_get(resource: "repository", id: N)`. Re-set the trigger to a valid Repository the user owns.
 
 ### `schedule_config.host_id <N> not found`
 
@@ -236,7 +236,7 @@ Same as above but for Host.
 Possible causes:
 - `enabled: false`: set to `true`.
 - The Repository doesn't have a webhook installed (GitHub app missing / Gitea token missing).
-- The event type doesn't match (PR event when you're pushing to the branch).
+- The event type doesn't match (PR event when the push goes directly to the branch).
 - A matching event arrived while the target Host was inactive. Fibe disables
   the trigger in this case. Re-enable it after the Host recovers.
 
@@ -281,7 +281,7 @@ and follow the application's data migration procedure before upgrading again.
 
 ### Long-running template gets `restart: "no"` and `replicas: 1`
 
-You accidentally set `job_mode: true` on a long-running template. The runtime forces these on job-mode.
+`job_mode: true` was accidentally set on a long-running template. The runtime forces these on job-mode.
 
 **Fix:** Remove `job_mode: true` from `x-fibe.gg.metadata`, and from any root-level mirror if present.
 

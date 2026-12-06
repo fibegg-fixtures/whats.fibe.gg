@@ -33,7 +33,7 @@ The two are independent. A template can use either, both, or neither.
 
 - The repo has a non-default example file path (`env-beta.example`, `.env.dist`, `config/env.example`).
 - The example file lives in a subdirectory.
-- You explicitly want a *different* example file used per template (e.g. one template for dev, one for production, each pointing to a different example).
+- A *different* example file is explicitly wanted per template (e.g. one template for dev, one for production, each pointing to a different example).
 
 Default fallback `.env.example` is fine for most projects.
 

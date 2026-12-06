@@ -8,7 +8,7 @@ const EDITIONS = [
     name: 'Community',
     tag: 'SQLite · Personal workspace',
     blurb:
-      'Run Docker Compose apps on Hosts you control. Connect Repositories, save Specs, launch long-running Playgrounds and work with Agents.',
+      'Run Docker Compose apps on Hosts the operator controls. Connect Repositories, save Specs, launch long-running Playgrounds and work with Agents.',
     points: ['Hosts and Playgrounds', 'Specs and Fibe Templates', 'Agents, SDK, CLI and MCP'],
     href: '/community/',
     cta: 'Read the Community guide',
@@ -31,7 +31,7 @@ export default function Hero() {
       <div className={styles.inner}>
         <h1 className={styles.title}>Fibe guide</h1>
         <p className={styles.lede}>
-          Self-hosted Docker Compose orchestration for developers. Launch Playgrounds on your own Hosts,
+          Self-hosted Docker Compose orchestration for developers. Launch Playgrounds on their own Hosts,
           automate Tasks and work alongside Agents.
         </p>
         <div className={styles.editions}>

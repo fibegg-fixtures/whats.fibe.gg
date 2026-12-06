@@ -18,11 +18,11 @@ fibe doctor
 
 The first thing to try, always. It checks:
 
-- Can you reach the Fibe API?
-- Is your active profile or `FIBE_API_KEY` valid?
+- Is the Fibe API reachable?
+- Is the active profile or `FIBE_API_KEY` valid?
 - Basic environment sanity (binary version, OS, network).
 
-The output points at the actual problem. **If `fibe doctor` is green, the cause is in your code or in the resource you're calling against**, not in the SDK setup.
+The output points at the actual problem. **If `fibe doctor` is green, the cause is in the calling code or in the resource being called**, not in the SDK setup.
 
 ## Verbose logging
 
@@ -62,7 +62,7 @@ The CLI doesn't stop early when it finds no key: it sends the request without on
 
 ### "401 Unauthorized" / "403 Forbidden"
 
-Your credentials are wrong, expired, or scoped too narrowly. Check:
+The credentials are wrong, expired, or scoped too narrowly. Check:
 
 ```sh
 fibe auth status     # who am I supposed to be
@@ -73,15 +73,15 @@ If the scope is wrong, mint a key with the right scopes in [API keys](/advanced/
 
 ### "429 Too Many Requests" / rate limited
 
-The Fibe API enforces per-account rate limits. The Go library auto-respects the retry-after header; the CLI surfaces a clear message. If you hit this consistently:
+The Fibe API enforces per-account rate limits. The Go library auto-respects the retry-after header; the CLI surfaces a clear message. If this happens consistently:
 
 - For automation, slow down or batch (use `fibe_pipeline` instead of many separate calls).
 - For interactive use, wait a minute.
-- If you genuinely need a higher limit, contact support.
+- If a higher limit is genuinely needed, contact support.
 
 ### "circuit breaker open"
 
-The library opens a circuit when the upstream is sustained-failing. It re-attempts periodically. If it stays open more than a few minutes, something is wrong with the API or your network. Run `fibe doctor` again.
+The library opens a circuit when the upstream is sustained-failing. It re-attempts periodically. If it stays open more than a few minutes, something is wrong with the API or the network. Run `fibe doctor` again.
 
 ### "validation failed: missing required field"
 
@@ -99,7 +99,7 @@ The Playground or Task has stopped emitting data. For `playgrounds logs --follow
 
 ### Sending a message to an Agent fails (422)
 
-Message delivery fails with a structured 422 whose error code tells you what to do (`--explain-errors` surfaces it):
+Message delivery fails with a structured 422 whose error code points to the fix (`--explain-errors` surfaces it):
 
 - `AGENT_BUSY`: the Agent is mid-turn. Retry, or send with a queue busy-policy.
 - `NEED_AUTH`: the Agent needs to re-authenticate: `fibe agents authenticate <id>`.
@@ -120,7 +120,7 @@ Likely one of:
 
 ## Schema introspection
 
-When you don't know what shape a resource takes, ask the API:
+When the shape of a resource is unknown, ask the API:
 
 ```sh
 fibe schema --list                  # discover resource names and operations
@@ -135,10 +135,10 @@ For agents, the same is exposed as `fibe_schema`. Use it liberally before compos
 
 Every MCP tool's detail page (see the [Tools catalog](/sdk/tools-catalog/)) documents the errors it can return. The `--explain-errors` flag on the CLI does the same.
 
-## "Help me figure out which command to run"
+## "Which command should run?"
 
 ```sh
-fibe docs            # print the full CLI help for every command (pipe it into grep / your agent)
+fibe docs            # print the full CLI help for every command (pipe it into grep or an agent)
 fibe help            # CLI help
 fibe schema --list   # resource families
 fibe doctor          # is auth/setup OK
@@ -148,19 +148,19 @@ From an MCP client, the equivalent tools are `fibe_help`, `fibe_schema`, `fibe_d
 
 ## When to file a bug
 
-If `fibe doctor` is green, your scopes are right, and you've tried with `--debug` and a fresh `fibe login`, and the same call works through the web UI but fails via the SDK, that's a real bug. Open an issue with:
+If `fibe doctor` is green, scopes are right, and `--debug` and a fresh `fibe login` were tried, `--debug` and a fresh `fibe login`, and the same call works through the web UI but fails via the SDK, that's a real bug. Open an issue with:
 
 - `fibe version`
 - `fibe doctor` output
 - `--debug` output of the failing call (redact the API key)
 - The expected vs actual behavior
 
-## When you're stuck
+## When stuck
 
-Sometimes the fastest answer is an Agent. Open one of your AI assistants with access to the [reference library](/reference/intro/), give it the error message, and have it walk the relevant tool docs. The MCP server's tools (especially [`fibe_doctor`](/reference/tools/doctor/), [`fibe_status`](/reference/tools/status/), [`fibe_schema`](/reference/tools/schema/), and [`fibe_help`](/reference/tools/help/)) are designed for exactly this: they let an agent figure out the platform with you.
+Sometimes the fastest answer is an Agent. Open an AI assistant with access to the [reference library](/reference/intro/), give it the error message, and have it walk the relevant tool docs. The MCP server's tools (especially [`fibe_doctor`](/reference/tools/doctor/), [`fibe_status`](/reference/tools/status/), [`fibe_schema`](/reference/tools/schema/), and [`fibe_help`](/reference/tools/help/)) are designed for exactly this: they let an agent figure out the platform.
 
 ## Related
 
 - [Authentication](/sdk/authentication/): credential setup.
 - [Tools catalog](/sdk/tools-catalog/): every tool with annotations.
-- [Common problems & fixes (product-side)](/operate/common-problems/): errors that come from your template or your Playground, not the SDK.
+- [Common problems & fixes (product-side)](/operate/common-problems/): errors that come from a template or a Playground, not the SDK.

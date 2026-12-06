@@ -13,7 +13,7 @@ This page covers both, in that order.
 
 ## Specs
 
-A Spec points at a Template version, holds variable values, and lists mounted files. Launching it produces a [Playground](/concepts/playgrounds/) on the Host you choose at launch.
+A Spec points at a Template version, holds variable values, and lists mounted files. Launching it produces a [Playground](/concepts/playgrounds/) on the Host chosen at launch.
 
 ### What a Spec stores
 
@@ -24,9 +24,9 @@ A Spec points at a Template version, holds variable values, and lists mounted fi
 | **Host** | Chosen at each launch: not stored on the Spec. The Playground records which Host it runs on. Scheduled and CI-triggered Tasks (Enterprise) name their target Host in the automation settings. |
 | **Mounted files** | Optional uploads attached at launch (e.g. seed data, credentials). |
 | **Schedule / triggers** (Enterprise) | Optional automation (cron, VCS push). Applies to Tasks. |
-| **ENV packs for scheduled runs** (Enterprise) | Job-mode Specs only, set in the Triggers modal. Service Specs carry no packs; pick [ENV packs](/concepts/env-packs/) when you create each Playground. |
+| **ENV packs for scheduled runs** (Enterprise) | Job-mode Specs only, set in the Triggers modal. Service Specs carry no packs; pick [ENV packs](/concepts/env-packs/) when creating each Playground. |
 
-Relaunching a Spec produces an equivalent environment because its Template Version and variables are fixed. You choose the Host at launch.
+Relaunching a Spec produces an equivalent environment because its Template Version and variables are fixed. The Host is chosen at launch.
 
 <figure className="screenshot">
   <img src="/img/screens/community/spec.jpg" alt="Spec editor showing three nginx services on a canvas with Compose, Registry, Files, Playgrounds and Diff tabs" loading="lazy" />
@@ -39,7 +39,7 @@ Choose a Template or paste YAML, select a Host, fill the variables, and launch. 
 
 ### Editing a Spec
 
-Edits to a Spec don't touch the running Playground. The Playground keeps running until you apply the change:
+Edits to a Spec don't touch the running Playground. The Playground keeps running until the change is applied:
 
 - **Rollout**: apply with the least disruption available.
 - **Hard restart**: full stop and start.
@@ -58,7 +58,7 @@ When a new Template version exists, every Spec bound to that Template can be swi
 
 1. Open the Spec.
 2. Fibe surfaces the new version with a diff preview.
-3. Apply. The Spec is bound to the new version and, by default, its running Playgrounds are rolled out immediately. You can choose to roll out a single Playground or none, and apply later with a manual rollout.
+3. Apply. The Spec is bound to the new version and, by default, its running Playgrounds are rolled out immediately. The rollout can target a single Playground or none, and apply later with a manual rollout.
 
 Task (job) Specs bound to a Template can be **bulk-upgraded** to a version in one step. Service Specs are switched one at a time from the Spec page.
 
@@ -104,7 +104,7 @@ Published versions are immutable. Each edit creates a Version with a new ID, so 
 
 ### Source-linked Templates: the strongest pattern
 
-A Template can point at a file in a [Repository](/concepts/repositories/). The environment recipe lives in source control alongside your code.
+A Template can point at a file in a [Repository](/concepts/repositories/). The environment recipe lives in source control alongside the code.
 
 When creating a Template, point it at:
 
@@ -168,15 +168,15 @@ Not from the same Spec. A Spec that **persists volumes** allows only **one activ
 </details>
 
 <details>
-<summary>How do I delete a Spec?</summary>
+<summary>How is a Spec deleted?</summary>
 
 Destroy the Playground first, then delete the Spec.
 </details>
 
 <details>
-<summary>How do I delete a Template?</summary>
+<summary>How is a Template deleted?</summary>
 
-You can delete a Template at any time. Specs launched from it keep their body and keep running, but lose the link: no more version suggestions, switching, or upgrades. If you want to keep that lineage, keep the Template.
+A Template can be deleted at any time. Specs launched from it keep their body and keep running, but lose the link: no more version suggestions, switching, or upgrades. To keep that lineage, keep the Template.
 </details>
 
 <details>

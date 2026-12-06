@@ -1,13 +1,13 @@
 ---
 title: Service labels
-description: The complete set of fibe.gg/* labels you can add under labels on a service. Source & build, routing & exposure, rolling updates, automation.
+description: The complete set of fibe.gg/* labels that can be added under labels on a service. Source & build, routing & exposure, rolling updates, automation.
 slug: /authoring/service-labels
 sidebar_position: 3
 image: /img/og/authoring-service-labels.png
 keywords: [fibe.gg labels, repo_url, port, visibility, subdomain, path_rule, healthcheck, working_dir, job_watch]
 ---
 
-The complete set of `fibe.gg/*` labels you can add under `labels:` on a service. Any unrecognized `fibe.gg/*` label is rejected, so typos surface quickly.
+The complete set of `fibe.gg/*` labels that can be added under `labels:` on a service. Any unrecognized `fibe.gg/*` label is rejected, so typos surface quickly.
 
 ## Source & build
 
@@ -18,9 +18,9 @@ The complete set of `fibe.gg/*` labels you can add under `labels:` on a service.
 | `fibe.gg/dockerfile` | Dockerfile path relative to the repo root (defaults to `Dockerfile`). |
 | `fibe.gg/build_target` | Name of the stage when using a multi-stage build. |
 | `fibe.gg/build_args` | Comma-separated `KEY=value` pairs for build-time arguments. |
-| `fibe.gg/start_command` | Command to run, overriding the image's default. For dev-mode templates this is where you put your hot-reload command (`bin/rails server -b 0.0.0.0`, `next dev -H 0.0.0.0`, `vite --host 0.0.0.0`, `uvicorn app:main --reload --host 0.0.0.0`). |
-| `fibe.gg/env_file` | Path to the env example file in your Repository (defaults to `.env.example`). Fibe reads this file to discover the env keys your service expects, pre-fills them in the launch form, and injects the final values into the container's environment: your service just reads ordinary environment variables. |
-| `fibe.gg/production` | Set to `"true"` for built images, `"false"` for source-mounted dev mode. When it's false, Fibe mounts your repository into the container so edits show up live: pair it with `fibe.gg/start_command` set to your dev/watch command so reloads actually happen. |
+| `fibe.gg/start_command` | Command to run, overriding the image's default. For dev-mode templates this is where the hot-reload command goes (`bin/rails server -b 0.0.0.0`, `next dev -H 0.0.0.0`, `vite --host 0.0.0.0`, `uvicorn app:main --reload --host 0.0.0.0`). |
+| `fibe.gg/env_file` | Path to the env example file in the Repository (defaults to `.env.example`). Fibe reads this file to discover the env keys the service expects, pre-fills them in the launch form, and injects the final values into the container's environment: the service just reads ordinary environment variables. |
+| `fibe.gg/production` | Set to `"true"` for built images, `"false"` for source-mounted dev mode. When it's false, Fibe mounts the repository into the container so edits show up live: pair it with `fibe.gg/start_command` set to the dev/watch command so reloads actually happen. |
 
 `working_dir` is a standard service-level Compose field, not a label. Every
 service with `fibe.gg/repo_url` must set it to an explicit absolute container

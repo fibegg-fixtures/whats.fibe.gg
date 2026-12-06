@@ -11,7 +11,7 @@ A template runs in one of four shapes. Decide first; everything else follows.
 
 ## Long-running HTTP
 
-The default. Just expose your services with `fibe.gg/port` and they stay up until you stop them. No special settings needed.
+The default. Just expose services with `fibe.gg/port` and they stay up until stopped. No special settings needed.
 
 ## Task (one-shot)
 
@@ -84,7 +84,7 @@ x-fibe.gg:
       host_id: 1
 ```
 
-## You can combine schedules and triggers
+## Schedules and triggers combine
 
 :::info[Enterprise]
 Schedules and triggers are Enterprise-only.

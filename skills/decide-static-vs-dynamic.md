@@ -9,13 +9,13 @@ Every service in a Fibe template is one of two kinds. Successful classification 
 
 ## The dividing line
 
-**Dynamic** when `fibe.gg/repo_url` is set on the service. The label alone makes the service source-backed: even when it also names an `image:` and has no Compose `build:` block. (The repository the label points to is checked against your connected repositories in a later validation step. A `repo_url` that can't be resolved fails that check, not the static/dynamic classification.)
+**Dynamic** when `fibe.gg/repo_url` is set on the service. The label alone makes the service source-backed: even when it also names an `image:` and has no Compose `build:` block. (The repository the label points to is checked against the connected repositories in a later validation step. A `repo_url` that can't be resolved fails that check, not the static/dynamic classification.)
 
 Compose `build:` requires `fibe.gg/repo_url`. Conversely, every service with
 `fibe.gg/repo_url` requires an explicit absolute Compose `working_dir`.
 `working_dir` alone is standard Compose and does not make a service dynamic.
 
-**Static** otherwise: the service runs the image you specify, period.
+**Static** otherwise: the service runs the image specified, period.
 
 There is no `fibe.gg/type` label; do not invent one. The classifier derives type from these signals.
 
@@ -23,16 +23,16 @@ There is no `fibe.gg/type` label; do not invent one. The classifier derives type
 
 ### Choose static when
 
-- You consume a published image (`postgres:17`, `redis:8`, `nginx:alpine`, `node:24-slim`, app images from a registry).
+- The service consumes a published image (`postgres:17`, `redis:8`, `nginx:alpine`, `node:24-slim`, app images from a registry).
 - The app is configured purely through env vars and mounted volumes.
-- You don't want Fibe to clone/sync source.
-- The image already contains the runtime command (or you override via Compose `command:`).
+- Fibe should not clone/sync source.
+- The image already contains the runtime command (or Compose `command:` overrides it).
 
 ### Choose dynamic when
 
 - The app lives in a Git repo (GitHub or Gitea) and the user wants Fibe to clone/build/mount it.
-- You want hot-reload by mounting the working tree.
-- You want Fibe to manage build → image → rollout from a `Dockerfile` in the repo.
+- The service needs hot-reload by mounting the working tree.
+- Fibe should manage build → image → rollout from a `Dockerfile` in the repo.
 - The Spec should be reusable across branches.
 - The service exists only to expose a source tree to other services. This is still dynamic because it has `fibe.gg/repo_url`/`working_dir`, but it should usually use a tiny runner `image` and no Compose `build:` so it does not become a build-workflow service.
 
@@ -64,7 +64,7 @@ The same template can switch between them by parameterizing the label with `$$va
 
 ## What about Compose `build:`
 
-If the input compose has `build: .` or `build: { context: ..., dockerfile: ... }`, you have a dynamic service. Convert it:
+If the input compose has `build: .` or `build: { context: ..., dockerfile: ... }`, it is a dynamic service. Convert it:
 
 ```yaml
 # Input
@@ -84,7 +84,7 @@ services:
       fibe.gg/start_command: ...
 ```
 
-`build.context` is irrelevant on Fibe: context is always the repo root. If your `Dockerfile` lives in a subdirectory, set `fibe.gg/dockerfile: deploy/Dockerfile`.
+`build.context` is irrelevant on Fibe: context is always the repo root. If the `Dockerfile` lives in a subdirectory, set `fibe.gg/dockerfile: deploy/Dockerfile`.
 
 See [recipe-build-to-repo-url](recipe-build-to-repo-url.md) and [recipe-build-args-and-target](recipe-build-args-and-target.md).
 
@@ -110,7 +110,7 @@ Do not add `build:` to this pattern just to make it "dynamic". `fibe.gg/repo_url
 
 ## Static services in source-backed templates
 
-Even in a source-backed template (where the main app service is dynamic), supporting services (Postgres, Redis, MinIO, MailHog, Gitea) stay static: they use published images. Treat them as you would in any Compose project.
+Even in a source-backed template (where the main app service is dynamic), supporting services (Postgres, Redis, MinIO, MailHog, Gitea) stay static: they use published images. Treat them as in any Compose project.
 
 ```yaml
 services:

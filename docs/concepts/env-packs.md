@@ -13,11 +13,11 @@ Packs live in **Library → ENV packs**, listed for the owner selected in the Te
 
 ## Picking packs
 
-Pick packs when you create a Playground: the Playground, Template-launch and Greenfield forms each have an ENV pack picker. Each Playground card links to its ENV packs page, where you reorder, detach, target services, renew grants and see desired versus applied state.
+Pick packs when creating a Playground: the Playground, Template-launch and Greenfield forms each have an ENV pack picker. Each Playground card links to its ENV packs page, where users reorder, detach, target services, renew grants and see desired versus applied state.
 
-A service Spec does not carry packs, and new service Playgrounds never inherit packs from their Spec. Only a job-mode Spec keeps packs, as **ENV packs for scheduled runs** in its Triggers modal (the gear on a `/tasks` row opens it); scheduled, triggered and manual Task runs from that Spec inherit them. Attaching packs to a service Spec is rejected, and a job-mode Spec with packs cannot switch back to service mode until you detach them.
+A service Spec does not carry packs, and new service Playgrounds never inherit packs from their Spec. Only a job-mode Spec keeps packs, as **ENV packs for scheduled runs** in its Triggers modal (the gear on a `/tasks` row opens it); scheduled, triggered and manual Task runs from that Spec inherit them. Attaching packs to a service Spec is rejected, and a job-mode Spec with packs cannot switch back to service mode until the packs are detached.
 
-Attachments are ordered. Later attachments win. An attachment applies to all services unless you select service names; an empty selected-service list is invalid. All-service attachments include future services. A missing selected service blocks fresh use.
+Attachments are ordered. Later attachments win. An attachment applies to all services unless service names are selected; an empty selected-service list is invalid. All-service attachments include future services. A missing selected service blocks fresh use.
 
 On creation, omitted or null attachment input attaches nothing from a service Spec and inherits a job-mode Spec's list. On updates, omitted or null preserves existing references. `[]` explicitly detaches or opts out. A supplied list replaces the list. Rerun uses the source Playground references independently of later Spec defaults. Template and Greenfield launch forms take recipient selections separately from the authored template.
 

@@ -47,7 +47,7 @@ labels:
   fibe.gg/build_target: production
 ```
 
-The whole label value can also be a variable (less common; usually you want a hardcoded list):
+The whole label value can also be a variable (less common; usually a hardcoded list is wanted):
 
 ```yaml
 labels:
@@ -88,7 +88,7 @@ services:
 
 ## When values contain commas
 
-The simple comma split breaks if a value itself contains a comma. There is no escape syntax. Avoid commas in build arg values; encode out-of-band if you need them (base64, URL encoding, etc.).
+The simple comma split breaks if a value itself contains a comma. There is no escape syntax. Avoid commas in build arg values; encode out-of-band when they are needed (base64, URL encoding, etc.).
 
 ```yaml
 # BAD — comma in value confuses parser
@@ -104,7 +104,7 @@ The first `=` is the separator; subsequent `=` go into the value. So `K=foo=bar`
 
 ## Confirming the build args are passed
 
-After launching, you can verify the args were honored by inspecting the build log via `fibe_playgrounds_logs` or `fibe_playgrounds_debug`. Check that the build command shows `--build-arg KEY=VALUE` lines for each pair.
+After launching, verify the args were honored by inspecting the build log via `fibe_playgrounds_logs` or `fibe_playgrounds_debug`. Check that the build command shows `--build-arg KEY=VALUE` lines for each pair.
 
 ## Pitfalls
 
@@ -112,7 +112,7 @@ After launching, you can verify the args were honored by inspecting the build lo
   ```yaml
   fibe.gg/build_args: "RAILS_ENV=production,NODE_VERSION=20"
   ```
-- **Comma in values**: parser splits, you lose data. Encode or split into multiple args.
+- **Comma in values**: parser splits, losing data. Encode or split into multiple args.
 - **Wrong stage name**: typo in `fibe.gg/build_target` → build fails at the docker-build step with a "stage not found" error. Read `Dockerfile` to confirm.
 - **Build args used but not declared in Dockerfile**: Docker silently ignores. `ARG NAME` must appear in the Dockerfile stage.
 - **Multi-stage Dockerfile with shared args**: each stage that uses an arg needs its own `ARG NAME` directive. Docker doesn't propagate.

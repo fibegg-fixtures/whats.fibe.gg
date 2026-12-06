@@ -5,7 +5,7 @@ description: Use as the entry point for converting any existing docker-compose.y
 
 # Convert any docker-compose.yml into a Fibe Compose template
 
-This skill is the **master playbook**. It does not duplicate exact rules: it tells you which surgical skills to load for each step. Load the listed skills on demand; do not preload all of them.
+This skill is the **master playbook**. It does not duplicate exact rules: it names the surgical skills to load for each step. Load the listed skills on demand; do not preload all of them.
 
 ## The contract (read first)
 
@@ -46,7 +46,7 @@ Important distinction: real app services that should build/run locally usually k
 
 ### Step 2: Resolve `build:` into Fibe labels
 
-If the service has a `build:` block, you have a dynamic service. Add `fibe.gg/repo_url`, an absolute service-level `working_dir`, and any optional `fibe.gg/dockerfile`, `fibe.gg/branch`, `fibe.gg/build_target`, or `fibe.gg/build_args` labels.
+If the service has a `build:` block, it is a dynamic service. Add `fibe.gg/repo_url`, an absolute service-level `working_dir`, and any optional `fibe.gg/dockerfile`, `fibe.gg/branch`, `fibe.gg/build_target`, or `fibe.gg/build_args` labels.
 
 → Load [recipe-build-to-repo-url](recipe-build-to-repo-url.md) and [recipe-build-args-and-target](recipe-build-args-and-target.md).
 
@@ -123,7 +123,7 @@ services:
       fibe.gg/visibility: external
 ```
 
-That gives you a public HTTP route under the Host root domain at subdomain `web` (the default: service name). Add `fibe.gg/subdomain` to override.
+That gives the service a public HTTP route under the Host root domain at subdomain `web` (the default: service name). Add `fibe.gg/subdomain` to override.
 
 ## "Just give me the labels I need" cheatsheet
 
@@ -131,7 +131,7 @@ That gives you a public HTTP route under the Host root domain at subdomain `web`
 |---|---|
 | Public HTTP from prebuilt image | `fibe.gg/port: PORT`<br />`fibe.gg/visibility: external` |
 | Internal-only (basic auth) HTTP | `fibe.gg/port: PORT`<br />`fibe.gg/visibility: internal` |
-| Build from my repo | `fibe.gg/repo_url`, optional `fibe.gg/dockerfile`, `fibe.gg/branch` |
+| Build from the repo | `fibe.gg/repo_url`, optional `fibe.gg/dockerfile`, `fibe.gg/branch` |
 | Live-edit dev mode | `fibe.gg/repo_url`, `working_dir: /app`, `fibe.gg/start_command`, `fibe.gg/production: "false"` |
 | Zero-downtime rollouts | `fibe.gg/zerodowntime: "true"` on an exposed HTTP service, with optional `fibe.gg/healthcheck_*` overrides when defaults do not match the app; forbids `container_name` and forbids raw `ports:` only when `preserve_ports: true` |
 | One-shot job that defines success | `fibe.gg/job_watch: "true"` on the watched service + `x-fibe.gg.metadata.job_mode: true` |

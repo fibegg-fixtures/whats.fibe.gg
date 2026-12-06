@@ -42,7 +42,7 @@ Schedule is interpreted in **UTC** by default. If the runtime supports per-Host 
 
 ## `host_id`
 
-The Host where each fired Playground runs. **Required**. Must be a Host with the same owner as the Spec: your personal Host for a personal Spec, or a Host owned by the same Team for a Team Spec. The Host must be active and available when the schedule fires. Schema validates shape (positive integer, or `^[1-9][0-9]*$` string); runtime resolves and authorizes.
+The Host where each fired Playground runs. **Required**. Must be a Host with the same owner as the Spec: a personal Host for a personal Spec, or a Host owned by the same Team for a Team Spec. The Host must be active and available when the schedule fires. Schema validates shape (positive integer, or `^[1-9][0-9]*$` string); runtime resolves and authorizes.
 
 ```yaml
 schedule_config:
@@ -172,7 +172,7 @@ x-fibe.gg:
 - **`schedule_config` without `job_mode: true`**: schedule does nothing; long-running templates aren't fireable on schedule.
 - **Missing `host_id`**: schema accepts (no host_id is technically `additionalProperties: true`), but runtime requires it. Always set.
 - **Invalid cron expression**: rejected when the schedule is saved or imported (error: `invalid schedule format`). Test the cron with an external tool first if unsure.
-- **Cron fires while previous run is still active**: typically Fibe just spawns another Playground (parallel runs). If your job is non-idempotent (e.g. modifying a shared DB), guard with a lock or change the cadence.
+- **Cron fires while previous run is still active**: typically Fibe just spawns another Playground (parallel runs). If the job is non-idempotent (e.g. modifying a shared DB), guard with a lock or change the cadence.
 - **Long-running tasks with tight crontab**: `*/1 * * * *` for a job that takes 90 seconds = unbounded growth. Make the period > max job duration.
 - **Mistaking schedule UTC for local time**: verify by sending a one-off Mutter with a timestamp at fire.
 

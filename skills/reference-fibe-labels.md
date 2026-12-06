@@ -101,7 +101,7 @@ If omitted, the public host is `<service-name>.<host-root-domain>`.
 
 Allowed matchers in the value: `Path`, `PathPrefix`, `PathRegexp`. The value must contain at least one of these (`Path|PathPrefix|PathRegexp\s*\(` regex check).
 
-**Forbidden** matchers: Fibe owns the host, you cannot override it: `Host`, `HostRegexp`, `HostSNI`, `HostSNIRegexp`, `Headers`, `HeadersRegexp`, `Method`, `Query`, `ClientIP`.
+**Forbidden** matchers: Fibe owns the host and it cannot be overridden: `Host`, `HostRegexp`, `HostSNI`, `HostSNIRegexp`, `Headers`, `HeadersRegexp`, `Method`, `Query`, `ClientIP`.
 
 Multiple matchers can be combined with `&&` / `||`:
 

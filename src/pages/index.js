@@ -9,7 +9,7 @@ import styles from './index.module.css';
 const MORE = [
   {
     title: 'Use cases',
-    blurb: 'Six kinds of builders, one workshop. Find the path that fits your background.',
+    blurb: 'Six kinds of builders, one workshop. Find the path that fits each background.',
     href: '/use-cases/',
   },
   {

@@ -39,7 +39,7 @@ Task records expose run status and logs, and support rerun or cancellation actio
 
 ## Team ownership
 
-A Team can own shared resources. Access to those resources follows the Native application's current Team membership and authorization rules. Check the resource owner before using an identifier in an operation, and review Audit Logs when you need to understand a recorded change.
+A Team can own shared resources. Access to those resources follows the Native application's current Team membership and authorization rules. Check the resource owner before using an identifier in an operation, and review Audit Logs to understand a recorded change.
 
 ## Agent and Library
 

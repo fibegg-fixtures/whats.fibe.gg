@@ -13,7 +13,7 @@ Read-only history of important changes. Answers:
 - When did it happen?
 - Was it done in the UI, over the API (and with which key), or by the platform itself?
 
-For **investigation**, not live messaging. No notifications, no push. Open the dashboard when you need answers.
+For **investigation**, not live messaging. No notifications, no push. Open the dashboard for answers.
 
 ## What gets recorded
 
@@ -29,7 +29,7 @@ Every action that meaningfully changes account or resource state:
 
 **Not** recorded:
 
-- Routine reads (browsing your own resources).
+- Routine reads (browsing one's own resources).
 - Per-message Agent activity (lives in Conversations).
 - Audit-log access itself.
 
@@ -40,15 +40,15 @@ Every entry shows the actor plus the channel it acted through:
 - **Actor**: a user, an API key, an installation operator, or a system job, as recorded for that event.
 - **Channel**: UI, API, System, or Webhook.
 
-Calls made with an API key, including an Agent using its agent key, appear as **you via the API channel**, with the key's label attached so you can tell which key acted.
+Calls made with an API key, including an Agent using its agent key, appear as **the user via the API channel**, with the key's label attached to show which key acted.
 
-## What does notify you
+## What does notify
 
 The audit log doesn't notify. These do, on a separate path:
 
 - **Agent messages**: in-app notification, FAB entry, browser push if enabled.
-- **Commit notifications** for Repositories you follow.
-- **Selected activity** you've opted into via [Inbox Notifications](/advanced/notifications/).
+- **Commit notifications** for Repositories followed.
+- **Selected activity** opted into via [Inbox Notifications](/advanced/notifications/).
 
 ## Live status vs audit
 
@@ -56,14 +56,14 @@ The Playground page shows live service status, build steps, log streams, and exp
 
 ## Export
 
-The Audit Logs screen has no export control. You can retrieve authorized records through the paginated Audit Logs API. [Data Backup](/advanced/backup/) covers your resources (Repositories, Hosts, Specs, Agents, Playgrounds, Templates, Secrets, Webhooks), not history; use the dashboard filters or API to investigate.
+The Audit Logs screen has no export control. Authorized records are available through the paginated Audit Logs API. [Data Backup](/advanced/backup/) covers resources (Repositories, Hosts, Specs, Agents, Playgrounds, Templates, Secrets, Webhooks), not history; use the dashboard filters or API to investigate.
 
 ## Example investigation
 
-"Who deleted my Task yesterday afternoon?"
+"Who deleted a Task yesterday afternoon?"
 
 1. Open the audit log. Filter by action prefix `playground.` and set the date range to the last 24 hours: Task activity may be recorded with the owning workload event family; use the resource link and action details to identify the affected record.
-2. Entry: the actor (you via the API channel, labelled with the CI key), timestamp, Playground ID.
+2. Entry: the actor (the user via the API channel, labelled with the CI key), timestamp, Playground ID.
 3. Drill into the key on the API Keys page to see what else it's been doing.
 4. If something's off, rotate the key and review its granular scopes.
 

@@ -68,7 +68,7 @@ The path must:
 - Return `2xx` ONLY when the replica is ready to serve real traffic.
 - Be reachable on the same `fibe.gg/port` port.
 - Be cheap (Traefik hits it on every interval × every replica).
-- Be reachable without authentication. The platform's generated probes hit the endpoint from inside the container (and from the load balancer directly), so the platform's internal-visibility Basic Auth never applies, but the endpoint must not sit behind your app's own login.
+- Be reachable without authentication. The platform's generated probes hit the endpoint from inside the container (and from the load balancer directly), so the platform's internal-visibility Basic Auth never applies, but the endpoint must not sit behind the app's own login.
 
 Common framework endpoints:
 
@@ -138,11 +138,11 @@ x-fibe.gg:
 Approximate "max time before a replica is killed":
 `start_period + (retries × interval)`.
 
-For the slow-boot profile above: `120s + 12 × 10s = 240s` (4 minutes). Tune to your slowest reasonable cold boot.
+For the slow-boot profile above: `120s + 12 × 10s = 240s` (4 minutes). Tune to the slowest reasonable cold boot.
 
 ## Compose healthcheck vs Fibe healthcheck
 
-The Compose `healthcheck:` block is honored by Docker for `depends_on: condition: service_healthy` ordering. The `fibe.gg/healthcheck_*` labels tune Fibe's generated rolling-update healthcheck. You can have both; they don't conflict.
+The Compose `healthcheck:` block is honored by Docker for `depends_on: condition: service_healthy` ordering. The `fibe.gg/healthcheck_*` labels tune Fibe's generated rolling-update healthcheck. Both can coexist without conflict.
 
 Example with both healthchecks:
 
@@ -169,7 +169,7 @@ services:
 - **`retries` as integer**: schema accepts integer or `[1-9][0-9]*` string. Quote it (`"3"`) to be safe.
 - **Duration with `h` / `d`**: only `ms`/`s`/`m`. Convert (`60s` not `1m`, or `1m`).
 - **Healthcheck returns 200 too early**: replicas accept traffic before they're warm; users see errors. Tighten the endpoint to check actual readiness (DB connection, cache warmed, etc.).
-- **Healthcheck behind auth**: even `fibe.gg/visibility: internal` services must keep the healthcheck path free of your app's own authentication (the platform's probes bypass the internal-visibility Basic Auth, but they cannot pass your app's login). Keep the healthcheck on a path the app handles before user authentication.
+- **Healthcheck behind auth**: even `fibe.gg/visibility: internal` services must keep the healthcheck path free of the app's own authentication (the platform's probes bypass the internal-visibility Basic Auth, but they cannot pass the app's login). Keep the healthcheck on a path the app handles before user authentication.
 
 ## Related skills
 

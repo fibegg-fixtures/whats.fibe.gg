@@ -124,7 +124,7 @@ x-fibe.gg:
 | Flask (dev) | `flask --app app run --host 0.0.0.0 --debug` | `gunicorn -b 0.0.0.0:8000 app:app` |
 | Starlette | `uvicorn app:app --host 0.0.0.0 --reload` | `gunicorn -k uvicorn.workers.UvicornWorker app:app` |
 
-For Django you'll also typically need:
+Django typically also needs:
 
 ```yaml
 labels:

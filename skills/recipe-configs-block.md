@@ -61,8 +61,8 @@ configs:
 ```
 
 Notes:
-- Use `$$` for a literal `$` in the script content if you want shell-style env var reference inside the container (e.g. `$$ADMIN_PWD` becomes `$ADMIN_PWD` after Compose escapes the double-dollar).
-- For Fibe template variables you want substituted at compile time, use `$$var__NAME` (one `$$`).
+- Use `$$` for a literal `$` in the script content for a shell-style env var reference inside the container (e.g. `$$ADMIN_PWD` becomes `$ADMIN_PWD` after Compose escapes the double-dollar).
+- For Fibe template variables to substitute at compile time, use `$$var__NAME` (one `$$`).
 
 ## `configs:` vs `secrets:`
 
@@ -119,7 +119,7 @@ The Fibe compiler substitutes `$$var__NAME` inside `configs:` content too: it's 
 - **Forgetting the leading pipe `|`**: drops the newlines and YAML may misparse.
 - **YAML treating shell `$VAR` as an alias**: quote or escape. Use `$$VAR` for literal `$VAR`.
 - **Inline content larger than YAML reasonably handles**: splitting a 200-line config across YAML indentation is fragile. Prefer Mounted Files or include in the image.
-- **Forgetting the `target:` path**: without it, Compose mounts at `/<config_name>`, which is rarely what you want.
+- **Forgetting the `target:` path**: without it, Compose mounts at `/<config_name>`, which is rarely intended.
 
 ## Related skills
 

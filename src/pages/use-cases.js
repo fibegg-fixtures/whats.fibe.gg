@@ -39,7 +39,7 @@ export default function UseCases() {
   return (
     <Layout
       title="Use cases"
-      description="Whether you have never written code, run a research lab or ship startups in your sleep — Fibe is the missing workshop. Pick your path."
+      description="From people who have never written code to research labs and startup founders, Fibe is the missing workshop. Pick a path."
     >
       <main className={styles.page}>
         <header className={styles.hero}>
@@ -49,8 +49,8 @@ export default function UseCases() {
               <span className={styles.titleSub}>Many doubted it in 2007.</span>
             </h1>
             <p className={styles.lede}>
-              Today we all depend on software. The internet created apps, smartphones put them in our pockets, and
-              Fibe tailors them to exactly what you need.
+              Everyone depends on software today. The internet created apps, smartphones put them in pockets, and
+              Fibe tailors them to exactly what is needed.
             </p>
             <p className={styles.way}>
               <span className={styles.wayLabel}>The Fibe way:</span>{' '}
@@ -63,7 +63,7 @@ export default function UseCases() {
             </p>
             <p className={styles.builds}>People use it for {MARQUEE.join(', ')}.</p>
             <a className="button button--primary" href="#reasons">
-              Find your reasons
+              Find the reasons
             </a>
           </div>
         </header>
@@ -71,8 +71,8 @@ export default function UseCases() {
         <section id="reasons" className={styles.section}>
           <div className={styles.container}>
             <div className={styles.sectionHead}>
-              <h2>Reasons depend on your background</h2>
-              <p>Pick the quadrant that describes you, or one of the paths below it.</p>
+              <h2>Reasons depend on background</h2>
+              <p>Pick the quadrant that fits, or one of the paths below it.</p>
             </div>
             <div className={styles.matrixWrap}>
               <span className={styles.axisY}>Domain expertise →</span>
@@ -135,7 +135,7 @@ export default function UseCases() {
           <div className={styles.container}>
             <div className={styles.sectionHead}>
               <h2>Principles</h2>
-              <p>Your reasons. Our principles.</p>
+              <p>Every reason has a principle behind it.</p>
             </div>
             <div className={styles.principles}>
               {PRINCIPLES.map((principle) => (
@@ -152,7 +152,7 @@ export default function UseCases() {
         <section className={styles.close}>
           <div className={styles.container}>
             <h2>Practice or theory</h2>
-            <p>Spin up your real application, or read how Fibe works under the hood.</p>
+            <p>Spin up a real application, or read how Fibe works under the hood.</p>
             <div className={styles.closeCtas}>
               <Link className="button button--primary" to="/early-access/">
                 Get early access

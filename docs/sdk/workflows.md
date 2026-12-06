@@ -12,7 +12,7 @@ Common workflows for the [CLI](/sdk/cli-reference/), [Go library](/sdk/go-librar
 
 ## Launch: existing source to running Playground
 
-Use this when you already have a template, Spec, Compose file, or GitHub repo config. `fibe launch` starts from exactly one source; use `fibe_greenfield_create` only when Fibe should create new app-owned repo destinations from a snapshot.
+Use this for an existing template, Spec, Compose file, or GitHub repo config. `fibe launch` starts from exactly one source; use `fibe_greenfield_create` only when Fibe should create new app-owned repo destinations from a snapshot.
 
 ### Via the CLI
 
@@ -28,7 +28,7 @@ fibe launch https://github.com/owner/repo --ref main --file deploy/fibe.yml
 
 Bare positional sources resolve as repositories when they look like `owner/repo`, a full URL, or `.git`; otherwise the CLI looks for a template or Spec by name. Bare numeric sources are ambiguous, so use `--template`, `--spec`, or `--template-version`.
 
-A connected GitHub credential is required because Fibe fetches the config server-side: either a GitHub App installation that covers the repo, or a connected GitHub OAuth/PAT connection (which works even for public repos without an App installation). `--ref` selects only the config-file revision; service branch behavior still comes from the template itself. If the repo basename is not the name you want, add `--name`.
+A connected GitHub credential is required because Fibe fetches the config server-side: either a GitHub App installation that covers the repo, or a connected GitHub OAuth/PAT connection (which works even for public repos without an App installation). `--ref` selects only the config-file revision; service branch behavior still comes from the template itself. If the repo basename is not the desired name, add `--name`.
 
 When `--host` is omitted, the CLI uses `FIBE_HOST_ID` or the only launchable Host. Compose/repo launches default `persist_volumes` from named volumes; pass `--persist-volumes=false` to force stateless behavior.
 
@@ -52,7 +52,7 @@ See [`fibe_launch`](/reference/tools/launch/) for the full parameter list.
 
 ## Playground create: existing Spec with launch overrides
 
-Use this when the Spec already exists and you only need a new Playground with a few launch-specific service settings.
+Use this when the Spec already exists and only a new Playground is needed, with a few launch-specific service settings.
 
 ```sh
 fibe pg create --name demo --spec starter --host next \
@@ -260,7 +260,7 @@ fibe auth login --profile local --domain https://fibe.example.net
 fibe auth login --profile prod    --domain https://fibe.gg
 
 fibe auth use local
-fibe playgrounds list             # against your installation
+fibe playgrounds list             # against the installation
 
 fibe --profile prod playgrounds list   # one-off against prod, doesn't change active
 ```

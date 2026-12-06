@@ -86,7 +86,7 @@ In YAML, the entire label value is a string, so backticks need no escaping:
 fibe.gg/path_rule: Path(`/cable`) || Path(`/health`)
 ```
 
-If you need to template-interpolate inside the literal, mix in `$$var__NAME`:
+To template-interpolate inside the literal, mix in `$$var__NAME`:
 
 ```yaml
 fibe.gg/path_rule: PathPrefix(`/$$var__PATH_PREFIX`)
@@ -139,9 +139,9 @@ Traefik's matchers prefer the more specific rule, so `ws` wins on `/cable` and `
 
 - **No path matcher at all**: value like `Host(`foo.bar`)` is rejected. Value MUST contain `Path`, `PathPrefix`, or `PathRegexp`.
 - **Wrong quote style**: `Path('/api')` or `Path("/api")` aren't valid Traefik. Use backticks.
-- **Trailing slash mismatch**: `PathPrefix(`/api`)` matches `/api` and `/api/x`. `Path(`/api`)` matches ONLY `/api`. Know which you want.
-- **Trying to route by Host or Method**: Fibe owns host; the validator rejects. If you need method-based routing, do it in the app.
-- **Two services with same `path_rule`**: only one wins; you'll see flapping. Make the rules disjoint.
+- **Trailing slash mismatch**: `PathPrefix(`/api`)` matches `/api` and `/api/x`. `Path(`/api`)` matches ONLY `/api`. Choose deliberately.
+- **Trying to route by Host or Method**: Fibe owns host; the validator rejects. For method-based routing, do it in the app.
+- **Two services with same `path_rule`**: only one wins, causing flapping. Make the rules disjoint.
 - **Forgetting `fibe.gg/path_rule` is `req_exposed`**: required-when-exposed in the schema annotation, but the schema doesn't enforce it (presence-only requirement). Set it explicitly when sharing a subdomain.
 
 ## Related skills

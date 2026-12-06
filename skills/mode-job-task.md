@@ -164,7 +164,7 @@ services:
       fibe.gg/job_watch: "true"
 ```
 
-(Static image; no `fibe.gg/repo_url` needed if you build the image elsewhere and just pin a tag.)
+(Static image; no `fibe.gg/repo_url` needed if the image is built elsewhere and just pin a tag.)
 
 ### Backup job
 
@@ -190,7 +190,7 @@ services:
 - **Watched service that doesn't exit** (e.g. starts a dev server): job never finishes. Watched services MUST exit.
 - **Setting `fibe.gg/port` on a job service**: no public route is created; the label is stripped before launch. Remove it for clarity.
 - **`container_name:`, `ports:`, `restart: always`**: silently overridden, but misleading. Remove for clarity.
-- **No `setup`/`migrate` waiting**: if the test service runs before migrations finish, you get false-fail. Use `depends_on: service_completed_successfully`.
+- **No `setup`/`migrate` waiting**: if the test service runs before migrations finish, a false failure results. Use `depends_on: service_completed_successfully`.
 
 ## Related skills
 

@@ -140,7 +140,7 @@ If the app actually needs source files in `/usr/share/nginx/html`, that's a dyna
 
 ## Variable-driven volume options
 
-You usually don't parameterize the volume itself, but you might parameterize a path inside:
+The volume itself is usually not parameterized, but a path inside might be:
 
 ```yaml
 services:

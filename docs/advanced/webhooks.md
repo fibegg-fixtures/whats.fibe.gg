@@ -20,7 +20,7 @@ Available families cover **Playgrounds, Hosts, Repositories, Specs, Agents, Temp
 
 ## Granular event filters
 
-Family subscription often delivers more than you want. Narrow with **event filters**: receive callbacks only for the specific resources you care about. A filter restricts an event type to a list of resource IDs.
+Family subscription often delivers more than needed. Narrow with **event filters**: receive callbacks only for the specific resources of interest. A filter restricts an event type to a list of resource IDs.
 
 Examples:
 
@@ -33,14 +33,14 @@ Fields:
 
 - **URL**.
 - **Events**: one or more event types.
-- **Description**: your reference.
+- **Description**: a free-form reference.
 - **Active**: toggle to pause without deleting.
 
 Signing secret generated at creation. Use it to verify deliveries.
 
 <figure className="screenshot">
   <img src="/img/screens/enterprise/webhook-setup.jpg" alt="Webhook endpoint event picker listing playground events" loading="lazy" />
-  <figcaption>New webhook endpoint: subscribe to the event types you need.</figcaption>
+  <figcaption>New webhook endpoint: subscribe to the event types needed.</figcaption>
 </figure>
 
 ## URL safety
@@ -58,14 +58,14 @@ Resolved destination addresses are checked again before each send under the curr
 - `secret.updated`
 - `webhook.test`
 
-You subscribe to exact event types (or `*` for everything); unknown event names are rejected when you save the endpoint. The endpoint page shows the full catalog.
+Endpoints subscribe to exact event types (or `*` for everything); unknown event names are rejected when the endpoint is saved the endpoint. The endpoint page shows the full catalog.
 
 ## Delivery model
 
-- A matching event creates a durable delivery identity. Its attempts POST the captured JSON body to your URL.
+- A matching event creates a durable delivery identity. Its attempts POST the captured JSON body to the endpoint URL.
 - HTTP `408`, `429`, `5xx`, and transport failures can retry automatically while the delivery stays within its initial **3-attempt budget**, with `attempt^4 + 2` seconds between attempts. An explicit authorized manual retry can add later attempts under the same delivery identity. Other non-2xx responses settle as failures. A transport timeout leaves the send outcome uncertain; retries keep the same delivery identity.
 - After 10 final failed deliveries the endpoint is disabled automatically; a successful delivery resets the counter. Intermediate retry attempts do not each count as a final failure.
-- The signature is sent in the `X-Webhook-Signature` header as `sha256=<hex digest>`, an HMAC-SHA256 over the raw request body using your signing secret.
+- The signature is sent in the `X-Webhook-Signature` header as `sha256=<hex digest>`, an HMAC-SHA256 over the raw request body using the signing secret.
 - Each attempt carries `X-Webhook-Event`, the public delivery ID in `X-Webhook-Delivery`, and the stable idempotency identity in `X-Idempotency-Key`. Deduplicate repeated attempts before applying an external effect.
 - Requests use `User-Agent: Fibe-Webhook/1.0`, a **3-second connect timeout** and a **5-second total request timeout**. Redirects are not followed. Stored response text is truncated to 10,000 characters.
 
@@ -89,7 +89,7 @@ Constant-time compare.
 ## Resilience
 
 - Payloads are HMAC-signed.
-- Repeated failures **auto-disable** the endpoint: it stays off until you switch it back on yourself, with the **Active** toggle or an endpoint update via the API.
+- Repeated failures **auto-disable** the endpoint: it stays off until switched back on manually, with the **Active** toggle or an endpoint update via the API.
 - Re-enabling does **not** replay missed events. Use the [Audit log](/advanced/audit-log/) for missed events.
 
 ## Common pitfalls
@@ -100,10 +100,10 @@ Constant-time compare.
 
 ## Example: Slack notification on Task failure
 
-- **Destination URL**: your Slack incoming-webhook URL.
+- **Destination URL**: the Slack incoming-webhook URL.
 - **Events**: the failure event types themselves: `playground.creation.failed`, `playground.error` (Task runs are Playground events). There is no status filter.
-- **Event filters**: optionally restrict to the specific Playgrounds you care about, by ID.
-- **Signing secret**: HMAC secret verified in your Slack-relay function.
+- **Event filters**: optionally restrict to the specific Playgrounds of interest, by ID.
+- **Signing secret**: HMAC secret verified in the Slack-relay function.
 
 In practice, relay through a small worker that translates Fibe's payload into Slack blocks.
 
@@ -116,7 +116,7 @@ HMAC-SHA256 with the signing secret, over the raw request body. Signature sent i
 </details>
 
 <details>
-<summary>How many webhooks can I have?</summary>
+<summary>How many webhooks can a Team have?</summary>
 
 The native quota policy defines 20 webhook endpoints as its default. Installation administrators can change supported owner limits from [Limits & Quotas](/advanced/limits/); inspect the current policy before creating endpoints in bulk.
 </details>

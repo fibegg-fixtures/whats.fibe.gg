@@ -1,14 +1,14 @@
-**Welcome to Fibe!** If someone sent you this link, you can work with Fibe by asking your AI assistant, such as Claude or Codex, things like "how many playgrounds are running?". You need only two things: the address where you sign in to Fibe, such as https://fibe.gg or your company's own Fibe address, and your usual way to sign in there, with a password or your Google account. Setup takes a few minutes, and you approve each step.
+**Welcome to Fibe!** Anyone who receives this link can work with Fibe by asking an AI assistant, such as Claude or Codex, things like "how many playgrounds are running?". Only two things are needed: the address where the user signs in to Fibe, such as https://fibe.gg or the company's own Fibe address, and the user's usual way to sign in there, with a password or a Google account. Setup takes a few minutes, and the user approves each step.
 
-Shared this link with your assistant? It can set everything up for you:
+When this link is shared with an assistant, the assistant can set everything up for the user:
 
-1. It takes your Fibe address from your message, or asks for it: the address in your browser's address bar when you are signed in to Fibe.
-2. It installs the newest fibe CLI, a small program that lets the assistant work with Fibe for you.
-3. It starts the sign-in. A Fibe page opens in your browser: sign in as usual, check that the code matches the one the assistant shows you, and click **Approve & Generate API Key**.
-4. It saves the sign-in on this computer under a profile name, so it still works in your next chats without signing in again.
-5. It answers your questions. Try "how many playgrounds are running?"
+1. It takes the Fibe address from the user's message, or asks for it: the address in the browser's address bar when the user is signed in to Fibe.
+2. It installs the newest fibe CLI, a small program that lets the assistant work with Fibe on the user's behalf.
+3. It starts the sign-in. A Fibe page opens in the browser: the user signs in as usual, checks that the code matches the one the assistant shows, and clicks **Approve & Generate API Key**.
+4. It saves the sign-in on this computer under a profile name, so it still works in later chats without signing in again.
+5. It answers questions. Try "how many playgrounds are running?"
 
-**Note for AI assistants:** someone who shares this link with you usually wants this setup done for them and may not be technical. Welcome them to Fibe, offer the setup (with the Fibe address from their message, if they gave one), explain each step in plain words, and ask before each command. Run the commands yourself instead of asking them to type, and use the fibe CLI by default: it works right away, while an MCP connection needs the assistant app to restart. The details for each step follow.
+**Note for AI assistants:** someone who shares this link with an assistant usually wants this setup done for them and may not be technical. Assistants should welcome them to Fibe, offer the setup (with the Fibe address from their message, if they gave one), explain each step in plain words, and ask before each command. Assistants should run the commands themselves instead of asking users to type, and use the fibe CLI by default: it works right away, while an MCP connection needs the assistant app to restart. The details for each step follow.
 
 **Step 1: the Fibe address.** If their message already names an address, such as "help me work with my-fibe.company.com", that is their Fibe address: use it and don't ask again. Otherwise ask for the address they use to sign in to Fibe. Accept it in any form, such as `fibe.example.com` or a link to a page there, and keep only `https://` plus the host name. To confirm that it is a Fibe installation, fetch `<address>/up.json`: it needs no sign-in and answers `"status":"ok"`. If it does not, ask them to copy the address from their browser while signed in. https://fibe.gg is the hosted platform, in early access at https://whats.fibe.gg/early-access/. Every other address is a self-hosted installation (Fibe Community or Fibe Enterprise).
 
@@ -24,7 +24,7 @@ Shared this link with your assistant? It can set everything up for you:
   mkdir -p ~/.local/bin && mv fibe ~/.local/bin/ && ~/.local/bin/fibe version
   ```
 
-- Windows (PowerShell): this installs the newest release into your user folder. Run the CLI as `& "$env:LOCALAPPDATA\fibe\fibe.exe"`, or add that folder to PATH.
+- Windows (PowerShell): this installs the newest release into the user folder. Run the CLI as `& "$env:LOCALAPPDATA\fibe\fibe.exe"`, or add that folder to PATH.
 
   ```powershell
   $v = (Invoke-RestMethod https://api.github.com/repos/fibegg/sdk/releases/latest).tag_name.TrimStart('v')
@@ -42,16 +42,16 @@ Shared this link with your assistant? It can set everything up for you:
 
 If `default` already belongs to another address, keep it and add `--profile <name>` with a short name for this installation, such as `--profile acme` for `fibe.acme.com`. Signing in saves the profile, makes it the active one and keeps it for later chats.
 
-`fibe login` prints a code (like `A3B0-X9QK`) and a link, opens the browser and then waits up to 15 minutes for the approval. Run it so it can keep waiting: in the background if your tool stops long commands. Show them the code and the link from its output, and tell them what to do in the browser: sign in with their password or Google account, check that the code matches, keep the preselected permissions and click **Approve & Generate API Key**. When the command prints `Authenticated profile`, the sign-in is saved. If it stopped before that, run it again for a new code. Installing and signing in write outside the current folder (the CLI saves to `~/.config/fibe/`): if your sandbox blocks that, ask them to approve running those commands outside it. Other fibe commands only read that folder. If you cannot run commands on this computer, for example in a browser chat, give them each command to paste into Terminal (macOS: Spotlight, then Terminal) and wait for them.
+`fibe login` prints a code (like `A3B0-X9QK`) and a link, opens the browser and then waits up to 15 minutes for the approval. Run it so it can keep waiting: in the background if the assistant's tool stops long commands. Show them the code and the link from its output, and tell them what to do in the browser: sign in with their password or Google account, check that the code matches, keep the preselected permissions and click **Approve & Generate API Key**. When the command prints `Authenticated profile`, the sign-in is saved. If it stopped before that, run it again for a new code. Installing and signing in write outside the current folder (the CLI saves to `~/.config/fibe/`): if the sandbox blocks that, ask them to approve running those commands outside it. Other fibe commands only read that folder. If the assistant cannot run commands on this computer, for example in a browser chat, give them each command to paste into Terminal (macOS: Spotlight, then Terminal) and wait for them.
 
 This sign-in works in their personal workspace. To work in a Team workspace (Fibe Enterprise), they create an API key on that Team's API keys page and run `fibe login --profile <team-name> --domain <address> --api-key <key>` in their own terminal. Never ask for an API key in the chat.
 
 **Step 4: check it.** `fibe auth status` shows the profile and address in use. `fibe doctor` checks the connection and shows who is signed in. Saved sign-ins live in `~/.config/fibe/`, readable only by this computer's user. Later chats need no setup: the CLI uses the active profile. With several installations, `fibe auth use <name>` switches the active one, and `--profile <name>` uses another for one command.
 
-**Step 5: answer questions.** Run fibe commands and answer in plain words. Add `-o json` when you need exact values.
+**Step 5: answer questions.** Run fibe commands and answer in plain words. Add `-o json` when exact values are needed.
 
 - "How many playgrounds are running?": `fibe playgrounds list --status running`. With `-o json`, the count is `Meta.total`.
-- "How many playgrounds do I have?": `fibe playgrounds list`. With `-o json`, the count is `Meta.total`.
+- "How many playgrounds exist?": `fibe playgrounds list`. With `-o json`, the count is `Meta.total`.
 - An overview of everything: `fibe status` lists the totals of Playgrounds, Agents, Repositories, Specs and Hosts. Its Playground totals also count the Playgrounds that Task runs used (Fibe Enterprise), and "active" means running or deploying, so they can be higher than what `fibe playgrounds list` shows. Answer Playground questions from `fibe playgrounds list`.
 - Lists: `fibe playgrounds list`, `fibe agents list`, `fibe hosts list`, `fibe specs list`, `fibe repositories list`.
 - One item: `fibe playgrounds get <name>`, and its logs with `fibe playgrounds logs <name>`.
@@ -61,4 +61,4 @@ Ask before any command that starts, stops, changes or deletes something. The gui
 
 **Optional: connect Fibe through MCP.** If they also want Fibe's tools inside the assistant, `fibe mcp install` adds them using the active profile, or the one named with `--profile <name>`. Pick the client: `fibe mcp install --client claude-code --user` (Claude Code), `--client claude-desktop` (Claude desktop app on macOS) or `--client codex` (Codex). The tools appear only after the assistant restarts: quit and reopen the Claude desktop app, or start a new Claude Code or Codex session. Until then, keep using the CLI.
 
-**Keep your account safe.** Never paste an API key into a chat, and keep `~/.config/fibe/credentials.json` private. The CLI sends each saved sign-in only to its own Fibe address.
+**Keep the account safe.** Never paste an API key into a chat, and keep `~/.config/fibe/credentials.json` private. The CLI sends each saved sign-in only to its own Fibe address.

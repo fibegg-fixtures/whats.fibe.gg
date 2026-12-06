@@ -69,7 +69,7 @@ schedule_config:
   host_id: 1
 ```
 
-Combined with `job_mode: true`. Cron is a standard 5-field expression. Fibe resolves `host_id` to a Host with the same owner as the Spec: your Personal Host, or a Host owned by the same Team.
+Combined with `job_mode: true`. Cron is a standard 5-field expression. Fibe resolves `host_id` to a Host with the same owner as the Spec: a Personal Host, or a Host owned by the same Team.
 
 ## trigger_config
 
@@ -87,7 +87,7 @@ trigger_config:
   host_id: 1
 ```
 
-Used with `job_mode: true`. With `source_defaults: true` and a source-backed launch, the repo URL and branch can be filled in for you.
+Used with `job_mode: true`. With `source_defaults: true` and a source-backed launch, the repo URL and branch can be filled in automatically.
 
 ## Example: full settings block
 

@@ -6,7 +6,7 @@ import FibeIcon from './FibeIcons';
 const FEATURES = [
   {
     title: 'Hosts',
-    blurb: 'Register your own SSH Hosts and prepare them for workloads.',
+    blurb: 'Register SSH Hosts and prepare them for workloads.',
     href: '/concepts/hosts/',
     icon: 'host',
   },
@@ -30,7 +30,7 @@ const FEATURES = [
   },
   {
     title: 'Agents',
-    blurb: 'AI assistants configured for your product and work.',
+    blurb: 'AI assistants configured for the product and the work.',
     href: '/concepts/agents/',
     icon: 'agents',
   },

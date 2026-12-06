@@ -13,7 +13,7 @@ Before a template is submitted as a public template, walk this list. If any chec
 2. **Compose-shaped root.** Has `services:`. Every service is a mapping.
 3. **JSON Schema passes.** `fibe_schema(resource: "compose", operation: "validate", payload: {...})` returns valid.
 4. **Runtime / server validation passes.** For a no-write preview of how the template applies, use `fibe_templates_change(mode: "preview", ...)`. A `fibe_launch` is a real deployment: use a disposable Host for the test launch.
-5. **Starts on a normal Docker host** with equivalent env values supplied. (Local `docker compose up` works if you mock the Fibe-injected bits.)
+5. **Starts on a normal Docker host** with equivalent env values supplied. (Local `docker compose up` works with the Fibe-injected bits mocked.)
 
 Schema success alone is not enough. See [reference-validation-pipeline](reference-validation-pipeline.md).
 

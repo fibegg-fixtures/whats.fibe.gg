@@ -7,7 +7,7 @@ image: /img/og/authoring-compose-to-fibe.png
 keywords: [Compose, conversion, ports to expose, build to repo_url, source mount, zero-downtime, variables]
 ---
 
-A nine-step path for turning an existing `docker-compose.yml` into a Fibe template. The result remains valid Docker Compose, so you can run it locally with `docker compose up`. Fibe labels make the same file launchable on a Host.
+A nine-step path for turning an existing `docker-compose.yml` into a Fibe template. The result remains valid Docker Compose, so it can run locally with `docker compose up`. Fibe labels make the same file launchable on a Host.
 
 ## Pick the shape first
 
@@ -20,7 +20,7 @@ your docker-compose.yml + intent
   └─ runs on git push / pull request → a Task + trigger (Enterprise)
 ```
 
-The shape decides what you do with steps 5 to 7.
+The shape decides what happens in steps 5 to 7.
 
 ## The nine steps
 
@@ -30,7 +30,7 @@ For each service, decide whether it uses a prebuilt image (**static**) or comes 
 
 Static services: `postgres:17`, `redis:8`, `nginx:alpine`. Use the image directly.
 
-Dynamic services: your own application code. Either built from a Dockerfile or live-mounted from source for dev mode.
+Dynamic services: the authors' own application code. Either built from a Dockerfile or live-mounted from source for dev mode.
 
 See [`decide-static-vs-dynamic`](/reference/decide-static-vs-dynamic/) for the full rules.
 
@@ -64,7 +64,7 @@ See [`recipe-build-to-repo-url`](/reference/recipe-build-to-repo-url/).
 
 ### 3: Route HTTP with `fibe.gg/port`
 
-For services that need a URL, add `fibe.gg/port`. Fibe handles HTTPS routing and gives you a clean URL. Compose `ports:` may stay in the file for local `docker compose up`; Fibe strips raw host bindings by default before launch.
+For services that need a URL, add `fibe.gg/port`. Fibe handles HTTPS routing and gives the service a clean URL. Compose `ports:` may stay in the file for local `docker compose up`; Fibe strips raw host bindings by default before launch.
 
 ```yaml
 # Local Compose port publishing
@@ -176,7 +176,7 @@ A typical iteration loop:
 | --- | --- |
 | Public HTTP from a prebuilt image | `fibe.gg/port: PORT`<br />`fibe.gg/visibility: external` |
 | Internal-only HTTP behind Basic Auth | `fibe.gg/port: PORT`<br />`fibe.gg/visibility: internal` |
-| Build from your repository | `fibe.gg/repo_url` + an absolute `working_dir` (optionally `fibe.gg/dockerfile`, `fibe.gg/branch`) |
+| Build from the author's repository | `fibe.gg/repo_url` + an absolute `working_dir` (optionally `fibe.gg/dockerfile`, `fibe.gg/branch`) |
 | Live-edit dev mode | `fibe.gg/repo_url` + `working_dir: /app` + `fibe.gg/start_command` + `fibe.gg/production: "false"` |
 | Zero-downtime rollouts | `fibe.gg/zerodowntime: "true"` + the `fibe.gg/healthcheck_*` labels |
 | One-shot Task (Enterprise) | `fibe.gg/job_watch: "true"` on the watched service + `x-fibe.gg.metadata.job_mode: true` |

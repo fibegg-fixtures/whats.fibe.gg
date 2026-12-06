@@ -86,7 +86,7 @@ A Task is a Docker Compose file with Fibe additions on top. `docker compose up` 
 
 A Task can use both; every event starts a separate run.
 
-The gear on a `/tasks` row opens the Spec's Triggers modal. There you can also choose **ENV packs for scheduled runs**; every run from that job-mode Spec inherits them. See [ENV packs](/concepts/env-packs/).
+The gear on a `/tasks` row opens the Spec's Triggers modal. There users can also choose **ENV packs for scheduled runs**; every run from that job-mode Spec inherits them. See [ENV packs](/concepts/env-packs/).
 
 See [Authoring → Execution modes](/authoring/execution-modes/), [`mode-schedule-cron`](/reference/mode-schedule-cron/), [`mode-trigger-vcs`](/reference/mode-trigger-vcs/).
 
@@ -110,7 +110,7 @@ Prefer Job ENV over template variables when a credential is reused across many r
 Pull-request runs receive only non-secret Job ENV values because the code is untrusted. Push, scheduled, and manual runs receive both.
 :::
 
-Besides your Job ENV entries, every Task run gets **built-in variables** describing the run: `FIBE_REPOSITORY_URL` / `FIBE_REPOSITORY_OWNER` / `FIBE_REPOSITORY_NAME`, `FIBE_BRANCH`, `FIBE_COMMIT_SHA`, `FIBE_TRIGGER_EVENT`, and ids for the Repository, the Spec, and the run. For each source-connected service, Compose interpolation can also use `FIBE_SERVICES_<SERVICE_TOKEN>_PATH`: the on-host path of that service's checkout, where the token is the service name uppercased with non-alphanumerics replaced by `_`. Use it in the compose file (for example in a `volumes:` entry), but don't assume it is set as an environment variable inside containers.
+Besides the Job ENV entries, every Task run gets **built-in variables** describing the run: `FIBE_REPOSITORY_URL` / `FIBE_REPOSITORY_OWNER` / `FIBE_REPOSITORY_NAME`, `FIBE_BRANCH`, `FIBE_COMMIT_SHA`, `FIBE_TRIGGER_EVENT`, and ids for the Repository, the Spec, and the run. For each source-connected service, Compose interpolation can also use `FIBE_SERVICES_<SERVICE_TOKEN>_PATH`: the on-host path of that service's checkout, where the token is the service name uppercased with non-alphanumerics replaced by `_`. Use it in the compose file (for example in a `volumes:` entry), but don't assume it is set as an environment variable inside containers.
 
 ## Example: nightly backup
 
@@ -179,7 +179,7 @@ their own retry handling.
 </details>
 
 <details>
-<summary>My trigger turned itself off?</summary>
+<summary>Why did a trigger turn itself off?</summary>
 
 If the target Host is disabled or in error, the trigger disables itself instead of queuing a run. Re-enable it after the Host recovers.
 </details>

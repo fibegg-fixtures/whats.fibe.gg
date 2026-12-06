@@ -10,14 +10,14 @@ Two homes for credentials, depending on who needs them and when.
 
 ## Secret Vault
 
-Encrypted store for long-lived values that shouldn't appear in source or template bodies. Use for external API tokens, third-party credentials, anything you'd rotate every few months and reuse from many places.
+Encrypted store for long-lived values that shouldn't appear in source or template bodies. Use for external API tokens, third-party credentials, anything rotated every few months and reuse from many places.
 
 Authorized API clients can address a Secret by its key or ID. Supported Agent credentials and Job ENV entries can reference a same-owner Vault Secret explicitly. A Vault entry is not automatically substituted into an arbitrary Compose variable or launch.
 
 ### When to use
 
-- An LLM provider API key your Agents need.
-- A Stripe API key your scheduled report Task needs.
+- An LLM provider API key Agents need.
+- A Stripe API key a scheduled report Task needs.
 - A third-party webhook signing secret.
 - An OAuth client secret for a custom integration.
 
@@ -41,9 +41,9 @@ Prefer Job ENV over template variables when a credential is reused across many r
 
 ### When to use Job ENV
 
-- A deploy token your CI Task needs on every push.
-- An AWS access key your nightly backup Task uses.
-- A Slack webhook URL your daily-summary Task posts to.
+- A deploy token a CI Task needs on every push.
+- An AWS access key a nightly backup Task uses.
+- A Slack webhook URL a daily-summary Task posts to.
 
 ### Two scopes
 
@@ -82,18 +82,18 @@ An Agent can use a supported same-owner Vault credential reference after current
 <details>
 <summary>Job ENV values in Task logs?</summary>
 
-Treat Task output as potentially containing any value your job prints. Do not echo credentials. Secret Job ENV entries are withheld from pull-request-triggered runs; eligible push, scheduled and manual runs capture their values at admission.
+Treat Task output as potentially containing any value a job prints. Do not echo credentials. Secret Job ENV entries are withheld from pull-request-triggered runs; eligible push, scheduled and manual runs capture their values at admission.
 </details>
 
 <details>
 <summary>Export Vault contents?</summary>
 
-[Data Backup](/advanced/backup/) exports your secret names and descriptions only: values are never included in the file. After importing a backup, re-enter each secret's value (imported entries carry a placeholder until you do).
+[Data Backup](/advanced/backup/) exports secret names and descriptions only: values are never included in the file. After importing a backup, re-enter each secret's value (imported entries carry a placeholder until then).
 </details>
 
 ## Related
 
-- [API Keys](/advanced/api-keys/): credentials for Fibe itself, not your services.
+- [API Keys](/advanced/api-keys/): credentials for Fibe itself, not for external services.
 - [Webhooks](/advanced/webhooks/): outbound endpoints manage their own encrypted signing secrets.
 - [Tasks](/concepts/tasks/): what consumes Job ENV.
 - Reference: [`decide-secrets-and-randoms`](/reference/decide-secrets-and-randoms/), [`recipe-random-and-secrets`](/reference/recipe-random-and-secrets/).

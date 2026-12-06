@@ -7,15 +7,15 @@ image: /img/og/concepts-self-hosted.png
 keywords: [self-hosted, installation, operations, quota, backup, update]
 ---
 
-Fibe is a self-hosted application. You operate the Fibe server and the Docker Hosts where workloads run, and manage their capacity and maintenance directly.
+Fibe is a self-hosted application. Operators run the Fibe server and the Docker Hosts where workloads run, and manage their capacity and maintenance directly.
 
-## What you operate
+## What operators run
 
 - The Fibe application and its persistent `/data` directory. On Community, `/data` contains the SQLite database, keys, and uploaded files. On Enterprise, product data lives in PostgreSQL, Redis, and S3, and data moves between installations by manual export.
 - Each registered Host and its Docker daemon, network access, storage, DNS, and TLS routing.
-- External services used by your workloads, such as registries, Git providers, email, or object storage, when configured.
+- External services used by workloads, such as registries, Git providers, email, or object storage, when configured.
 
-The official distribution is one Fibe application image plus the documented routing layer. Follow the deployment guide shipped with your Fibe distribution for installation and upgrade procedures. Back up the complete stopped data directory before migrations; an older image cannot reverse a newer database schema. Host workload volumes and external provider data have their own backup requirements.
+The official distribution is one Fibe application image plus the documented routing layer. Follow the deployment guide shipped with the Fibe distribution for installation and upgrade procedures. Back up the complete stopped data directory before migrations; an older image cannot reverse a newer database schema. Host workload volumes and external provider data have their own backup requirements.
 
 ## Resource quotas
 
@@ -37,7 +37,7 @@ Teams provide owner-scoped collaboration and resource isolation. Team membership
 
 ## Related
 
-- [Hosts](/concepts/hosts/): connect and manage your Docker machines.
+- [Hosts](/concepts/hosts/): connect and manage Docker machines.
 - [Teams](/concepts/teams/) (Enterprise): Team ownership and membership.
 - [Limits & Quotas](/advanced/limits/) (Enterprise): inspect quota usage and operator policy.
 - [Data Backup](/advanced/backup/): product-data export and import limits.

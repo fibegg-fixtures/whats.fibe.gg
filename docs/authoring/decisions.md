@@ -1,13 +1,13 @@
 ---
 title: Decision guides
-description: "Short answers to the questions you'll ask while authoring: static or dynamic, exposed how, rolling updates or not, where does the credential go."
+description: "Short answers to the questions authors ask while authoring: static or dynamic, exposed how, rolling updates or not, where does the credential go."
 slug: /authoring/decisions
 sidebar_position: 7
 image: /img/og/authoring-decisions.png
 keywords: [decisions, static vs dynamic, exposure, zero-downtime, credentials, job mode]
 ---
 
-Short answers to the questions you'll ask while authoring.
+Short answers to the questions authors ask while authoring.
 
 ## Static or dynamic?
 
@@ -15,15 +15,15 @@ A service is **dynamic** if it has a repository URL: either through a Compose `b
 
 **Choose static when:**
 
-- You consume a published image like `postgres:17`, `redis:8`, or `nginx:alpine`.
+- The template consumes a published image like `postgres:17`, `redis:8`, or `nginx:alpine`.
 - The service is configured through environment variables and volumes.
 - The image already contains the runtime command.
 
 **Choose dynamic when:**
 
-- Your app's code lives in a repository and Fibe should clone, build, or live-mount it.
-- You want hot-reload by mounting the working tree.
-- You want the template to work cleanly across branches.
+- The app's code lives in a repository and Fibe should clone, build, or live-mount it.
+- Hot-reload by mounting the working tree.
+- The template should work cleanly across branches.
 
 See [`decide-static-vs-dynamic`](/reference/decide-static-vs-dynamic/).
 
@@ -44,7 +44,7 @@ An HTTP service must listen on `0.0.0.0`, not `localhost`: otherwise it works fr
 
 See [`decide-exposure-strategy`](/reference/decide-exposure-strategy/).
 
-## Should I enable rolling updates?
+## Should rolling updates be enabled?
 
 **Yes, when all are true:**
 

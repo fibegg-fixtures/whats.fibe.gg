@@ -149,7 +149,7 @@ x-fibe.gg:
 
 ## Variant: fan-out across repositories
 
-If you want the same scheduled job to run for several Repositories (e.g. backups across multiple user DBs), create one template per Repository, each with its own `schedule_config.host_id` and Repository-specific variables. There is no "for each Repository" in `schedule_config`: schedule fires one job at a time.
+To run the same scheduled job to run for several Repositories (e.g. backups across multiple user DBs), create one template per Repository, each with its own `schedule_config.host_id` and Repository-specific variables. There is no "for each Repository" in `schedule_config`: schedule fires one job at a time.
 
 ## Cron expressions cheat sheet
 

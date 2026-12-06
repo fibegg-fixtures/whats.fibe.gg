@@ -14,7 +14,7 @@ A VCS-triggered template runs each time the configured VCS event fires (push to 
 3. `x-fibe.gg.metadata.trigger_config` with:
    - `enabled` (bool)
    - `event_type` enum (`push` | `pull_request`): optional, defaults to `push`; pull-request triggers match the PR source/head branch
-   - `repo_url` (string) or `repository_id` (positive integer or string form): provide either; `repo_url` is resolved to your repository connection at import
+   - `repo_url` (string) or `repository_id` (positive integer or string form): provide either; `repo_url` is resolved to the repository connection at import
    - `branch` (string)
    - `host_id` (positive integer or string form)
    - optional: `agent_id`, `max_retries`, `prompt_template`: attach an agent that retries fixing a failed run
@@ -79,7 +79,7 @@ The Host where each triggered Playground launches. Must be a Host with the same 
 3. For each match, creates a new job-mode Playground from the template, on `host_id`.
 4. Forces `restart: "no"` and `deploy.replicas: 1`.
 5. Runs to completion.
-6. Records the run result (success or failure, logs, duration) in the run history; you can list past runs and receive notifications inside Fibe. No commit status check is posted back to GitHub or Gitea.
+6. Records the run result (success or failure, logs, duration) in the run history; users can list past runs and receive notifications inside Fibe. No commit status check is posted back to GitHub or Gitea.
 
 ## Worked example: PR test runner
 
@@ -120,7 +120,7 @@ x-fibe.gg:
       host_id: 1
 ```
 
-When `source_defaults: true` is set and the template is imported from a source-backed mechanism, `REPO_URL` and `BRANCH` variables can be populated from the Repository, but for explicit Repository-bound triggers, you usually hardcode or use Spec form input.
+When `source_defaults: true` is set and the template is imported from a source-backed mechanism, `REPO_URL` and `BRANCH` variables can be populated from the Repository, but for explicit Repository-bound triggers, authors usually hardcode the values or use Spec form input.
 
 ## Branch for `event_type: push` vs `pull_request`
 
@@ -129,7 +129,7 @@ When `source_defaults: true` is set and the template is imported from a source-b
 
 ## Permissions
 
-Runtime validation will reject a `trigger_config` whose `repository_id` you don't have access to, or whose webhook integration isn't installed. Failure surfaces at template create/update time.
+Runtime validation will reject a `trigger_config` whose `repository_id` the author lacks access to, or whose webhook integration isn't installed. Failure surfaces at template create/update time.
 
 ## Combining with schedule
 
@@ -141,7 +141,7 @@ A template can have BOTH `trigger_config` and `schedule_config`. Each fires inde
 - **`source_defaults: true` AND hardcoded `repo_url`**: works; hardcoded wins. The auto-fill only applies when fields are absent.
 - **`branch: "*"` for "any branch"**: not supported. Use multiple trigger configs in separate templates if needed.
 - **Trigger fires while previous run is in progress**: parallel runs. If non-idempotent, gate in the job script.
-- **PR triggers re-firing on every push to the PR**: `synchronize` event. Filter in the job script if you only want to run on PR open.
+- **PR triggers re-firing on every push to the PR**: `synchronize` event. Filter in the job script to run only on PR open.
 
 ## Related skills
 

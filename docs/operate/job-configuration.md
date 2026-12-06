@@ -28,7 +28,7 @@ Fibe polls watched services until they finish:
 - success requires every watched service to finish with exit code `0`
 - if any watched service fails, the job result is failed immediately
 
-Fibe stores the per-service exit code, completion time, and log tail in the job result so you can inspect the run after runtime containers are cleaned up.
+Fibe stores the per-service exit code, completion time, and log tail in the job result so the run can be inspected after runtime containers are cleaned up.
 
 The default completion budget is 1,440 observations at 10-second intervals.
 Operators can change the poll interval and count. When a watched service

@@ -47,13 +47,13 @@ Playground operations require a reachable Host in a state that permits the reque
 If a Playground expires with uncommitted changes, Fibe keeps it running in **has changes** state. Commit, extend, or destroy it.
 :::
 
-## What the page gives you
+## What the page provides
 
 - **Service URLs:** public, internal, and HTTPS.
 - **Live logs** per service.
 - **In-browser terminal** per service.
 - **Environment overrides:** change values without rebuilding the image.
-- **ENV packs (Enterprise):** pick [ENV packs](/concepts/env-packs/) from Library when you create the Playground; the **ENV packs** link reorders, detaches or renews them later.
+- **ENV packs (Enterprise):** pick [ENV packs](/concepts/env-packs/) from Library when creating the Playground; the **ENV packs** link reorders, detaches or renews them later.
 - **Service discovery:** containers use service names inside the Compose network.
 - **Status timeline:** from build to ready.
 - **Agent side panel:** chat with any configured [Agent](/concepts/agents/) in context.
@@ -79,7 +79,7 @@ What this means:
 
 | Where data lives | Survives restart | Use for |
 | --- | --- | --- |
-| **Named volume** | Yes | Databases, uploads, anything you'd be sad to lose. |
+| **Named volume** | Yes | Databases, uploads, anything that would hurt to lose. |
 | **External service** (S3, managed DB) | Yes | Production-shaped data. |
 | **Container filesystem** | No | Disposable. Gone on rollout. |
 
@@ -90,13 +90,13 @@ A hard restart can pull a fresh image. Pin tags such as `postgres:17` instead of
 <details>
 <summary>How long does a Playground stay alive?</summary>
 
-Until you stop or destroy it. A Playground may be configured with an expiration. The installation applies its configured fallback when an operation omits a deadline; inspect the Playground and installation settings instead of assuming a universal lifetime.
+Until it is stopped or destroyed. A Playground may be configured with an expiration. The installation applies its configured fallback when an operation omits a deadline; inspect the Playground and installation settings instead of assuming a universal lifetime.
 </details>
 
 <details>
-<summary>Can I have many Playgrounds at once?</summary>
+<summary>Can a user have many Playgrounds at once?</summary>
 
-Yes. Limited by Host capacity and your account quota. The default account-level quota is high (1,000 Playgrounds and 1,000 Specs), so host capacity is usually what you hit first.
+Yes. Limited by Host capacity and the account quota. The default account-level quota is high (1,000 Playgrounds and 1,000 Specs), so Host capacity is usually the first limit reached.
 
 On Enterprise, if the Host belongs to a [Team](/concepts/teams/), accepted members of that Team can see and manage its Playgrounds.
 </details>
@@ -118,7 +118,7 @@ Almost always: the service binds to `localhost` instead of `0.0.0.0`. Fix the bi
 <details>
 <summary>What does Maintenance mode do?</summary>
 
-The Host proxy serves a maintenance page while containers stay up. You can still use SSH, read logs, and edit. Turning the mode off restores routing without changing the Playground state.
+The Host proxy serves a maintenance page while containers stay up. SSH, logs, and editing still work, read logs, and edit. Turning the mode off restores routing without changing the Playground state.
 
 Fibe also serves the maintenance page automatically while a Playground is starting, restarting, stopping, stopped, or in error. Its normal URLs return when it is running again.
 </details>

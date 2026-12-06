@@ -5,7 +5,7 @@ description: "Use to generate random values during Compose compilation, bind Vau
 
 # Recipe: random values and sensitive configuration
 
-Fibe variables can declare `random: true` to generate a value during Compose compilation. Spec workflows generate missing values once and store them encrypted with the Spec, then reuse them on later compiles and template-version switches. A direct lower-level compiler call does not retain the generated value across calls, so supply it yourself when using that path.
+Fibe variables can declare `random: true` to generate a value during Compose compilation. Spec workflows generate missing values once and store them encrypted with the Spec, then reuse them on later compiles and template-version switches. A direct lower-level compiler call does not retain the generated value across calls, so supply it explicitly when using that path.
 
 ## `random: true` semantics
 
@@ -176,7 +176,7 @@ JWT_SECRET:
 - **Regenerating a stored random value during a template switch**: the switch operation can explicitly regenerate selected random variables. Do that only when the dependent application data is ready for the credential change; otherwise retain the stored value.
 - **Using `random` for values the app can't accept**: e.g. an app expects a 64-char Base64 secret, but `random` gives 32 hex chars. Either change the app's spec to accept hex, or supply manually.
 - **Treating `secret: true` as encryption**: it is a display hint, not at-rest encryption. Use the Secret Vault for owner-bound credentials.
-- **Not listing the variable in `paths:`**: if you only use `$$var__NAME` inline AND don't declare `paths:`, the variable is "used" by inline reference; that's fine. But if you list NO inline use AND no path, it's `unused_var`.
+- **Not listing the variable in `paths:`**: if the variable is used only as `$$var__NAME` inline AND `paths:` is not declared `paths:`, the variable is "used" by inline reference; that's fine. But if there is NO inline use AND no path, it's `unused_var`.
 
 ## Related skills
 

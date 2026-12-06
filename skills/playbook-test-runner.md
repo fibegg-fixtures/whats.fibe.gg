@@ -166,7 +166,7 @@ The service clones its configured branch (`main` here) at the latest state.
 
 ## With `source_defaults: true`
 
-If you want one template to work across many repos without per-repo edits:
+To make one template work across many repos without per-repo edits:
 
 ```yaml
 x-fibe.gg:
