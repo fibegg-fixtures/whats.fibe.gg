@@ -31,6 +31,27 @@ This is the right path on a personal machine.
   <figcaption>After approving the device code, the browser confirms and the CLI continues.</figcaption>
 </figure>
 
+### Team workspaces (Enterprise)
+
+The browser login above creates a key for the personal workspace, so Team Hosts, Playgrounds and other Team resources stay out of reach. To work in a Team, add `--team` (fibe 0.3.24 or newer):
+
+```sh
+fibe auth login --team --profile acme --domain https://fibe.example.net
+```
+
+The browser page lists **Workspaces**: Personal and each Team the user belongs to. Tick the ones this computer should use and click **Approve**. For now this page is shared with the iPhone app, so it says **Fibe for iPhone** and asks for access to Agents. The CLI then creates a full `CLI (<computer name>)` key in each chosen workspace, saves it and revokes the narrower key the page approved.
+
+Each chosen workspace gets its own profile:
+
+| Chosen in the browser | Profiles saved |
+| --- | --- |
+| One workspace | `acme` |
+| Personal and the Team "Vibrez" | `acme` (Personal), `acme-vibrez` (Team) |
+
+The first Team profile becomes active. Switch with `fibe auth use acme`, or run one command elsewhere with `--profile acme`.
+
+If the installation does not offer workspace selection, the CLI says so. Create a key on the Team's [API keys page](/advanced/api-keys/) instead and save it with `fibe login --profile acme-team --api-key KEY`.
+
 ### API key (scripted / CI / agent-accessible)
 
 With an existing API key (created from the account's [API keys page](/advanced/api-keys/)):
@@ -58,6 +79,7 @@ fibe auth logout           # forget the active profile (also tries to revoke its
 Common patterns:
 
 - A `default` profile for the main account.
+- A profile per Team, such as `acme-vibrez` from `fibe auth login --team`.
 - A named profile pointing at another self-hosted Fibe installation.
 - A `ci-readonly` profile holding a restricted API key for scripted reads.
 
