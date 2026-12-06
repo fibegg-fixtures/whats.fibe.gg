@@ -11,6 +11,7 @@ core. Operators supply their own installation URL, Hosts and integrations.
 | `/` | Home: both editions and key concepts |
 | `/community/`, `/enterprise/` | Section overviews; sidebars `community` and `enterprise` in `sidebars.js` |
 | `/use-cases/` | Why builders use Fibe (formerly why.fibe.gg), copy in `src/data/useCases.js` |
+| `/ecosystem/` | Fibe apps, CLI and open source tools, copy in `src/data/ecosystem.js` |
 | `/questions/` | Frequently asked questions (formerly faq.fibe.gg), copy in `src/data/questions.js` |
 | `/early-access/` | Newsletter sign-up and early-access request (formerly when.fibe.gg) |
 

@@ -75,6 +75,7 @@ const SITE_LINKS = [
   {name: 'Community', href: '/community/'},
   {name: 'Enterprise', href: '/enterprise/'},
   {name: 'Use cases', href: '/use-cases/'},
+  {name: 'Ecosystem', href: '/ecosystem/'},
   {name: 'Questions', href: '/questions/'},
   {name: 'Early access', href: '/early-access/'},
 ];

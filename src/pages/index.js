@@ -13,6 +13,11 @@ const MORE = [
     href: '/use-cases/',
   },
   {
+    title: 'Ecosystem',
+    blurb: 'Apps for iPhone, iPad and Mac, the fibe CLI and the open source Agent runtime.',
+    href: '/ecosystem/',
+  },
+  {
     title: 'Questions',
     blurb: 'Short answers about what Fibe is, who it is for and where to get help.',
     href: '/questions/',

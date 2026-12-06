@@ -21,7 +21,7 @@ for (const name of ['marquees', 'playspecs', 'props', 'tricks', 'scrolls', 'bill
   assert(!exists(`build/concepts/${name}`), `Stale removed page ${name}`);
 }
 assert(exists('build/advanced/runtime-configuration/index.html'));
-for (const page of ['community', 'enterprise', 'use-cases', 'questions', 'early-access']) {
+for (const page of ['community', 'enterprise', 'use-cases', 'ecosystem', 'questions', 'early-access']) {
   assert(exists(`build/${page}/index.html`), `Missing section page ${page}`);
 }
 for (const page of ['why', 'where', 'when', 'faq', 'blog', 'uk']) {
