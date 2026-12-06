@@ -16,7 +16,7 @@ Fibe Community is the self-hosted edition for one person or a small group sharin
 | --- | --- | --- |
 | 1. Install and finish **Setup** | The first account and operator access exist. | [Self-hosted operation](/concepts/self-hosted/) |
 | 2. Connect a Host | A Docker machine reachable over SSH is ready for workloads. | [Hosts](/concepts/hosts/) |
-| 3. Attach source | GitHub Repositories are available to Specs. | [Repositories](/concepts/repositories/) |
+| 3. Attach source | The GitHub App is set up and GitHub Repositories are available to Specs. | [GitHub App setup](/advanced/github-app-setup/), [Repositories](/concepts/repositories/) |
 | 4. Describe the app | A Spec records a Compose definition and its launch inputs. | [Specs](/concepts/specs/) |
 | 5. Launch | A long-running Playground serves the app at its own URLs. | [Playgrounds](/concepts/playgrounds/) |
 | 6. Add an Agent | An assistant works inside a Playground or on its own Host runtime. | [Agents](/concepts/agents/) |

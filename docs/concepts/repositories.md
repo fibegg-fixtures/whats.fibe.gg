@@ -42,7 +42,9 @@ Three ways, in order of preference:
 
 Best when a team has multiple private repos in the same org and want webhooks + CI to work without per-Repository token management.
 
-1. Open **Profile → Advanced Settings → GitHub Apps** (or, on Enterprise, the Team GitHub settings for a Team-owned Repository).
+On a self-hosted installation, an administrator first registers the installation's GitHub App: see [Set up the GitHub App](/advanced/github-app-setup/).
+
+1. Open **Profile → Git connections** (or, on Enterprise, the Team GitHub settings for a Team-owned Repository).
 2. Connect the GitHub identity and installation configured for this Fibe deployment.
 3. Grant access to the repository or its organization.
 4. Return to Repositories and attach the repository. Check its status if the source cannot be read.

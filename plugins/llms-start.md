@@ -59,6 +59,8 @@ This sign-in works in their personal workspace. To work in a Team workspace (Fib
 
 Ask before any command that starts, stops, changes or deletes something. The guides below explain Playgrounds, Specs, Hosts, Agents and the rest of Fibe.
 
+**Owner tasks: connect GitHub.** If the user owns or administers a self-hosted installation and asks how to configure GitHub, or members see "The GitHub App is not set up on this installation", follow https://whats.fibe.gg/advanced/github-app-setup/ with them. It covers registering the installation's GitHub App on GitHub (every URL, permission and event), entering it in Installation settings, installing it, and fixing common errors. The browser steps are theirs; never ask for the App's client secret, private key or webhook secret in the chat.
+
 **Optional: connect Fibe through MCP.** If they also want Fibe's tools inside the assistant, `fibe mcp install` adds them using the active profile, or the one named with `--profile <name>`. Pick the client: `fibe mcp install --client claude-code --user` (Claude Code), `--client claude-desktop` (Claude desktop app on macOS) or `--client codex` (Codex). The tools appear only after the assistant restarts: quit and reopen the Claude desktop app, or start a new Claude Code or Codex session. Until then, keep using the CLI.
 
 **Keep the account safe.** Never paste an API key into a chat, and keep `~/.config/fibe/credentials.json` private. The CLI sends each saved sign-in only to its own Fibe address.

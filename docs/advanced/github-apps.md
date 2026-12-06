@@ -23,7 +23,9 @@ Runtime Git operations can push code through an attached installation. Repositor
 Team installations (GitHub Apps connected for a Team) and the managed Gitea connection are Enterprise-only; Community installations have Personal installations only.
 :::
 
-1. Connect the GitHub identity that can access the repository or organization, then open Advanced → GitHub Apps. The Fibe username can differ from that GitHub identity.
+A self-hosted installation needs its own GitHub App first. If **Profile → Git connections** says "The GitHub App is not set up on this installation", an administrator registers one: see [Set up the GitHub App](/advanced/github-app-setup/).
+
+1. Connect the GitHub identity that can access the repository or organization, then open **Profile → Git connections**. The Fibe username can differ from that GitHub identity.
 2. Click **Install GitHub App**. GitHub asks which account or organization and which repos to grant.
 3. Pick repos. Return to Fibe; the installation is registered.
 
@@ -56,5 +58,6 @@ To recover, reinstall the App and grant the same repositories. Affected Reposito
 
 ## Related
 
+- [Set up the GitHub App](/advanced/github-app-setup/): register the installation's App (administrators).
 - [Repositories](/concepts/repositories/): what consumes installations.
 - [Tasks](/concepts/tasks/) (Enterprise): CI consumers.

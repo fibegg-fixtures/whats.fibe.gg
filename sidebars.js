@@ -34,6 +34,7 @@ const sidebars = {
         'advanced/security',
         'advanced/api-keys',
         'advanced/github-apps',
+        'advanced/github-app-setup',
         'advanced/agent-defaults',
         'advanced/features',
         'advanced/backup',
