@@ -1,48 +1,65 @@
-.wrap {
+/* 404: a calm centred statement with the search front and centre. */
+.band {
   display: flex;
-  align-items: center;
+  flex-direction: column;
   justify-content: center;
-  min-height: calc(100vh - var(--ifm-navbar-height) - 12rem);
-  padding: 4rem 1.25rem;
+  min-height: calc(100vh - var(--ifm-navbar-height) - 16rem);
+  padding-top: clamp(4rem, 10vw, 8rem);
 }
-.inner {
-  max-width: 640px;
-  text-align: center;
-}
-.eyebrow {
-  margin: 0 0 0.5rem;
-  color: var(--fibe-muted);
-  font-family: var(--font-mono);
-  font-size: 0.9rem;
-}
-.title {
-  margin: 0 0 0.75rem;
-  font-family: var(--font-display);
-  font-size: clamp(2rem, 5vw, 2.8rem);
-  letter-spacing: -0.03em;
-  color: var(--fibe-text);
+.band :global(.fx-headline) span {
+  display: block;
 }
 .lede {
-  margin: 0 0 1.75rem;
-  color: var(--fibe-muted);
-  font-size: 1.05rem;
+  max-width: 36rem;
 }
-.searchBox {
-  display: flex;
-  justify-content: center;
-  margin-bottom: 1.75rem;
+
+/* The site search, enlarged into a field. */
+.search {
+  position: relative;
+  max-width: 30rem;
+  margin: clamp(2.25rem, 5vw, 3rem) auto 0;
+  text-align: left;
 }
-.ctas {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.75rem;
-  margin-bottom: 1.5rem;
+.search :global(.navbar__search) {
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 0;
 }
-.cta {
-  min-width: 10rem;
+.search :global(.navbar__search-input),
+.search :global(.navbar__search-input):not(:focus),
+.search :global(.navbar__search-input):focus {
+  width: 100%;
+  height: 3.4rem;
+  padding: 0 4.5rem 0 3rem;
+  border: 1px solid var(--fx-hairline);
+  border-radius: 980px;
+  background-color: var(--fx-ground);
+  background-position: 1.15rem center;
+  background-size: 1.1rem 1.1rem;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.04);
+  font-size: 1.0625rem;
+  transition: border-color 0.2s var(--fx-ease), box-shadow 0.2s var(--fx-ease);
 }
+.search :global(.navbar__search-input):hover {
+  border-color: var(--fx-ink-3);
+}
+.search :global(.navbar__search-input):focus {
+  border-color: var(--fx-accent);
+  outline: none;
+  box-shadow: 0 0 0 4px rgb(79 70 229 / 0.16);
+}
+.search :global(.navbar__search-input)::placeholder {
+  color: var(--fx-ink-2);
+}
+
 .hint {
-  color: var(--fibe-muted);
-  font-size: 0.9rem;
+  max-width: 34rem;
+  margin: 2.5rem auto 0;
+  color: var(--fx-ink-2);
+  font-size: 0.875rem;
+  line-height: 1.55;
+}
+.hint a {
+  white-space: nowrap;
 }

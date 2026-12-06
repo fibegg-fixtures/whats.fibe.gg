@@ -1,0 +1,361 @@
+.demo {
+  max-width: 1080px;
+  margin: clamp(3rem, 7vw, 5rem) auto 0;
+  text-align: left;
+}
+
+.stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) 9.5rem minmax(0, 1fr);
+  align-items: center;
+}
+
+/* Compose file: the app's editor surface, set in the page's own grey. */
+.file {
+  border-radius: var(--fx-radius-media);
+  background: var(--fx-ground-alt);
+  overflow: hidden;
+}
+.fileBar {
+  display: flex;
+  align-items: center;
+  height: 2.6rem;
+  padding: 0 1.25rem;
+  border-bottom: 1px solid var(--fx-hairline-soft);
+}
+.fileName {
+  color: var(--fx-ink-2);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0;
+}
+.code {
+  margin: 0;
+  padding: 1.1rem 0 1.35rem;
+  border-radius: 0;
+  background: transparent;
+  font-size: 0.86rem;
+  line-height: 1.75;
+  white-space: pre;
+  overflow-x: auto;
+}
+.code code {
+  display: block;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--fx-ink);
+  font-size: inherit;
+}
+.line {
+  display: block;
+  padding: 0 1.25rem;
+}
+.value {
+  color: var(--fx-ink-2);
+}
+.label {
+  position: relative;
+  color: var(--fx-ink);
+  text-decoration: none;
+  animation: labelLight 0.6s var(--fx-ease) both;
+  animation-delay: calc(0.5s + var(--i) * 0.4s);
+}
+.label:hover {
+  color: var(--fx-ink);
+  text-decoration: none;
+}
+.label:hover .labelKey {
+  text-decoration: underline;
+}
+.labelKey {
+  color: var(--fx-accent);
+  font-weight: 600;
+  text-underline-offset: 0.25em;
+}
+@keyframes labelLight {
+  from {
+    background-color: transparent;
+  }
+  to {
+    background-color: var(--fx-accent-tint);
+  }
+}
+
+/* The launch line between the file and the Playground. */
+.launch {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+}
+.wire {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 50%;
+  height: 2px;
+  background: var(--fx-accent);
+  transform-origin: left center;
+  animation: wireDraw 0.5s var(--fx-ease) 1.7s both;
+}
+.wireAfter {
+  left: 50%;
+  animation-delay: 2.35s;
+}
+@keyframes wireDraw {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+.launchPill {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.45rem 0.85rem;
+  border-radius: 980px;
+  background: var(--fx-accent);
+  color: #ffffff;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  box-shadow: 0 0 0 6px var(--fx-ground);
+  animation: pillPress 0.45s var(--fx-ease) 2.1s both;
+}
+@keyframes pillPress {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(0.92);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* The Playground, as the application shows it. */
+.playground {
+  padding: 1.35rem 1.4rem 0.6rem;
+  border-radius: var(--fx-radius-media);
+  background: var(--fx-ground);
+  box-shadow: var(--fx-shadow-lift);
+}
+.pgHead {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--fx-hairline-soft);
+}
+.pgIcon {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 9px;
+  background: var(--fx-live-tint);
+  color: var(--fx-live);
+}
+.pgName {
+  color: var(--fx-ink);
+  font-size: 1.0625rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+.pgName:hover {
+  color: var(--fx-ink);
+}
+.status {
+  display: inline-grid;
+  margin-left: auto;
+}
+.state {
+  grid-area: 1 / 1;
+  display: inline-flex;
+  align-items: center;
+  justify-self: end;
+  gap: 0.4rem;
+  padding: 0.22rem 0.65rem;
+  border-radius: 980px;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.state i {
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 50%;
+  background: currentColor;
+}
+.pending {
+  background: var(--fx-ground-alt);
+  color: var(--fx-ink-2);
+  animation: stateOut 0.25s ease-out 2.85s both;
+}
+.busy {
+  background: var(--fx-busy-tint);
+  color: var(--fx-busy);
+  animation:
+    stateIn 0.25s ease-out 2.85s both,
+    stateOut 0.25s ease-out 4s forwards;
+}
+.busy i {
+  animation: blink 0.8s ease-in-out infinite;
+}
+.live {
+  background: var(--fx-live-tint);
+  color: var(--fx-live);
+  animation: stateIn 0.35s var(--fx-ease) 4s both;
+}
+@keyframes stateIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes stateOut {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+@keyframes blink {
+  50% {
+    opacity: 0.25;
+  }
+}
+
+.facts {
+  margin: 0;
+}
+.facts > div {
+  display: grid;
+  grid-template-columns: 3.5rem minmax(0, 1fr);
+  gap: 1rem;
+  padding: 0.7rem 0;
+  border-bottom: 1px solid var(--fx-hairline-soft);
+  font-size: 0.9375rem;
+}
+.facts > div:last-child {
+  border-bottom: 0;
+}
+.facts dt {
+  color: var(--fx-ink-2);
+  font-weight: 400;
+}
+.facts dd {
+  margin: 0;
+  min-width: 0;
+}
+.facts a {
+  color: var(--fx-ink);
+}
+.url {
+  display: grid;
+}
+.url > * {
+  grid-area: 1 / 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.urlWait {
+  color: var(--fx-ink-3);
+  animation: stateOut 0.25s ease-out 4s both;
+}
+.facts .urlLive {
+  color: var(--fx-accent);
+  animation: stateIn 0.4s var(--fx-ease) 4.1s both;
+}
+
+.caption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem 2rem;
+  margin-top: 1.5rem;
+  color: var(--fx-ink-2);
+  font-size: 0.875rem;
+}
+.caption code {
+  padding: 0.05rem 0.3rem;
+  font-size: 0.8125rem;
+}
+.captionActions {
+  display: inline-flex;
+  align-items: center;
+  gap: 1.5rem;
+}
+.captionActions :global(.fx-more) {
+  font-size: 0.875rem;
+}
+.replay {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--fx-ink-2);
+  font: inherit;
+  font-size: 0.875rem;
+  cursor: pointer;
+  transition: color 0.2s var(--fx-ease);
+}
+.replay:hover {
+  color: var(--fx-ink);
+}
+
+@media (max-width: 900px) {
+  .stage {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .launch {
+    height: 5.5rem;
+  }
+  .wire {
+    top: 0;
+    left: 50%;
+    width: 2px;
+    height: 50%;
+    transform-origin: center top;
+    animation-name: wireDrop;
+  }
+  .wireAfter {
+    top: 50%;
+    left: 50%;
+  }
+  .caption {
+    flex-direction: column;
+  }
+}
+@keyframes wireDrop {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+@media (max-width: 480px) {
+  .code {
+    font-size: 0.78rem;
+  }
+  .line {
+    padding: 0 1rem;
+  }
+}

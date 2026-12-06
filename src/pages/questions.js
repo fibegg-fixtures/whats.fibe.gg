@@ -16,6 +16,30 @@ const faqJsonLd = {
   })),
 };
 
+// A drawn plus that turns into a close mark when its answer opens.
+function PlusIcon() {
+  return (
+    <svg className={styles.plus} viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+      <path d="M8 2.5v11M2.5 8h11" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+function ArrowOut() {
+  return (
+    <svg viewBox="0 0 12 12" aria-hidden="true" focusable="false">
+      <path
+        d="M3.25 8.75 8.75 3.25M4.25 3.25h4.5v4.5"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
 export default function Questions() {
   return (
     <Layout
@@ -25,38 +49,48 @@ export default function Questions() {
       <Head>
         <script type="application/ld+json">{JSON.stringify(faqJsonLd)}</script>
       </Head>
-      <main className={styles.page}>
-        <header className={styles.hero}>
-          <div className={styles.container}>
-            <h1 className={styles.title}>Questions</h1>
-            <p className={styles.lede}>
+      <main>
+        <section className={`fx-band ${styles.band}`} aria-labelledby="faq-heading">
+          <div className={styles.wrap}>
+            <h1 id="faq-heading" className={`fx-display ${styles.title}`}>
+              Questions.
+            </h1>
+            <p className={`fx-lede ${styles.lede}`}>
               Short answers to what people ask most: what Fibe is, who it is for, how to start and where to get help.
             </p>
-          </div>
-        </header>
 
-        <section className={`${styles.container} ${styles.list}`} aria-labelledby="faq-heading">
-          <h2 id="faq-heading" className={styles.listHeading}>
-            Frequently asked questions
-          </h2>
-          {QUESTIONS.map(({q, a}, index) => (
-            <details key={q} className={styles.item} open={index === 0}>
-              <summary>{q}</summary>
-              <div className={styles.answerBody} dangerouslySetInnerHTML={{__html: a}} />
-            </details>
-          ))}
+            <div className={styles.list}>
+              {QUESTIONS.map(({q, a}, index) => (
+                <details key={q} className={styles.item} open={index === 0}>
+                  <summary className={styles.summary}>
+                    <h2 className={styles.question}>{q}</h2>
+                    <PlusIcon />
+                  </summary>
+                  <div className={styles.answer} dangerouslySetInnerHTML={{__html: a}} />
+                </details>
+              ))}
+            </div>
+          </div>
         </section>
 
-        <section className={`${styles.container} ${styles.contact}`}>
-          <h2>Still have a question?</h2>
-          <p>Write to support or open an issue.</p>
-          <div className={styles.contactCtas}>
-            <a className="button button--primary" href="mailto:support@fibe.gg">
-              Email support@fibe.gg
-            </a>
-            <a className="button button--secondary" href="https://github.com/fibegg" target="_blank" rel="noopener noreferrer">
-              Open an issue on GitHub
-            </a>
+        <section className={`fx-band ${styles.contactBand}`} aria-labelledby="contact-heading">
+          <div className="fx-wrap fx-wrap--narrow fx-center">
+            <h2 id="contact-heading" className="fx-title">
+              Still have a question?
+            </h2>
+            <p className={`fx-lede ${styles.contactLede}`}>
+              Write to support, or open an issue on GitHub for bugs and technical problems.
+            </p>
+            <div className="fx-actions">
+              <a className="button button--primary button--lg" href="mailto:support@fibe.gg">
+                Email support@fibe.gg
+              </a>
+              <a className={`fx-more ${styles.out}`} href="https://github.com/fibegg" target="_blank" rel="noopener noreferrer">
+                Open an issue on GitHub
+                <ArrowOut />
+                <span className="fx-sr-only"> (opens in a new tab)</span>
+              </a>
+            </div>
           </div>
         </section>
       </main>

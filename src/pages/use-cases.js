@@ -1,28 +1,116 @@
 import React, {useEffect} from 'react';
 import Layout from '@theme/Layout';
 import Link from '@docusaurus/Link';
+import MoreLink, {Chevron} from '@site/src/components/site/MoreLink';
 import styles from './use-cases.module.css';
 import {MARQUEE, WAY, MATRIX, MATRIX_EXTRA, PERSONAS, SOLUTIONS, PRINCIPLES, BUBBLES} from '@site/src/data/useCases';
 
-function Tile({tile}) {
+const BAND = {
+  light: 'fx-band',
+  alt: `fx-band fx-band--alt ${styles.onAlt}`,
+  dark: `fx-band fx-band--dark ${styles.onDark}`,
+};
+
+// Quadrants in reading order: domain experts on the top row, developers in the right column.
+const QUADRANTS = [
+  MATRIX.find((tile) => tile.domain && !tile.code),
+  MATRIX.find((tile) => tile.domain && tile.code),
+  MATRIX.find((tile) => !tile.domain && !tile.code),
+  MATRIX.find((tile) => !tile.domain && tile.code),
+];
+
+function AxisArrow({className}) {
   return (
-    <a href={`#p-${tile.id}`} className={styles.tile}>
-      <span className={styles.tileTag}>{tile.tag}</span>
-      <h3>{tile.title}</h3>
-      <p>{tile.sub}</p>
-    </a>
+    <svg className={className} viewBox="0 0 12 8" width="12" height="8" aria-hidden="true" focusable="false">
+      <path d="M1 7 6 1.5 11 7" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
   );
 }
 
-function Bullets({items}) {
+function BackgroundMatrix() {
   return (
-    <ul className={styles.bullets}>
-      {items.map(([strong, rest]) => (
-        <li key={strong}>
-          <strong>{strong}</strong> — {rest}
+    <div className={styles.chart}>
+      <span className={styles.yLabel} aria-hidden="true">
+        Domain expertise
+      </span>
+      <div className={styles.plot}>
+        <ul className={styles.quads} aria-label="Reasons by domain expertise and development experience">
+          {QUADRANTS.map((tile) => (
+            <li key={tile.id} className={styles.quad}>
+              <a href={`#p-${tile.id}`} className={styles.quadLink}>
+                <span className="fx-sr-only">{tile.position}: </span>
+                <h3 className={styles.linkTitle}>
+                  {tile.title}
+                  <Chevron className={styles.chevron} />
+                </h3>
+                <p>{tile.sub}</p>
+              </a>
+            </li>
+          ))}
+        </ul>
+        <AxisArrow className={styles.arrowUp} />
+        <AxisArrow className={styles.arrowRight} />
+      </div>
+      <span className={styles.xLabel} aria-hidden="true">
+        Development experience
+      </span>
+    </div>
+  );
+}
+
+function Persona({persona}) {
+  const headingId = `p-${persona.id}-heading`;
+  const heading = (
+    <h2 id={headingId} className={`fx-headline ${styles.personaTitle}`}>
+      {persona.title}
+      <span className="fx-quiet"> {persona.quiet}</span>
+    </h2>
+  );
+  const points = (
+    <ul className={styles.points}>
+      {persona.list.map(([term, text]) => (
+        <li key={term}>
+          <strong>{term}</strong>
+          <span>{text}</span>
         </li>
       ))}
     </ul>
+  );
+  const example = (
+    <>
+      <strong>{persona.example.action}</strong> {persona.example.text}
+    </>
+  );
+
+  return (
+    <section id={`p-${persona.id}`} className={`${BAND[persona.tone]} ${styles.anchor}`} aria-labelledby={headingId}>
+      <div className="fx-wrap">
+        {persona.media ? (
+          <div className={styles.split}>
+            <div>
+              {heading}
+              <p className={`fx-lede ${styles.personaLede}`}>{persona.lede}</p>
+              {points}
+            </div>
+            <figure className={styles.phone}>
+              <img src={persona.media.src} alt={persona.media.alt} width="460" height="1000" loading="lazy" decoding="async" />
+              <figcaption className={styles.caption}>{example}</figcaption>
+            </figure>
+          </div>
+        ) : (
+          <>
+            {heading}
+            <div className={styles.personaBody}>
+              <p className={`fx-lede ${styles.personaLede}`}>{persona.lede}</p>
+              {points}
+              <aside className={styles.example} aria-label={`Example: ${persona.example.action.replace(/\.$/, '')}`}>
+                <p>{example}</p>
+              </aside>
+            </div>
+          </>
+        )}
+      </div>
+    </section>
   );
 }
 
@@ -41,137 +129,155 @@ export default function UseCases() {
       title="Use cases"
       description="From people who have never written code to research labs and startup founders, Fibe is the missing workshop. Pick a path."
     >
-      <main className={styles.page}>
-        <header className={styles.hero}>
-          <div className={styles.container}>
-            <h1 className={styles.title}>
-              Everyone needs a smartphone.
-              <span className={styles.titleSub}>Many doubted it in 2007.</span>
-            </h1>
-            <p className={styles.lede}>
-              Everyone depends on software today. The internet created apps, smartphones put them in pockets, and
-              Fibe tailors them to exactly what is needed.
-            </p>
-            <p className={styles.way}>
-              <span className={styles.wayLabel}>The Fibe way:</span>{' '}
-              {WAY.map((step, index) => (
-                <React.Fragment key={step}>
-                  {index > 0 && <span aria-hidden="true"> → </span>}
-                  {step}
-                </React.Fragment>
-              ))}
-            </p>
-            <p className={styles.builds}>People use it for {MARQUEE.join(', ')}.</p>
-            <a className="button button--primary" href="#reasons">
+      <header className={`fx-band ${styles.hero}`}>
+        <div className="fx-wrap fx-center">
+          <h1 className={`fx-display ${styles.heroTitle}`}>
+            Software, made to measure.
+            <span className="fx-quiet"> For every kind of builder.</span>
+          </h1>
+          <p className="fx-lede">
+            Everyone depends on software. The internet created apps, smartphones put them in every pocket, and Fibe
+            tailors them to exactly what is needed.
+          </p>
+          <div className="fx-actions">
+            <a className="button button--primary button--lg" href="#reasons">
               Find the reasons
             </a>
+            <MoreLink to="/early-access/">Get early access</MoreLink>
           </div>
-        </header>
+        </div>
+      </header>
 
-        <section id="reasons" className={styles.section}>
-          <div className={styles.container}>
-            <div className={styles.sectionHead}>
-              <h2>Reasons depend on background</h2>
-              <p>Pick the quadrant that fits, or one of the paths below it.</p>
-            </div>
-            <div className={styles.matrixWrap}>
-              <span className={styles.axisY}>Domain expertise →</span>
-              <div className={styles.matrix}>
-                {[MATRIX[2], MATRIX[3], MATRIX[0], MATRIX[1]].map((tile) => (
-                  <Tile key={tile.id} tile={tile} />
-                ))}
-              </div>
-              <span className={styles.axisX}>Development experience →</span>
-            </div>
-            <div className={styles.extra}>
-              {MATRIX_EXTRA.map((tile) => (
-                <Tile key={tile.id} tile={tile} />
+      <main>
+        <section className="fx-band fx-band--alt" aria-labelledby="way-heading">
+          <div className="fx-wrap fx-center">
+            <h2 id="way-heading" className="fx-headline">
+              The Fibe way.
+              <span className="fx-quiet"> Three steps to any idea.</span>
+            </h2>
+            <ol className={styles.steps}>
+              {WAY.map(({step, note}, index) => (
+                <li key={step} className={styles.step}>
+                  {index > 0 && <Chevron className={styles.stepChevron} />}
+                  <span className={styles.stepName}>{step}</span>
+                  <span className={styles.stepNote}>{note}</span>
+                </li>
               ))}
+            </ol>
+            <p className={styles.builds}>
+              <strong>People use it for </strong>
+              {MARQUEE.slice(0, -1).join(', ')} and {MARQUEE[MARQUEE.length - 1]}.
+            </p>
+          </div>
+        </section>
+
+        <section id="reasons" className={`fx-band ${styles.anchor}`} aria-labelledby="reasons-heading">
+          <div className="fx-wrap">
+            <div className={styles.head}>
+              <h2 id="reasons-heading" className="fx-headline">
+                Different backgrounds.
+                <span className="fx-quiet"> Different reasons.</span>
+              </h2>
+              <p className="fx-lede">Find the quadrant that fits, or one of the three paths beside it.</p>
+            </div>
+            <div className={styles.reasons}>
+              <BackgroundMatrix />
+              <ul className={styles.paths} aria-label="More paths">
+                {MATRIX_EXTRA.map((tile) => (
+                  <li key={tile.id}>
+                    <a href={`#p-${tile.id}`} className={styles.pathLink}>
+                      <h3 className={styles.linkTitle}>
+                        {tile.title}
+                        <Chevron className={styles.chevron} />
+                      </h3>
+                      <p>
+                        <strong>{tile.who}</strong> {tile.sub}
+                      </p>
+                    </a>
+                  </li>
+                ))}
+              </ul>
             </div>
           </div>
         </section>
 
         {PERSONAS.map((persona) => (
-          <section key={persona.id} id={`p-${persona.id}`} className={styles.persona}>
-            <div className={`${styles.container} ${styles.personaInner}`}>
-              <div>
-                <p className={styles.personaMeta}>{persona.eyebrow}</p>
-                <h2 className={styles.personaTitle}>{persona.title}</h2>
-                <p className={styles.personaChip}>{persona.chip}</p>
-                {persona.lede.map((line) => (
-                  <p key={line} className={styles.personaLede}>
-                    {line}
-                  </p>
-                ))}
-                <Bullets items={persona.list} />
-              </div>
-              <aside className={styles.example}>
-                <p className={styles.exampleLabel}>Example · {persona.action}</p>
-                <h3>{persona.example.title}</h3>
-                <p>{persona.example.sub}</p>
-              </aside>
-            </div>
-          </section>
+          <Persona key={persona.id} persona={persona} />
         ))}
 
-        <section id="solutions" className={styles.section}>
-          <div className={styles.container}>
-            <div className={styles.sectionHead}>
-              <h2>Solutions</h2>
-              <p>From routine work to new ground.</p>
+        <section id="solutions" className={`fx-band fx-band--alt ${styles.onAlt} ${styles.anchor}`} aria-labelledby="solutions-heading">
+          <div className="fx-wrap">
+            <div className={styles.head}>
+              <h2 id="solutions-heading" className="fx-headline">
+                Solutions.
+                <span className="fx-quiet"> From routine work to new ground.</span>
+              </h2>
             </div>
-            <div className={styles.grid}>
+            <ol className={styles.index}>
               {SOLUTIONS.map((solution) => (
-                <article key={solution.title} className={styles.panel}>
+                <li key={solution.title}>
                   <h3>{solution.title}</h3>
                   <p>{solution.desc}</p>
-                </article>
+                </li>
               ))}
-            </div>
+            </ol>
           </div>
         </section>
 
-        <section id="principles" className={styles.section}>
-          <div className={styles.container}>
-            <div className={styles.sectionHead}>
-              <h2>Principles</h2>
-              <p>Every reason has a principle behind it.</p>
+        <div className="fx-band">
+          <section id="principles" className={`fx-wrap ${styles.anchor} ${styles.principlesBlock}`} aria-labelledby="principles-heading">
+            <div className={styles.head}>
+              <h2 id="principles-heading" className="fx-headline">
+                Principles.
+                <span className="fx-quiet"> Behind every reason.</span>
+              </h2>
             </div>
             <div className={styles.principles}>
               {PRINCIPLES.map((principle) => (
-                <article key={principle.title} className={styles.panel}>
-                  <h3>{principle.title}</h3>
-                  <p className={styles.principleKicker}>{principle.kicker}</p>
-                  <Bullets items={principle.list} />
+                <article key={principle.title} className={styles.principle}>
+                  <h3>
+                    {principle.title}
+                    <span className="fx-quiet"> {principle.kicker}</span>
+                  </h3>
+                  <ul>
+                    {principle.list.map(([lead, rest]) => (
+                      <li key={lead}>
+                        <strong>{lead}</strong>
+                        {rest}
+                      </li>
+                    ))}
+                  </ul>
                 </article>
               ))}
             </div>
-          </div>
-        </section>
+          </section>
 
-        <section className={styles.close}>
-          <div className={styles.container}>
-            <h2>Practice or theory</h2>
-            <p>Spin up a real application, or read how Fibe works under the hood.</p>
-            <div className={styles.closeCtas}>
-              <Link className="button button--primary" to="/early-access/">
-                Get early access
-              </Link>
-              <Link className="button button--secondary" to="/community/">
-                Read the guide
-              </Link>
+          <section className={`fx-wrap ${styles.close}`} aria-labelledby="close-heading">
+            <div className={styles.closeLead}>
+              <h2 id="close-heading" className="fx-title">
+                Practice or theory.
+              </h2>
+              <p>Spin up a real application, or read how Fibe works under the hood.</p>
+              <div className="fx-actions">
+                <Link className="button button--primary" to="/early-access/">
+                  Get early access
+                </Link>
+                <MoreLink to="/community/">Read the guide</MoreLink>
+              </div>
             </div>
-            <p className={styles.concepts}>
-              Concepts:{' '}
-              {BUBBLES.map((bubble, index) => (
-                <React.Fragment key={bubble.label}>
-                  {index > 0 && ' · '}
-                  <Link to={bubble.href}>{bubble.label}</Link>
-                </React.Fragment>
-              ))}
-            </p>
-          </div>
-        </section>
+            <div className={styles.closeConcepts}>
+              <h3 id="concepts-heading">Concepts</h3>
+              <p>The building blocks behind every path.</p>
+              <ul className={styles.concepts} aria-labelledby="concepts-heading">
+                {BUBBLES.map((bubble) => (
+                  <li key={bubble.label}>
+                    <Link to={bubble.href}>{bubble.label}</Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </section>
+        </div>
       </main>
     </Layout>
   );

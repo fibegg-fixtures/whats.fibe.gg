@@ -7,48 +7,26 @@
   (icon-192.png), base64-encoded, before resvg renders the PNG. This
   way the OG card always uses the actual Fibe brand mark without
   committing megabytes of base64 into source control.
+
+  The card follows the site: white ground, the two-line statement in ink and
+  secondary grey, one indigo mark of punctuation, no gradients.
 -->
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630">
-  <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#ffffff"/>
-      <stop offset="100%" stop-color="#eeedff"/>
-    </linearGradient>
-    <radialGradient id="glow" cx="20%" cy="0%" r="80%">
-      <stop offset="0%" stop-color="#4f46e5" stop-opacity="0.14"/>
-      <stop offset="60%" stop-color="#4f46e5" stop-opacity="0.04"/>
-      <stop offset="100%" stop-color="#4f46e5" stop-opacity="0"/>
-    </radialGradient>
-    <linearGradient id="bottomBar" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0%" stop-color="#4f46e5"/>
-      <stop offset="100%" stop-color="#4338ca"/>
-    </linearGradient>
-  </defs>
+  <rect width="1200" height="630" fill="#ffffff"/>
 
-  <rect width="1200" height="630" fill="url(#bg)"/>
-  <rect width="1200" height="630" fill="url(#glow)"/>
-
-  <image x="80" y="80" width="120" height="120"
+  <image x="88" y="84" width="72" height="72"
          href="data:image/png;base64,__ICON_BASE64__"/>
 
-  <text x="220" y="170"
-        font-family="Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif"
-        font-size="68" font-weight="700" fill="#20242e">Fibe</text>
+  <g font-family="Inter, 'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', sans-serif" font-weight="600" font-size="104" letter-spacing="-3">
+    <text x="84" y="322" fill="#1d1d1f">Compose in.</text>
+    <text x="84" y="432" fill="#6e6e73">Playground out.</text>
+  </g>
 
-  <text x="80" y="320"
-        font-family="Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif"
-        font-size="70" font-weight="700" fill="#20242e">Community &amp; Enterprise guide</text>
+  <text x="88" y="540"
+        font-family="Inter, 'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', sans-serif"
+        font-size="30" font-weight="400" fill="#6e6e73">The Fibe guide for Community and Enterprise</text>
 
-  <text x="80" y="400"
-        font-family="Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif"
-        font-size="32" font-weight="400" fill="#5e6676">Docker environments, AI Agents,</text>
-  <text x="80" y="442"
-        font-family="Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif"
-        font-size="32" font-weight="400" fill="#5e6676">and reusable templates.</text>
-
-  <text x="80" y="570"
-        font-family="ui-monospace, 'SF Mono', Menlo, monospace"
-        font-size="22" font-weight="400" fill="#5e6676">whats.fibe.gg</text>
-
-  <rect x="0" y="622" width="1200" height="8" fill="url(#bottomBar)"/>
+  <text x="1112" y="540" text-anchor="end"
+        font-family="Inter, 'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', sans-serif"
+        font-size="30" font-weight="400" fill="#4f46e5">whats.fibe.gg</text>
 </svg>

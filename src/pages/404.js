@@ -3,6 +3,7 @@ import Layout from '@theme/Layout';
 import Link from '@docusaurus/Link';
 import SearchBar from '@theme/SearchBar';
 import Head from '@docusaurus/Head';
+import MoreLink from '@site/src/components/site/MoreLink';
 import styles from './404.module.css';
 
 export default function NotFound() {
@@ -11,37 +12,31 @@ export default function NotFound() {
       <Head>
         <meta name="robots" content="noindex, nofollow" />
       </Head>
-      <main className={styles.wrap}>
-        <div className={styles.inner}>
-          <p className={styles.eyebrow}>404</p>
-          <h1 className={styles.title}>That page isn't here.</h1>
-          <p className={styles.lede}>
-            The link is broken, the URL was mistyped, or the page has moved.
-            Try the search, or jump to one of the entry points below.
+      <main className={`fx-band ${styles.band}`}>
+        <div className="fx-wrap fx-wrap--narrow fx-center">
+          <h1 className="fx-headline">
+            That page isn’t here.
+            <span className="fx-quiet"> The guide still is.</span>
+          </h1>
+          <p className={`fx-lede ${styles.lede}`}>
+            Error 404. The link is broken, the address was mistyped, or the page has moved. Search the guide, or start
+            from one of the entry points below.
           </p>
 
-          <div className={styles.searchBox} role="search" aria-label="Search the docs">
+          <div className={styles.search} role="search" aria-label="Search the docs">
             <SearchBar />
           </div>
 
-          <div className={styles.ctas}>
-            <Link className={`button button--primary button--lg ${styles.cta}`} to="/community/">
-              Community guide
-            </Link>
-            <Link className={`button button--secondary button--lg ${styles.cta}`} to="/enterprise/">
-              Enterprise guide
-            </Link>
-            <Link className={`button button--secondary button--lg ${styles.cta}`} to="/sdk/intro/">
-              SDK &amp; CLI
-            </Link>
+          <div className="fx-actions">
+            <MoreLink to="/community/">Community guide</MoreLink>
+            <MoreLink to="/enterprise/">Enterprise guide</MoreLink>
+            <MoreLink to="/sdk/intro/">SDK &amp; CLI</MoreLink>
           </div>
 
           <p className={styles.hint}>
             Looking for a specific skill or tool? The full index lives at{' '}
-            <Link to="/reference/intro/">/reference/intro/</Link>{' '}
-            or{' '}
-            <a href="/llm-skills.txt">/llm-skills.txt</a>{' '}
-            for the machine-readable version.
+            <Link to="/reference/intro/">/reference/intro/</Link>, or at <a href="/llm-skills.txt">/llm-skills.txt</a> for
+            the machine-readable version.
           </p>
         </div>
       </main>

@@ -1,0 +1,261 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-06T00:00:00Z",
+  "title": "Design System: whats.fibe.gg",
+  "extensions": {
+    "colorMeta": {
+      "accent": {
+        "role": "primary",
+        "displayName": "Fibe Indigo",
+        "canonical": "#4f46e5",
+        "tonalRamp": [
+          "oklch(15% 0.02 277)",
+          "oklch(28% 0.2 277)",
+          "oklch(40% 0.2 277)",
+          "oklch(52% 0.2 277)",
+          "oklch(64% 0.2 277)",
+          "oklch(76% 0.2 277)",
+          "oklch(86% 0.2 277)",
+          "oklch(95% 0.02 277)"
+        ]
+      },
+      "ground-alt": {
+        "role": "neutral",
+        "displayName": "Soft Grey Band",
+        "canonical": "#f5f5f7",
+        "tonalRamp": [
+          "oklch(15% 0.02 285)",
+          "oklch(28% 0.01 285)",
+          "oklch(40% 0.01 285)",
+          "oklch(52% 0.01 285)",
+          "oklch(64% 0.01 285)",
+          "oklch(76% 0.01 285)",
+          "oklch(86% 0.01 285)",
+          "oklch(95% 0.02 285)"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Near-Black Ink",
+        "canonical": "#1d1d1f",
+        "tonalRamp": [
+          "oklch(15% 0.02 285)",
+          "oklch(28% 0.01 285)",
+          "oklch(40% 0.01 285)",
+          "oklch(52% 0.01 285)",
+          "oklch(64% 0.01 285)",
+          "oklch(76% 0.01 285)",
+          "oklch(86% 0.01 285)",
+          "oklch(95% 0.02 285)"
+        ]
+      },
+      "live": {
+        "role": "tertiary",
+        "displayName": "Running Green",
+        "canonical": "#1f8a4c",
+        "tonalRamp": [
+          "oklch(15% 0.02 155)",
+          "oklch(28% 0.13 155)",
+          "oklch(40% 0.13 155)",
+          "oklch(52% 0.13 155)",
+          "oklch(64% 0.13 155)",
+          "oklch(76% 0.13 155)",
+          "oklch(86% 0.13 155)",
+          "oklch(95% 0.02 155)"
+        ]
+      },
+      "busy": {
+        "role": "tertiary",
+        "displayName": "In-Progress Amber",
+        "canonical": "#9a6700",
+        "tonalRamp": [
+          "oklch(15% 0.02 80)",
+          "oklch(28% 0.12 80)",
+          "oklch(40% 0.12 80)",
+          "oklch(52% 0.12 80)",
+          "oklch(64% 0.12 80)",
+          "oklch(76% 0.12 80)",
+          "oklch(86% 0.12 80)",
+          "oklch(95% 0.02 80)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "The hero statement, two lines."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "One per band."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Step names and sub-statements."
+      },
+      "lede": {
+        "displayName": "Lede",
+        "purpose": "One sentence under a statement."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Guide and item text."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "File names and code."
+      }
+    },
+    "shadows": [
+      {
+        "name": "media",
+        "value": "0 1px 2px rgb(0 0 0 / 0.06), 0 14px 36px -14px rgb(0 0 0 / 0.24)",
+        "purpose": "Screenshots and figures."
+      },
+      {
+        "name": "lift",
+        "value": "0 2px 4px rgb(0 0 0 / 0.06), 0 24px 48px -18px rgb(0 0 0 / 0.28)",
+        "purpose": "The Playground panel and search sheet."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease",
+        "value": "cubic-bezier(0.22, 1, 0.36, 1)",
+        "purpose": "All hover, reveal and state transitions; 0.2s to 0.6s."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "wide",
+        "value": "996px"
+      },
+      {
+        "name": "stack",
+        "value": "900px"
+      },
+      {
+        "name": "tablet",
+        "value": "768px"
+      },
+      {
+        "name": "phone",
+        "value": "640px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Indigo pill for the main action.",
+      "html": "<a class=\"ds-btn\" href=\"#\">Read the guide</a>",
+      "css": ".ds-btn{display:inline-block;padding:.7rem 1.4rem;border-radius:980px;background:var(--fx-accent,#4f46e5);color:#fff;font:400 1rem/1.2 -apple-system,'Inter Variable',sans-serif;letter-spacing:-.01em;text-decoration:none;transition:background .2s cubic-bezier(.22,1,.36,1)}.ds-btn:hover{background:var(--fx-accent-hover,#4338ca)}.ds-btn:focus-visible{outline:2px solid #4f46e5;outline-offset:3px}"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Indigo outline pill.",
+      "html": "<a class=\"ds-btn-2\" href=\"#\">Compare editions</a>",
+      "css": ".ds-btn-2{display:inline-block;padding:.7rem 1.4rem;border:1px solid #4f46e5;border-radius:980px;color:#4f46e5;font:400 1rem/1.2 -apple-system,'Inter Variable',sans-serif;text-decoration:none;transition:background .2s,color .2s}.ds-btn-2:hover{background:#4f46e5;color:#fff}.ds-btn-2:focus-visible{outline:2px solid #4f46e5;outline-offset:3px}"
+    },
+    {
+      "name": "Chevron Link",
+      "kind": "custom",
+      "refersTo": "",
+      "description": "Text action ending in a drawn chevron.",
+      "html": "<a class=\"ds-more\" href=\"#\">Get early access <svg viewBox=\"0 0 8 14\" aria-hidden=\"true\"><path d=\"M1.5 1.5 6.5 7l-5 5.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg></a>",
+      "css": ".ds-more{display:inline-flex;align-items:center;gap:.15em;color:#4f46e5;font:400 1rem -apple-system,'Inter Variable',sans-serif;text-decoration:none}.ds-more:hover{text-decoration:underline}.ds-more svg{width:.62em;height:.62em;transition:transform .25s cubic-bezier(.22,1,.36,1)}.ds-more:hover svg{transform:translateX(2px)}"
+    },
+    {
+      "name": "Email Field",
+      "kind": "input",
+      "refersTo": "field-pill",
+      "description": "Pill field with the button inside it.",
+      "html": "<div class=\"ds-field\"><input placeholder=\"Email\" aria-label=\"Email\"><button>Subscribe</button></div>",
+      "css": ".ds-field{display:flex;align-items:center;gap:.5rem;height:3.75rem;padding:.375rem .375rem .375rem 1.6rem;border:1px solid #d2d2d7;border-radius:980px;background:#fff;transition:border-color .2s,box-shadow .2s}.ds-field:focus-within{border-color:#4f46e5;box-shadow:0 0 0 4px rgb(79 70 229/.16)}.ds-field input{flex:1;min-width:0;border:0;outline:0;background:transparent;font:1.0625rem -apple-system,'Inter Variable',sans-serif;color:#1d1d1f}.ds-field button{height:100%;padding:0 1.4rem;border:0;border-radius:980px;background:#4f46e5;color:#fff;font:400 .9375rem -apple-system,sans-serif}"
+    },
+    {
+      "name": "Status Pill",
+      "kind": "chip",
+      "refersTo": "state-live",
+      "description": "Tinted pill with a dot that prints state.",
+      "html": "<span class=\"ds-state ds-live\"><i></i>Running</span> <span class=\"ds-state ds-busy\"><i></i>In progress</span>",
+      "css": ".ds-state{display:inline-flex;align-items:center;gap:.4rem;padding:.22rem .65rem;border-radius:980px;font:500 .8125rem -apple-system,sans-serif}.ds-state i{width:.45rem;height:.45rem;border-radius:50%;background:currentColor}.ds-live{background:#e6f4ec;color:#1f8a4c}.ds-busy{background:#fdf3d7;color:#9a6700}.ds-busy i{animation:ds-b .8s ease-in-out infinite}@keyframes ds-b{50%{opacity:.25}}"
+    },
+    {
+      "name": "Navigation Bar",
+      "kind": "nav",
+      "refersTo": "",
+      "description": "Thin translucent bar with an indigo CTA pill.",
+      "html": "<nav class=\"ds-nav\"><b>Fibe<span>.</span></b><a href=\"#\">Use cases</a><a href=\"#\">Guide</a><a class=\"ds-cta\" href=\"#\">fibe.gg</a></nav>",
+      "css": ".ds-nav{display:flex;align-items:center;gap:1.1rem;height:3.25rem;padding:0 1.5rem;background:rgb(255 255 255/.78);border-bottom:1px solid rgb(0 0 0/.08);font:400 .82rem -apple-system,sans-serif}.ds-nav b{font-size:1.1875rem;font-weight:600;letter-spacing:-.03em;margin-right:auto;color:#1d1d1f}.ds-nav b span{color:#4f46e5}.ds-nav a{color:rgb(29 29 31/.82);text-decoration:none}.ds-nav a:hover{color:#1d1d1f}.ds-cta{padding:.3rem .85rem;border-radius:980px;background:#4f46e5;color:#fff!important;font-weight:500}"
+    },
+    {
+      "name": "Compose File Panel",
+      "kind": "custom",
+      "refersTo": "file-panel",
+      "description": "Grey editor surface with indigo fibe.gg labels.",
+      "html": "<div class=\"ds-file\"><div class=\"ds-bar\">compose.yml</div><pre><code><span class=\"ds-k\">x-fibe.gg</span>: <span class=\"ds-v\">true</span></code></pre></div>",
+      "css": ".ds-file{border-radius:18px;background:#f5f5f7;overflow:hidden}.ds-bar{height:2.6rem;display:flex;align-items:center;padding:0 1.25rem;border-bottom:1px solid #e8e8ed;color:#6e6e73;font:.75rem ui-monospace,Menlo,monospace}.ds-file pre{margin:0;padding:1.1rem 1.25rem;font:.86rem/1.75 ui-monospace,Menlo,monospace;color:#1d1d1f}.ds-k{color:#4f46e5;font-weight:600}.ds-v{color:#6e6e73}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Platform Statement",
+    "overview": "One declarative sentence per screen, set huge, with the product's own artifact beside it as proof. The world was pinned by the owner as Apple-like: simple yet elegant. Full-bleed white and soft-grey bands alternate; each page has at most one black band, for its Agent or device moment, and the home page has one rounded black product tile for the apps. Text sections have no boxes or rules around them; structure is the only ornament, and every artifact part links to its guide line.",
+    "keyCharacteristics": [
+      "Typographic statement first; imagery is real product screenshots in 18px frames.",
+      "A single light: Fibe indigo, only for actions, links and live state.",
+      "Pills for actions, chevron text links for \"read more\".",
+      "Light only; dark exists only as one band per page and the home page's app tile.",
+      "Copy is third person; product terms are fixed."
+    ],
+    "rules": [
+      {
+        "name": "The One Light Rule",
+        "body": "Indigo is the only chromatic accent outside state colors. If a thing is not an action, a link or live state, it is ink or grey.",
+        "section": "colors"
+      },
+      {
+        "name": "The State Prints Itself Rule",
+        "body": "Status is a tinted pill with its own dot, stepping pending, in progress, running; never a bare color.",
+        "section": "colors"
+      },
+      {
+        "name": "The Two-Line Rule",
+        "body": "A display statement breaks into two block lines; the second is secondary.",
+        "section": "typography"
+      },
+      {
+        "name": "The Balanced Rule",
+        "body": "Headings use text-wrap: balance, paragraphs pretty.",
+        "section": "typography"
+      },
+      {
+        "name": "The Band Rhythm Rule",
+        "body": "Alternate white and grey bands; at most one black band per page, for its Agent or device moment.",
+        "section": "layout"
+      },
+      {
+        "name": "The No Box Rule",
+        "body": "Sections are never wrapped in bordered or shadowed cards; hairlines separate rows, not containers.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do state one idea per band as a huge sentence and show the real artifact beside it.",
+      "Do build every new surface from --fx-* tokens and the fx-band, fx-display/headline/title/lede classes.",
+      "Do reuse --fx-ease for motion and honor prefers-reduced-motion.",
+      "Do keep every capability reachable and link artifact parts to their guide page.",
+      "Do show real screenshots; never invent logos, numbers or prices."
+    ],
+    "donts": [
+      "Don't add a second accent colour, gradients, or dark mode.",
+      "Don't wrap sections in bordered or shadowed cards, or return to edition cards with bullet lists over a grid of icon cards.",
+      "Don't use hard offset shadows or rectangular buttons.",
+      "Don't write \"you\", \"your\" or \"we\" in copy."
+    ]
+  }
+}

@@ -33,7 +33,7 @@ const config = {
     {tagName: 'link', attributes: {rel: 'icon', type: 'image/png', sizes: '192x192', href: '/img/icon-192.png'}},
     {tagName: 'link', attributes: {rel: 'icon', type: 'image/png', sizes: '512x512', href: '/img/icon-512.png'}},
     {tagName: 'link', attributes: {rel: 'manifest', href: '/site.webmanifest'}},
-    {tagName: 'meta', attributes: {name: 'theme-color', content: '#f6f7fa'}},
+    {tagName: 'meta', attributes: {name: 'theme-color', content: '#ffffff'}},
     {tagName: 'meta', attributes: {property: 'og:site_name', content: 'Fibe'}},
     {tagName: 'meta', attributes: {property: 'og:type', content: 'website'}},
     {tagName: 'meta', attributes: {name: 'twitter:card', content: 'summary_large_image'}},
@@ -130,7 +130,7 @@ const config = {
           {type: 'search', position: 'right'},
           {
             href: 'https://fibe.gg/',
-            label: 'fibe →',
+            label: 'Open fibe.gg',
             position: 'right',
             className: 'navbar__fibe-cta',
           },

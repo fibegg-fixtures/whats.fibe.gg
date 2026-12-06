@@ -1,260 +1,525 @@
-.page {
-  background: var(--fibe-app-bg);
-}
-.container {
-  max-width: 1200px;
-  margin: 0 auto;
-}
-.hero {
-  padding: 3.5rem 1.25rem 3rem;
-  border-bottom: 1px solid var(--fibe-border);
-  background: var(--fibe-surface);
-}
-.title {
-  max-width: 820px;
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: clamp(2.1rem, 4vw, 2.9rem);
-  font-weight: 700;
-  letter-spacing: -0.03em;
-  line-height: 1.12;
-}
-.titleSub {
-  display: block;
-  color: var(--fibe-muted);
-}
-.lede {
-  max-width: 680px;
-  margin: 1rem 0 1.5rem;
-  color: var(--fibe-muted);
-  font-size: 1.1rem;
-}
-.way {
-  margin: 0 0 0.5rem;
-  font-weight: 600;
-}
-.wayLabel {
-  color: var(--fibe-muted);
-  font-weight: 500;
-}
-.builds {
-  max-width: 720px;
-  margin: 0 0 1.75rem;
-  color: var(--fibe-muted);
-  font-size: 0.95rem;
-}
-.section {
-  padding: 3.5rem 1.25rem;
-  border-bottom: 1px solid var(--fibe-border);
+/* Use cases: a story page in the shared fx world. Rules between list rows use --uc-rule so they
+   stay visible on every band ground. */
+.anchor {
   scroll-margin-top: var(--ifm-navbar-height);
 }
-.sectionHead {
-  max-width: 720px;
-  margin: 0 0 1.75rem;
+.onAlt {
+  --uc-rule: var(--fx-hairline);
+  --uc-aside: var(--fx-ground);
 }
-.sectionHead h2,
-.close h2 {
-  margin: 0 0 0.35rem;
-  font-family: var(--font-display);
-  font-size: 1.75rem;
-  letter-spacing: -0.02em;
+.onDark {
+  --uc-rule: var(--fx-hairline-dark);
+  --uc-aside: #1c1c1e;
 }
-.sectionHead p {
-  margin: 0;
-  color: var(--fibe-muted);
+
+/* Hero */
+.hero {
+  padding-top: clamp(3rem, 7vw, 5.5rem);
+  padding-bottom: clamp(4rem, 9vw, 7rem);
 }
-.matrixWrap {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  grid-template-rows: 1fr auto;
-  gap: 0.6rem;
-  max-width: 900px;
+.heroTitle span {
+  display: block;
 }
-.axisY {
-  writing-mode: vertical-rl;
-  transform: rotate(180deg);
-  align-self: center;
-  color: var(--fibe-muted);
-  font-size: 0.8rem;
-  font-weight: 500;
+
+.head {
+  max-width: 46rem;
 }
-.axisX {
-  grid-column: 2;
-  justify-self: center;
-  color: var(--fibe-muted);
-  font-size: 0.8rem;
-  font-weight: 500;
-}
-.matrix {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.75rem;
-}
-.extra {
+
+/* The Fibe way: three large steps joined by drawn chevrons. */
+.steps {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.75rem;
-  margin-top: 1rem;
+  gap: 0 clamp(2rem, 5vw, 4.5rem);
+  max-width: 62rem;
+  margin: clamp(3rem, 6vw, 4.5rem) auto 0;
+  padding: 0;
+  list-style: none;
 }
-.tile {
-  display: block;
-  padding: 1.1rem 1.2rem;
-  border: 1px solid var(--fibe-border);
-  border-radius: var(--fibe-radius);
-  background: var(--fibe-surface);
-  box-shadow: var(--fibe-shadow-card);
-  color: var(--fibe-text);
-  transition: border-color 0.15s;
+.step {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
 }
-.tile:hover {
-  border-color: var(--fibe-field-border);
-  color: var(--fibe-text);
-  text-decoration: none;
+.stepName {
+  font-size: var(--fx-title);
+  font-weight: 600;
+  letter-spacing: -0.022em;
+  line-height: 1.12;
 }
-.tileTag {
-  color: var(--fibe-muted);
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
+.stepNote {
+  max-width: 17rem;
+  color: var(--fx-ink-2);
+  font-size: 1.0625rem;
+  line-height: 1.45;
 }
-.tile h3 {
-  margin: 0.35rem 0 0.3rem;
-  font-family: var(--font-display);
-  font-size: 1.08rem;
-  letter-spacing: -0.01em;
+.stepChevron {
+  position: absolute;
+  top: calc(var(--fx-title) * 0.56);
+  left: calc(-0.5 * clamp(2rem, 5vw, 4.5rem));
+  width: 0.75rem;
+  height: 1.3rem;
+  color: var(--fx-ink-3);
+  transform: translate(-50%, -50%);
 }
-.tile p {
-  margin: 0;
-  color: var(--fibe-muted);
-  font-size: 0.93rem;
-}
-.persona {
-  padding: 3.5rem 1.25rem;
-  border-bottom: 1px solid var(--fibe-border);
-  background: var(--fibe-surface);
-  scroll-margin-top: var(--ifm-navbar-height);
-}
-.personaInner {
-  display: grid;
-  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
-  gap: 3rem;
-  align-items: start;
-}
-.personaMeta {
-  margin: 0 0 0.35rem;
-  color: var(--fibe-muted);
-  font-size: 0.9rem;
-  font-weight: 500;
-}
-.personaTitle {
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: 1.75rem;
-  letter-spacing: -0.02em;
-}
-.personaChip {
-  margin: 0.25rem 0 1rem;
-  color: var(--fibe-primary);
-  font-weight: 500;
-}
-.personaLede {
-  color: var(--fibe-muted);
-}
-.bullets {
-  margin: 0.75rem 0 0;
-  padding-left: 1.15rem;
-}
-.bullets li {
-  margin: 0.4rem 0;
+.builds {
+  max-width: 50rem;
+  margin: clamp(3.5rem, 7vw, 5rem) auto 0;
+  padding-top: clamp(2.25rem, 4vw, 3rem);
+  border-top: 1px solid var(--fx-hairline);
+  color: var(--fx-ink-2);
+  font-size: 1.1875rem;
+  letter-spacing: -0.015em;
   line-height: 1.55;
 }
-.example {
-  padding: 1.25rem;
-  border: 1px solid var(--fibe-border);
-  border-radius: var(--fibe-radius);
-  background: var(--fibe-surface-2);
+.builds strong {
+  color: var(--fx-ink);
+  font-weight: 600;
 }
-.exampleLabel {
-  margin: 0 0 0.6rem;
-  color: var(--fibe-muted);
-  font-size: 0.85rem;
-  font-weight: 500;
-}
-.example h3 {
-  margin: 0 0 0.35rem;
-  font-size: 1.05rem;
-}
-.example p:last-child {
-  margin: 0;
-  color: var(--fibe-muted);
-  font-size: 0.93rem;
-}
-.grid {
+
+/* Reasons: the 2x2 background matrix with the three extra paths beside it. */
+.reasons {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-  gap: 0.75rem;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(2.5rem, 5vw, 5rem);
+  margin-top: clamp(3rem, 6vw, 4.5rem);
 }
+.chart {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  column-gap: 0.9rem;
+  row-gap: 0.85rem;
+}
+.yLabel,
+.xLabel {
+  color: var(--fx-ink-2);
+  font-size: 0.875rem;
+  letter-spacing: -0.005em;
+  white-space: nowrap;
+}
+.yLabel {
+  grid-column: 1;
+  grid-row: 1;
+  align-self: start;
+  padding-bottom: 0.25rem;
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+}
+.xLabel {
+  grid-column: 2;
+  grid-row: 2;
+  justify-self: end;
+  padding-right: 0.25rem;
+}
+.plot {
+  position: relative;
+  grid-column: 2;
+  grid-row: 1;
+}
+/* The axes: a vertical line on the left, a horizontal one along the bottom. */
+.plot::before,
+.plot::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  background: var(--fx-ink-2);
+}
+.plot::before {
+  top: 0;
+  width: 1.5px;
+}
+.plot::after {
+  right: 0;
+  height: 1.5px;
+}
+.arrowUp,
+.arrowRight {
+  position: absolute;
+  color: var(--fx-ink-2);
+}
+.arrowUp {
+  top: -1px;
+  left: -5.25px;
+}
+.arrowRight {
+  right: -3px;
+  bottom: -3.25px;
+  transform: rotate(90deg);
+}
+.quads {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.quad {
+  display: flex;
+}
+.quad:nth-child(-n + 2) {
+  border-bottom: 1px solid var(--fx-hairline);
+}
+.quad:nth-child(odd) {
+  border-right: 1px solid var(--fx-hairline);
+}
+.quadLink {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-height: 13.5rem;
+  padding: clamp(1.75rem, 3vw, 2.5rem) clamp(1.5rem, 2.6vw, 2.25rem);
+  color: var(--fx-ink);
+  transition: background 0.25s var(--fx-ease);
+}
+.quadLink:hover {
+  background: var(--fx-ground-alt);
+  color: var(--fx-ink);
+  text-decoration: none;
+}
+.quadLink p,
+.pathLink p {
+  margin: 0;
+  color: var(--fx-ink-2);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+.linkTitle {
+  margin: 0;
+  font-size: 1.3125rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+  transition: color 0.2s var(--fx-ease);
+}
+.chevron {
+  display: inline-block;
+  width: 0.5em;
+  height: 0.5em;
+  margin-left: 0.4em;
+  color: var(--fx-accent);
+  vertical-align: 0.05em;
+  transition: transform 0.25s var(--fx-ease);
+}
+.quadLink:hover .linkTitle,
+.pathLink:hover .linkTitle {
+  color: var(--fx-accent);
+}
+.quadLink:hover .chevron,
+.pathLink:hover .chevron {
+  transform: translateX(3px);
+}
+.paths {
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--fx-hairline);
+  list-style: none;
+}
+.paths li {
+  border-bottom: 1px solid var(--fx-hairline-soft);
+}
+.pathLink {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  padding: 1.5rem 0 1.6rem;
+  color: var(--fx-ink);
+}
+.pathLink:hover {
+  color: var(--fx-ink);
+  text-decoration: none;
+}
+.pathLink .linkTitle {
+  font-size: 1.1875rem;
+}
+.pathLink strong {
+  color: var(--fx-ink);
+  font-weight: 600;
+}
+
+/* Persona bands */
+.personaTitle {
+  max-width: 16em;
+}
+.personaBody {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  grid-template-areas:
+    'lede points'
+    'example points';
+  grid-template-rows: auto 1fr;
+  gap: 0 clamp(2.5rem, 6vw, 6rem);
+  margin-top: clamp(2.5rem, 5vw, 3.75rem);
+}
+.personaBody .personaLede {
+  grid-area: lede;
+  margin: 0;
+}
+.personaBody .points {
+  grid-area: points;
+}
+.points {
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--uc-rule, var(--fx-hairline));
+  list-style: none;
+}
+.points li {
+  padding: 1.15rem 0 1.25rem;
+  border-bottom: 1px solid var(--uc-rule, var(--fx-hairline-soft));
+}
+.points strong {
+  display: block;
+  color: var(--fx-ink);
+  font-size: 1.1875rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.3;
+}
+.points span {
+  display: block;
+  margin-top: 0.3rem;
+  color: var(--fx-ink-2);
+  font-size: 1rem;
+  line-height: 1.5;
+}
+.example {
+  grid-area: example;
+  align-self: start;
+  margin-top: 2.5rem;
+  padding: 1.5rem 1.75rem;
+  border-radius: var(--fx-radius-media);
+  background: var(--uc-aside, var(--fx-ground-alt));
+}
+.example p,
+.caption {
+  margin: 0;
+  color: var(--fx-ink-2);
+  font-size: 1.0625rem;
+  letter-spacing: -0.012em;
+  line-height: 1.5;
+}
+.example strong,
+.caption strong {
+  color: var(--fx-ink);
+  font-weight: 600;
+}
+
+/* The persona with a phone: statement on the left, the screen on the right. */
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  align-items: center;
+  gap: clamp(2.5rem, 6vw, 6rem);
+}
+.split .personaLede {
+  max-width: 34rem;
+  margin-bottom: clamp(2rem, 4vw, 2.75rem);
+}
+.phone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 0;
+}
+.phone img {
+  display: block;
+  width: min(100%, 17rem);
+  height: auto;
+  border: 7px solid #2c2c2e;
+  border-radius: 2.4rem;
+  background: #1c1c1e;
+  box-shadow: var(--fx-shadow-lift);
+}
+.caption {
+  max-width: 22rem;
+  margin-top: 1.75rem;
+  font-size: 0.9375rem;
+  text-align: center;
+}
+
+/* Solutions: a two-column index, read down each column. */
+.index {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(5, auto);
+  grid-auto-flow: column;
+  column-gap: clamp(2.5rem, 6vw, 6rem);
+  margin: clamp(3rem, 6vw, 4.5rem) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.index li {
+  padding: 1.35rem 0 1.45rem;
+  border-top: 1px solid var(--uc-rule, var(--fx-hairline));
+}
+.index h3 {
+  margin: 0;
+  font-size: 1.1875rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.3;
+}
+.index p {
+  max-width: 32rem;
+  margin: 0.35rem 0 0;
+  color: var(--fx-ink-2);
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+/* Principles: three columns of text. */
 .principles {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.75rem;
+  gap: clamp(2rem, 5vw, 4rem);
+  margin-top: clamp(3rem, 6vw, 4.5rem);
 }
-.panel {
-  padding: 1.2rem 1.3rem;
-  border: 1px solid var(--fibe-border);
-  border-radius: var(--fibe-radius);
-  background: var(--fibe-surface);
-  box-shadow: var(--fibe-shadow-card);
-}
-.panel h3 {
-  margin: 0 0 0.35rem;
-  font-family: var(--font-display);
-  font-size: 1.08rem;
-  letter-spacing: -0.01em;
-}
-.panel > p {
+.principle h3 {
   margin: 0;
-  color: var(--fibe-muted);
-  font-size: 0.95rem;
+  font-size: 1.5rem;
+  font-weight: 600;
+  letter-spacing: -0.022em;
+  line-height: 1.2;
 }
-.principleKicker {
-  color: var(--fibe-primary) !important;
-  font-weight: 500;
+.principle h3 span {
+  display: block;
 }
-.close {
-  padding: 3.5rem 1.25rem 4.5rem;
-  background: var(--fibe-surface);
+.principle ul {
+  margin: 1.5rem 0 0;
+  padding: 0;
+  list-style: none;
 }
-.close p {
-  max-width: 640px;
-  color: var(--fibe-muted);
+.principle li {
+  padding: 0.95rem 0 1rem;
+  border-top: 1px solid var(--fx-hairline-soft);
+  color: var(--fx-ink-2);
+  font-size: 1rem;
+  line-height: 1.5;
 }
-.closeCtas {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.6rem;
-  margin: 1.25rem 0 1.75rem;
-}
-.concepts {
-  font-size: 0.95rem;
+.principle li strong {
+  color: var(--fx-ink);
+  font-weight: 600;
 }
 
-@media (max-width: 900px) {
-  .personaInner,
-  .principles,
-  .extra {
-    grid-template-columns: 1fr;
-    gap: 1.5rem;
+/* Close: matches the home page close, with the concept index in place of two pointers. */
+.principlesBlock {
+  padding-bottom: clamp(4rem, 8vw, 6.5rem);
+}
+.close {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 2fr);
+  gap: clamp(2rem, 5vw, 4rem);
+  padding-top: clamp(2.5rem, 5vw, 3.5rem);
+  border-top: 1px solid var(--fx-hairline-soft);
+}
+.closeLead p,
+.closeConcepts p {
+  margin: 0.75rem 0 0;
+  color: var(--fx-ink-2);
+  font-size: 1.0625rem;
+  line-height: 1.5;
+}
+.closeLead :global(.fx-actions) {
+  margin-top: 1.5rem;
+}
+.closeConcepts h3 {
+  margin: 0.4rem 0 0;
+  font-size: 1.1875rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.closeConcepts p {
+  font-size: 0.9375rem;
+}
+.concepts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.7rem 1.5rem;
+  margin: 1.25rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.concepts a {
+  font-size: 1rem;
+}
+
+@media (max-width: 1000px) {
+  .reasons {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
-@media (max-width: 600px) {
-  .matrix,
-  .matrixWrap {
-    grid-template-columns: 1fr;
+@media (max-width: 900px) {
+  .personaBody {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      'lede'
+      'points'
+      'example';
+    grid-template-rows: none;
   }
-  .axisY {
+  .personaBody .points {
+    margin-top: 2rem;
+  }
+  .split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .principles {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2.75rem;
+  }
+  .close {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 720px) {
+  .steps {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+  .step {
+    padding: 1.6rem 0 1.7rem;
+  }
+  .step + .step {
+    border-top: 1px solid var(--fx-hairline);
+  }
+  .stepChevron {
     display: none;
   }
-  .axisX {
-    grid-column: 1;
+  .index {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+    grid-auto-flow: row;
+  }
+  .builds {
+    font-size: 1.0625rem;
+  }
+}
+@media (max-width: 560px) {
+  .chart {
+    column-gap: 0.6rem;
+  }
+  .yLabel,
+  .xLabel {
+    font-size: 0.8125rem;
+  }
+  .quadLink {
+    gap: 0.4rem;
+    min-height: 0;
+    padding: 1.15rem 0.85rem 1.25rem 1rem;
+  }
+  .quad .linkTitle {
+    font-size: 1.0625rem;
+  }
+  .quadLink p {
+    font-size: 0.875rem;
+    line-height: 1.45;
+  }
+  .concepts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }

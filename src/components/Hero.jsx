@@ -1,56 +1,28 @@
 import React from 'react';
 import Link from '@docusaurus/Link';
+import MoreLink from './site/MoreLink';
+import ComposeDemo from './ComposeDemo';
 import styles from './Hero.module.css';
-
-const EDITIONS = [
-  {
-    id: 'community',
-    name: 'Community',
-    tag: 'SQLite · Personal workspace',
-    blurb:
-      'Run Docker Compose apps on Hosts the operator controls. Connect Repositories, save Specs, launch long-running Playgrounds and work with Agents.',
-    points: ['Hosts and Playgrounds', 'Specs and Fibe Templates', 'Agents, SDK, CLI and MCP'],
-    href: '/community/',
-    cta: 'Read the Community guide',
-  },
-  {
-    id: 'enterprise',
-    name: 'Enterprise',
-    tag: 'PostgreSQL · Redis · S3 · Teams',
-    blurb:
-      'Everything in Community, plus Teams, the Library, Tasks with schedules and triggers, ENV packs, the Secret Vault, webhooks and Audit Logs.',
-    points: ['Teams and shared ownership', 'Tasks, schedules and triggers', 'Library, Bazaar and Audit Logs'],
-    href: '/enterprise/',
-    cta: 'Read the Enterprise guide',
-  },
-];
 
 export default function Hero() {
   return (
-    <header className={styles.hero}>
-      <div className={styles.inner}>
-        <h1 className={styles.title}>Fibe guide</h1>
-        <p className={styles.lede}>
-          Self-hosted Docker Compose orchestration for developers. Launch Playgrounds on their own Hosts,
-          automate Tasks and work alongside Agents.
+    <header className={`fx-band ${styles.hero}`}>
+      <div className="fx-wrap fx-center">
+        <h1 className={`fx-display ${styles.title}`}>
+          Compose in.
+          <span className="fx-quiet"> Playground out.</span>
+        </h1>
+        <p className="fx-lede">
+          Fibe turns a Docker Compose file into long-running Playgrounds on Hosts its users own, with AI Agents working
+          right beside the app. Self-hosted, in a Community and an Enterprise edition.
         </p>
-        <div className={styles.editions}>
-          {EDITIONS.map((edition) => (
-            <Link key={edition.id} to={edition.href} className={`${styles.edition} ${styles[edition.id]}`}>
-              <h2 className={styles.editionName}>{edition.name}</h2>
-              <span className={styles.editionTag}>{edition.tag}</span>
-              <p className={styles.editionBlurb}>{edition.blurb}</p>
-              <ul className={styles.points}>
-                {edition.points.map((point) => (
-                  <li key={point}>{point}</li>
-                ))}
-              </ul>
-              <span className={styles.editionCta}>
-                {edition.cta} <span aria-hidden="true">→</span>
-              </span>
-            </Link>
-          ))}
+        <div className="fx-actions">
+          <Link className="button button--primary button--lg" to="/community/">
+            Read the guide
+          </Link>
+          <MoreLink to="/early-access/">Get early access</MoreLink>
         </div>
+        <ComposeDemo />
       </div>
     </header>
   );

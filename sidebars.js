@@ -233,7 +233,7 @@ const sidebars = {
         },
       ],
     },
-    crossLink('Enterprise additions →', '/enterprise/'),
+    crossLink('Enterprise additions', '/enterprise/'),
   ],
 
   enterprise: [

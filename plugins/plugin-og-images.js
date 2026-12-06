@@ -3,10 +3,11 @@ import path from 'node:path';
 
 const W = 1200;
 const H = 630;
-const BG = '#f6f7fa';
+const BG = '#ffffff';
 const ACCENT = '#4f46e5';
-const FG = '#20242e';
-const MUTED = '#5e6676';
+const FG = '#1d1d1f';
+const MUTED = '#6e6e73';
+const FONT = "Inter, 'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', sans-serif";
 
 const CATEGORIES = ['.', 'concepts', 'advanced', 'authoring', 'operate', 'sdk', 'api', 'reference', 'reference/tools'];
 
@@ -46,27 +47,28 @@ function wrapText(s, max) {
   return lines;
 }
 
+function clampLines(lines, max) {
+  if (lines.length <= max) return lines;
+  const kept = lines.slice(0, max);
+  kept[max - 1] = `${kept[max - 1].replace(/[\s,;:.]+$/, '')}…`;
+  return kept;
+}
+
+// The page card follows the site: white ground, the title in ink, its
+// description in secondary grey, and the section and domain on the foot line.
 function renderSvg({title, description, eyebrow}) {
-  const titleLines = wrapText(title, 30).slice(0, 3);
-  const descLines = wrapText(description, 80).slice(0, 3);
-  const titleY = 200;
-  const descY = titleY + 30 + titleLines.length * 78;
+  const titleLines = clampLines(wrapText(title, 30), 3);
+  const descLines = clampLines(wrapText(description, 72), 3);
+  const titleY = 150;
+  const descY = titleY + 36 + titleLines.length * 76;
 
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
-    <defs>
-      <radialGradient id="g" cx="50%" cy="0%" r="80%">
-        <stop offset="0%" stop-color="rgba(79,70,229,0.16)" />
-        <stop offset="100%" stop-color="rgba(79,70,229,0)" />
-      </radialGradient>
-    </defs>
     <rect width="${W}" height="${H}" fill="${BG}"/>
-    <rect width="${W}" height="${H}" fill="url(#g)"/>
-    <rect x="0" y="${H - 8}" width="${W}" height="8" fill="${ACCENT}"/>
-    <g font-family="Instrument Sans, Inter, system-ui, sans-serif">
-      <text x="80" y="120" font-size="22" font-weight="600" letter-spacing="6" fill="${ACCENT}">${escapeXml((eyebrow || 'Fibe: user guide').toUpperCase())}</text>
-      ${titleLines.map((line, i) => `<text x="80" y="${titleY + i * 78}" font-size="68" font-weight="700" fill="${FG}">${escapeXml(line)}</text>`).join('')}
-      ${descLines.map((line, i) => `<text x="80" y="${descY + i * 36}" font-size="26" fill="${MUTED}">${escapeXml(line)}</text>`).join('')}
-      <text x="80" y="${H - 50}" font-size="22" fill="${MUTED}">whats.fibe.gg</text>
+    <g font-family="${FONT}">
+      ${titleLines.map((line, i) => `<text x="84" y="${titleY + i * 76}" font-size="68" font-weight="600" letter-spacing="-1.8" fill="${FG}">${escapeXml(line)}</text>`).join('')}
+      ${descLines.map((line, i) => `<text x="86" y="${descY + i * 40}" font-size="30" fill="${MUTED}">${escapeXml(line)}</text>`).join('')}
+      <text x="86" y="${H - 70}" font-size="26" fill="${MUTED}">${escapeXml(eyebrow || 'Fibe')}</text>
+      <text x="${W - 86}" y="${H - 70}" font-size="26" text-anchor="end" fill="${ACCENT}">whats.fibe.gg</text>
     </g>
   </svg>`;
 }

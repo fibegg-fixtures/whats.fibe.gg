@@ -1,109 +1,145 @@
-.page {
-  background: var(--fibe-app-bg);
+/* Questions: a big title, an accordion separated by hairlines and answers set
+   for reading, then a calm contact band. */
+.band {
+  padding-top: clamp(3rem, 7vw, 5.5rem);
 }
-.container {
-  max-width: 860px;
+.wrap {
+  max-width: 52rem;
   margin: 0 auto;
 }
-.hero {
-  padding: 3.5rem 1.25rem 2.5rem;
-  border-bottom: 1px solid var(--fibe-border);
-  background: var(--fibe-surface);
-}
 .title {
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: clamp(2.1rem, 4vw, 2.6rem);
-  font-weight: 700;
-  letter-spacing: -0.03em;
+  font-size: clamp(3rem, 6.4vw, 5rem);
 }
 .lede {
-  max-width: 640px;
-  margin: 0.75rem 0 0;
-  color: var(--fibe-muted);
-  font-size: 1.1rem;
+  max-width: 38rem;
 }
+
+/* Accordion */
 .list {
-  padding: 2rem 1.25rem 2.5rem;
-}
-.listHeading {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  white-space: nowrap;
+  margin-top: clamp(2.75rem, 6vw, 4.5rem);
+  border-top: 1px solid var(--fx-hairline);
+  interpolate-size: allow-keywords;
 }
 .item {
-  border: 1px solid var(--fibe-border);
-  border-top-width: 0;
-  background: var(--fibe-surface);
+  border-bottom: 1px solid var(--fx-hairline);
 }
-.item:first-of-type {
-  border-top-width: 1px;
-  border-radius: var(--fibe-radius) var(--fibe-radius) 0 0;
-}
-.item:last-of-type {
-  border-radius: 0 0 var(--fibe-radius) var(--fibe-radius);
-}
-.item summary {
-  position: relative;
-  padding: 0.95rem 3rem 0.95rem 1.2rem;
-  font-weight: 600;
+.summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding: 1.6rem 0;
   cursor: pointer;
   list-style: none;
+  border-radius: 8px;
 }
-.item summary::-webkit-details-marker {
+.summary::-webkit-details-marker {
   display: none;
 }
-.item summary::after {
+.summary::marker {
   content: '';
-  position: absolute;
-  top: 50%;
-  right: 1.25rem;
-  width: 0.45rem;
-  height: 0.45rem;
-  border-right: 1.5px solid var(--fibe-muted);
-  border-bottom: 1.5px solid var(--fibe-muted);
-  transform: translateY(-70%) rotate(45deg);
-  transition: transform 0.15s;
 }
-.item[open] summary::after {
-  transform: translateY(-30%) rotate(-135deg);
+.question {
+  margin: 0;
+  font-size: clamp(1.1875rem, 1.7vw, 1.4375rem);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.3;
+  transition: color 0.2s var(--fx-ease);
 }
-.item summary:hover {
-  background: var(--fibe-surface-2);
+.plus {
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  color: var(--fx-ink-2);
+  transition: transform 0.35s var(--fx-ease), color 0.2s var(--fx-ease);
 }
-.item summary:focus-visible {
-  outline: 2px solid var(--fibe-primary);
-  outline-offset: -2px;
+.summary:hover .question {
+  color: var(--fx-accent);
 }
-.answerBody {
-  padding: 0 1.2rem 1.1rem;
-  color: var(--fibe-muted);
+.summary:hover .plus {
+  color: var(--fx-accent);
 }
-.answerBody p:last-child,
-.answerBody ul:last-child {
+.item[open] .plus {
+  transform: rotate(45deg);
+}
+.summary:focus-visible {
+  outline-offset: 2px;
+}
+
+/* Smooth open and close where the browser can animate details content. */
+.item::details-content {
+  block-size: 0;
+  overflow: clip;
+  transition: block-size 0.4s var(--fx-ease), content-visibility 0.4s allow-discrete;
+}
+.item[open]::details-content {
+  block-size: auto;
+}
+
+.answer {
+  max-width: 38rem;
+  padding: 0 3rem 1.9rem 0;
+  color: var(--fx-ink);
+  font-size: 1rem;
+  line-height: 1.6;
+  letter-spacing: -0.01em;
+}
+.answer :global(p) {
+  margin: 0 0 0.9rem;
+}
+.answer :global(ul) {
+  margin: 0 0 0.9rem;
+  padding-left: 1.2rem;
+}
+.answer :global(li) {
+  padding-left: 0.2rem;
+}
+.answer :global(li + li) {
+  margin-top: 0.45rem;
+}
+.answer :global(li::marker) {
+  color: var(--fx-ink-3);
+}
+.answer > :global(*:last-child) {
   margin-bottom: 0;
 }
-.answerBody strong {
-  color: var(--fibe-text);
+.answer :global(strong) {
+  font-weight: 600;
 }
-.contact {
-  padding: 0 1.25rem 4.5rem;
+.answer :global(a) {
+  color: var(--fx-accent);
+  text-decoration: none;
 }
-.contact h2 {
-  margin: 0 0 0.3rem;
-  font-family: var(--font-display);
-  font-size: 1.35rem;
-  letter-spacing: -0.02em;
+.answer :global(a:hover) {
+  text-decoration: underline;
 }
-.contact p {
-  margin: 0 0 1rem;
-  color: var(--fibe-muted);
+
+/* Contact: a calm centred statement on the white ground, so the grey footer stays separate. */
+.band {
+  padding-bottom: 0;
 }
-.contactCtas {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.6rem;
+.contactBand {
+  padding-top: clamp(4.5rem, 10vw, 7.5rem);
+}
+.contactLede {
+  max-width: 34rem;
+}
+.out svg {
+  width: 0.7em;
+  height: 0.7em;
+  margin-left: 0.1em;
+}
+.out:hover svg {
+  transform: translate(1px, -1px);
+}
+
+@media (max-width: 640px) {
+  .summary {
+    gap: 1rem;
+    padding: 1.3rem 0;
+  }
+  .answer {
+    padding-right: 0;
+  }
 }

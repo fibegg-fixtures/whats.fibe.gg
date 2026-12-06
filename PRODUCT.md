@@ -1,0 +1,54 @@
+# Product
+
+<!-- impeccable:product-schema 1 -->
+
+Inferred from this repository on 2026-12-06; the owner asked for no interview.
+
+## Platform
+
+web
+
+## Users
+
+Developers, operators and builders deciding whether to run Fibe, plus people already using an installation who
+need the guide. Administrators also send teammates here (`whats.fibe.gg/llms.txt`) so an AI assistant can set
+them up.
+
+## Product Purpose
+
+whats.fibe.gg is Fibe's public site: product pages (home, Use cases, Ecosystem, Questions, Early access) and the
+user guide in two sections, Community (everything both editions share) and Enterprise (what Enterprise adds).
+
+## Positioning
+
+Fibe is a self-hosted workshop: a Docker Compose file becomes long-running Playgrounds on Hosts its users own, with
+AI Agents working beside them, driven from the web app, phones, a CLI, a Go SDK or MCP.
+
+## Capabilities and Constraints
+
+- Community: SQLite, one application image, Personal workspace, Hosts, Repositories, Specs, Fibe Templates,
+  Playgrounds, Agents, SDK, CLI and MCP.
+- Enterprise: everything in Community on PostgreSQL, Redis and S3, plus Teams, Library, Bazaar, Tasks with schedules
+  and triggers, ENV packs, Secret Vault, webhooks and Audit Logs.
+- Ecosystem: Fibe Hosts and Fibe Agents apps (TestFlight beta), fibe CLI and Go SDK, fibe-agent, fibe-oauth;
+  Android, Windows and Linux apps are announced as coming soon.
+- fibe.gg is in closed beta; access opens in waves (newsletter or beta@fibe.gg). No pricing is set.
+- Docusaurus 3 site, English only, deployed to GitHub Pages on every push to `main`.
+
+## Brand Commitments
+
+- Product terms: Host, Spec, Repository, Team, Task, Agent, Library, Audit Logs, Playground.
+- All copy is third person: no "you", "your" or "we"; instructions stay imperative.
+- The FIBE mark: a white tilde-and-slash glyph on a near-black rounded square (`static/img/fibe.svg`).
+- The footer keeps its Ukraine support note, social links and legal links.
+
+## Evidence on Hand
+
+Real product screenshots in `static/img/screens/` and iPhone app screenshots in `static/img/ecosystem/`. There are
+no customer logos, testimonials, benchmarks or prices; never invent them.
+
+## Product Principles
+
+1. The guide is the product's contract: documentation meaning never changes for the sake of presentation.
+2. Show the real interface rather than describing it.
+3. One idea per screen; every capability stays reachable.

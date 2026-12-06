@@ -15,9 +15,9 @@ core. Operators supply their own installation URL, Hosts and integrations.
 | `/questions/` | Frequently asked questions (formerly faq.fibe.gg), copy in `src/data/questions.js` |
 | `/early-access/` | Newsletter sign-up and early-access request (formerly when.fibe.gg) |
 
-The site uses the Fibe application's light theme (`src/css/custom.css`): the same
-palette and the Instrument Sans, Bricolage Grotesque and JetBrains Mono fonts, served
-from `@fontsource-variable` packages. It is English only. Mark Enterprise-only parts
+The site's look is recorded in [DESIGN.md](DESIGN.md) and built in `src/css/custom.css`:
+white and grey bands, one indigo accent, the system SF Pro face with Inter Variable and
+JetBrains Mono from `@fontsource-variable` packages. It is English only. Mark Enterprise-only parts
 of shared pages with a `:::info[Enterprise]` admonition or a trailing `(Enterprise)`.
 ## Content authority
 

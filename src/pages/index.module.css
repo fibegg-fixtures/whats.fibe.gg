@@ -1,65 +1,245 @@
-.shot {
-  max-width: 1200px;
-  margin: 2.5rem auto 0;
-  padding: 0 1.25rem;
+/* Split band: statement on one side, the product on the other. */
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  align-items: center;
+  gap: clamp(2.5rem, 6vw, 6rem);
 }
-.shot img {
-  display: block;
+.splitReverse .splitText {
+  order: 2;
+}
+.splitText :global(.fx-lede) {
+  max-width: 32rem;
+}
+.splitMedia {
+  justify-self: center;
   width: 100%;
-  height: auto;
-  border: 1px solid var(--fibe-border);
-  border-radius: var(--fibe-radius);
-  box-shadow: var(--fibe-shadow-pop);
 }
-.shot figcaption {
-  margin-top: 0.6rem;
-  color: var(--fibe-muted);
+.portrait {
+  max-width: 30rem;
+}
+.wideMedia {
+  max-width: 62rem;
+  margin: clamp(3rem, 6vw, 4.5rem) auto 0;
+}
+
+/* Install command */
+.command {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  max-width: 34rem;
+  margin: 2.25rem auto 0;
+  padding: 0.45rem 0.45rem 0.45rem 1.35rem;
+  border-radius: 980px;
+  background: var(--fx-ground);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.06), 0 8px 24px -12px rgb(0 0 0 / 0.18);
+  text-align: left;
+}
+.command code {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  overflow-x: auto;
+  background: transparent;
+  color: var(--fx-ink);
+  font-size: 0.9375rem;
+  white-space: nowrap;
+  scrollbar-width: none;
+}
+.prompt {
+  margin-right: 0.6rem;
+  color: var(--fx-ink-3);
+  user-select: none;
+}
+.copy {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.5rem 0.9rem;
+  border: 0;
+  border-radius: 980px;
+  background: var(--fx-ground-alt);
+  color: var(--fx-ink);
+  font: inherit;
+  font-size: 0.8125rem;
+  cursor: pointer;
+  transition: background 0.2s var(--fx-ease);
+}
+.copy:hover {
+  background: var(--fx-ground-deep);
+}
+
+/* Editions: two columns compared row by row, no boxes. */
+.editions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(2.5rem, 7vw, 6rem);
+  max-width: 58rem;
+  margin: clamp(3rem, 6vw, 4.5rem) auto 0;
+}
+.edition {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+.pitch {
+  margin: 0.6rem 0 0;
+  color: var(--fx-ink);
+  font-size: 1.0625rem;
+  line-height: 1.45;
+}
+.stack {
+  margin: 0.35rem 0 0;
+  color: var(--fx-ink-2);
   font-size: 0.875rem;
 }
-.more {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 1.5rem 1.25rem 4.5rem;
+.rows {
+  align-self: stretch;
+  margin: 1.75rem 0 2rem;
+  padding: 0;
+  border-top: 1px solid var(--fx-hairline);
+  list-style: none;
 }
-.moreHeading {
-  margin: 0 0 1.25rem;
-  font-family: var(--font-display);
-  font-size: 1.35rem;
+.rows li {
+  padding: 0.85rem 0;
+  border-bottom: 1px solid var(--fx-hairline-soft);
+  font-size: 1rem;
+}
+.rows .rowLead {
+  font-weight: 600;
+}
+.edition :global(.button) {
+  margin-top: auto;
+}
+
+/* Ecosystem tile: the one dark object on the closing band. */
+.ecosystem {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.95fr);
+  align-items: center;
+  gap: 2rem;
+  min-height: 34rem;
+  padding: clamp(2.5rem, 6vw, 4.5rem) clamp(1.75rem, 6vw, 4.5rem) 0;
+  border-radius: 28px;
+  background: #000000;
+  color: #f5f5f7;
+  overflow: hidden;
+  --fx-ink: #f5f5f7;
+  --fx-ink-2: #a1a1a6;
+  --fx-accent: var(--fx-accent-on-dark);
+}
+.ecosystemText {
+  align-self: center;
+  padding-bottom: clamp(2.5rem, 6vw, 4.5rem);
+}
+.ecosystemText :global(.fx-headline) {
+  color: #f5f5f7;
+}
+.phones {
+  position: relative;
+  align-self: end;
+  display: flex;
+  justify-content: center;
+  gap: 1.25rem;
+  height: 100%;
+  min-height: 26rem;
+}
+.phones img {
+  align-self: flex-end;
+  width: min(42%, 15rem);
+  height: auto;
+  margin-bottom: -18%;
+  border: 7px solid #2c2c2e;
+  border-radius: 2.4rem;
+  background: #1c1c1e;
+  box-shadow: 0 30px 60px -20px rgb(0 0 0 / 0.8);
+}
+.phones img:first-child {
+  transform: translateY(-2.5rem);
+}
+
+/* Close: early access first, then two quiet pointers. */
+.close {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) repeat(2, minmax(0, 1fr));
+  gap: clamp(2rem, 5vw, 4rem);
+  margin-top: clamp(5rem, 10vw, 8rem);
+}
+.closeLead p,
+.closeItem p {
+  margin: 0.75rem 0 0;
+  color: var(--fx-ink-2);
+  font-size: 1.0625rem;
+  line-height: 1.5;
+}
+.closeLead :global(.fx-actions) {
+  margin-top: 1.5rem;
+}
+.closeItem h3 {
+  margin: 0.4rem 0 0;
+  font-size: 1.1875rem;
+  font-weight: 600;
   letter-spacing: -0.02em;
 }
-.moreGrid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-  gap: 1rem;
+.closeItem p {
+  margin-bottom: 1rem;
+  font-size: 0.9375rem;
 }
-.moreCard {
-  position: relative;
-  display: block;
-  padding: 1.25rem 2.75rem 1.25rem 1.35rem;
-  border: 1px solid var(--fibe-border);
-  border-radius: var(--fibe-radius);
-  background: var(--fibe-surface);
-  color: var(--fibe-text);
-  transition: border-color 0.15s;
+
+@media (max-width: 900px) {
+  .split,
+  .ecosystem {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .splitReverse .splitText {
+    order: 0;
+  }
+  .ecosystem {
+    min-height: 0;
+  }
+  .ecosystemText {
+    padding-bottom: 0;
+  }
+  .phones {
+    min-height: 0;
+    padding-top: 1rem;
+  }
+  .phones img {
+    margin-bottom: -22%;
+  }
+  .close {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .closeLead {
+    grid-column: 1 / -1;
+  }
 }
-.moreCard:hover {
-  border-color: var(--fibe-field-border);
-  color: var(--fibe-text);
-  text-decoration: none;
+@media (max-width: 640px) {
+  .editions,
+  .close {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .command {
+    padding-left: 1rem;
+  }
+  .command code {
+    font-size: 0.75rem;
+  }
+  .prompt {
+    display: none;
+  }
+  .copy {
+    padding: 0.5rem;
+  }
+  .copy span {
+    display: none;
+  }
 }
-.moreCard h3 {
-  margin: 0 0 0.3rem;
-  font-family: var(--font-display);
-  font-size: 1.1rem;
-}
-.moreCard p {
-  margin: 0;
-  color: var(--fibe-muted);
-  font-size: 0.95rem;
-}
-.moreCard span {
-  position: absolute;
-  top: 1.2rem;
-  right: 1.3rem;
-  color: var(--fibe-primary);
+@media (max-width: 380px) {
+  .command code {
+    font-size: 0.6875rem;
+  }
 }
