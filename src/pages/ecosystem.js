@@ -65,7 +65,7 @@ export default function Ecosystem() {
   return (
     <Layout
       title="Ecosystem"
-      description="Fibe Hosts, Fibe Agents, the fibe CLI and Go SDK, fibe-agent and fibe-oauth: one self-hosted workshop on every screen you use."
+      description="Fibe Hosts, Fibe Agents, the fibe CLI and Go SDK, fibe-agent and fibe-oauth: one self-hosted workshop on every screen a team uses."
     >
       <Head>
         <link rel="canonical" href="https://whats.fibe.gg/ecosystem/" />
@@ -76,12 +76,12 @@ export default function Ecosystem() {
             <p className={styles.eyebrow}>Ecosystem</p>
             <h1 className={styles.title}>
               One workshop.
-              <span className={styles.titleSub}>Every screen you work on.</span>
+              <span className={styles.titleSub}>Every screen in the workflow.</span>
             </h1>
             <p className={styles.lede}>
-              Fibe runs your Docker Compose environments and AI coding Agents on Hosts you own. Around it sits a small
-              family of apps and tools, so you can provision a server from your phone, steer an Agent from your Mac and
-              automate the rest from a terminal.
+              Fibe runs Docker Compose environments and AI coding Agents on Hosts its users own. Around it sits a small
+              family of apps and tools: provision a server from a phone, steer an Agent from a Mac and automate the rest
+              from a terminal.
             </p>
             <div className={styles.strengths}>
               {STRENGTHS.map((item) => (
@@ -103,6 +103,20 @@ export default function Ecosystem() {
             <div className={styles.apps}>
               {APPS.map((app) => (
                 <article key={app.id} id={app.id} className={styles.card}>
+                  <div className={styles.screens}>
+                    {app.screens.map((screen) => (
+                      <img
+                        key={screen.src}
+                        className={styles.screen}
+                        src={screen.src}
+                        alt={screen.alt}
+                        width="460"
+                        height="1000"
+                        loading="lazy"
+                        decoding="async"
+                      />
+                    ))}
+                  </div>
                   <div className={styles.cardHead}>
                     <Icon name={app.icon} />
                     <div>
@@ -129,7 +143,7 @@ export default function Ecosystem() {
           <div className={styles.container}>
             <div className={styles.sectionHead}>
               <h2>Developer tools</h2>
-              <p>Open source building blocks you can read, run and extend.</p>
+              <p>Open source building blocks to read, run and extend.</p>
             </div>
             <div className={styles.tools}>
               {TOOLS.map((tool) => (

@@ -101,6 +101,29 @@
   box-shadow: var(--fibe-shadow-card);
   scroll-margin-top: calc(var(--ifm-navbar-height) + 1rem);
 }
+.screens {
+  display: flex;
+  justify-content: center;
+  gap: 1rem;
+  height: 340px;
+  margin: -0.4rem -0.4rem 1.3rem;
+  padding: 1.5rem 1rem 0;
+  overflow: hidden;
+  border-radius: var(--fibe-radius);
+  background: linear-gradient(160deg, var(--fibe-accent), var(--fibe-surface-3));
+}
+.screen {
+  width: min(44%, 210px);
+  height: auto;
+  align-self: flex-start;
+  border: 6px solid #17191f;
+  border-radius: 28px;
+  box-shadow: var(--fibe-shadow-pop);
+  background: #f2f2f7;
+}
+.screen + .screen {
+  margin-top: 2.5rem;
+}
 .cardHead {
   display: flex;
   align-items: center;
