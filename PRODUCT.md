@@ -31,7 +31,8 @@ control, alongside AI coding Agents, driven from the web app, iPhone, Mac, a CLI
 - Enterprise: everything in Community on PostgreSQL, Redis and S3, plus Teams, Library, Bazaar, Agent Presets, Agent
   Defaults, Tasks with schedules and triggers, ENV packs, Secret Vault, webhooks, quotas and Audit Logs.
 - Ecosystem: Fibe Hosts and Fibe Agents apps (TestFlight beta), fibe CLI and Go SDK, fibe-agent, fibe-oauth;
-  Android, Windows and Linux apps are announced as coming soon.
+  Android, Windows and Linux apps and Community and Enterprise images on cloud marketplaces (AWS, DigitalOcean) are
+  announced as coming soon.
 - Hosted fibe.gg is in closed beta; access opens in waves (newsletter or beta@fibe.gg). No pricing is set.
 - Docusaurus 3 site, English only, deployed to GitHub Pages on every push to `main`.
 

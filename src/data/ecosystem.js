@@ -83,4 +83,5 @@ export const COMING = [
   {id: 'android', icon: 'phone', name: 'Android', desc: 'Fibe Agents and Hosts for Android phones and tablets.'},
   {id: 'windows', icon: 'desktop', name: 'Windows desktop', desc: 'A native Fibe app for Windows.'},
   {id: 'linux', icon: 'desktop', name: 'Linux desktop', desc: 'A native Fibe app for Linux workstations.'},
+  {id: 'cloud', icon: 'cloud', name: 'Cloud marketplaces', desc: 'Ready-made Fibe Community and Enterprise images on AWS, DigitalOcean and other cloud marketplaces. Launch one and try Fibe in minutes.'},
 ];

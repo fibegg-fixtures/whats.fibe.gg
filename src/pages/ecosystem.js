@@ -27,6 +27,11 @@ const EXTRA_ICONS = {
       <path d="M8 20.5h8M12 16.5v4" />
     </g>
   ),
+  cloud: (
+    <g {...stroke}>
+      <path d="M7 18.5h10.5a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.6 9.1 4.75 4.75 0 0 0 7 18.5z" />
+    </g>
+  ),
 };
 
 const EDITIONS = [
@@ -274,7 +279,7 @@ export default function Ecosystem() {
               <h2 id="coming-soon-heading" className={styles.soonTitle}>
                 Coming soon
               </h2>
-              <p>Fibe on every platform.</p>
+              <p>Fibe on every platform and every cloud.</p>
               <MoreLink to="/early-access/">Subscribe to hear first</MoreLink>
             </div>
             <ul className={styles.soonList}>
