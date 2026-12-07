@@ -13,8 +13,9 @@ Open **Profile → Advanced Settings → Git connections** (`/git_connections`) 
 ## What a GitHub App installation grants
 
 - **Private repository cloning**: Fibe mints a short-lived installation token when cloning, reuses it for up to 50 minutes, and refreshes it automatically with no manual token rotation.
-- **Repository webhooks**: push and pull-request events flow into Fibe to trigger Tasks (Enterprise), refresh source-linked Template versions (Enterprise), and post [commit notifications](/advanced/notifications/) (Enterprise).
+- **Repository webhooks**: push events, and pull-request events when the App [subscribes to them](/advanced/github-app-setup/#change-the-apps-permissions), flow into Fibe to trigger Tasks (Enterprise), refresh source-linked Template versions (Enterprise), and post [commit notifications](/advanced/notifications/) (Enterprise).
 - **Runtime Git operations**: Playgrounds and Agents can push code through an attached installation, and creating repositories through Fibe uses the installation's write permissions.
+- **Agent GitHub access**: Agents receive the installation's token with every permission the App holds, for `git`, the `gh` CLI and the GitHub MCP server. They can reach every repository the installation covers.
 
 Public repositories clone without any Git connection. Private repositories require one valid credential path: a GitHub App installation covering the repository, a [Personal Access Token](/concepts/repositories/#3-paste-a-personal-access-token-per-repository) (on the Repository or under **Personal access tokens** in Git connections), or—on Enterprise—the matching built-in Fibe Git service (managed Gitea) connection. Fibe refuses to save a private Repository without one of those credential paths.
 
@@ -34,7 +35,11 @@ If GitHub reports the App is installed but Fibe cannot verify access, reconnect 
 
 ## Permissions
 
-Cloning and reading source require **Repository Contents: Read-only** plus GitHub's mandatory **Metadata: Read-only** permission. Pushing code from Playgrounds or Agents requires **Contents: Read and write**, and creating repositories through Fibe requires **Administration: Read and write**. On Enterprise, verifying Team ownership of a GitHub organization also uses **Organization Members: Read-only**. Review the GitHub consent screen and grant only the repositories needed.
+Cloning and reading source require **Repository Contents: Read-only** plus GitHub's mandatory **Metadata: Read-only** permission. Pushing code from Playgrounds or Agents requires **Contents: Read and write**, and creating repositories through Fibe requires **Administration: Read and write**. On Enterprise, verifying Team ownership of a GitHub organization also uses **Organization Members: Read-only**.
+
+Opening pull requests, working with issues and reading CI results need more, such as **Pull requests**, **Issues**, **Actions** and **Checks**. The installation administrator sets these on the App; see [Agent permissions](/advanced/github-app-setup/#agent-permissions). Installing the App grants all of its permissions, so the choice left when installing is which repositories to grant. After the App gains permissions, an owner of each account where it is installed must accept them on GitHub before they apply; see [Change the App's permissions](/advanced/github-app-setup/#change-the-apps-permissions).
+
+An installation token acts as the App, not as a person. Calls about a signed-in user, such as the GitHub MCP server's `get_me`, fail with "Resource not accessible by integration" whatever the permissions. Fibe and every Agent using an installation share its hourly GitHub API limit.
 
 ## Managing installations
 

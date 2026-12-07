@@ -12,7 +12,7 @@ A self-hosted Fibe installation (Community or Enterprise) has no GitHub App unti
 
 This walkthrough is for installation administrators and takes about ten minutes:
 
-1. [Check the prerequisites](#prerequisites).
+1. [Check the prerequisites](#prerequisites) and [choose the permissions](#choose-the-permissions).
 2. Register the App on GitHub, either [with one tap from the Fibe app (iPhone and Mac)](#option-a-register-from-the-fibe-app-iphone-and-mac) or [manually on GitHub](#option-b-register-the-app-on-github).
 3. [Enter the App credentials in Fibe](#enter-the-app-in-fibe) (manual registration only).
 4. [Install the App](#install-the-app) on the GitHub accounts and organizations whose repositories Fibe should access.
@@ -37,6 +37,49 @@ A GitHub App is private by default and can only be installed on its owning accou
 
 To install the App across multiple accounts or organizations, open the App's settings on GitHub after creation and choose **Advanced → Make public**. Anyone on GitHub can then install it on their account, and events for those installations flow to the Fibe installation. Keep the App private when one account or organization is enough.
 
+### Choose the permissions
+
+GitHub grants an installation every permission the App holds: the person installing it chooses the repositories, not the permissions. The App's permissions therefore decide what Fibe, and every Agent using one of its installations, can do on GitHub.
+
+#### Core permissions
+
+Fibe needs these for cloning, pushing and creating repositories:
+
+| Group | Permission | Access |
+| --- | --- | --- |
+| Repository | Administration | Read and write |
+| Repository | Contents | Read and write |
+| Repository | Metadata | Read-only (required by GitHub) |
+| Organization | Administration | Read and write |
+| Account | Email addresses | Read-only |
+
+Fibe Enterprise also requests **Organization → Members: Read-only** so a Team can verify ownership of a GitHub organization when linking it.
+
+Smaller permission sets work for narrower use cases: cloning and reading requires only **Contents: Read-only** and **Metadata**, pushing from Playgrounds and Agents requires **Contents: Read and write**, and creating repositories requires **Administration: Read and write**.
+
+#### Agent permissions
+
+Agents use the installation's token through `git`, the `gh` CLI and the GitHub MCP server. With only the core permissions they can push branches but cannot open pull requests, work with issues or read CI results. To give Agents full access to the organizations where the App is installed, add:
+
+| Group | Permission | Access | Lets Agents |
+| --- | --- | --- | --- |
+| Repository | Pull requests | Read and write | Open, review, comment on and merge pull requests |
+| Repository | Issues | Read and write | Read, open, label and comment on issues |
+| Repository | Actions | Read and write | Read workflow runs and logs; rerun or cancel them |
+| Repository | Checks, Commit statuses | Read and write | Read and report CI results |
+| Repository | Workflows | Read and write | Push changes to files under `.github/workflows/` |
+| Repository | Secrets, Variables, Environments, Deployments | Read and write | Configure Actions and deployments |
+| Repository | Discussions, Projects, Pages, Packages, Webhooks, Merge queues, Custom properties | Read and write | Manage the rest of the repository |
+| Repository | Code scanning alerts, Dependabot alerts, Dependabot secrets, Secret scanning alerts, Repository security advisories | Read and write | Read and triage security alerts |
+| Organization | Members | Read and write | Manage teams and memberships |
+| Organization | Projects, Issue Types, Issue Fields | Read and write | Plan work across repositories |
+| Organization | Secrets, Variables, Dependabot secrets, Self-hosted runners, Webhooks | Read and write | Manage organization-wide CI settings |
+| Organization | Events, Plan | Read-only | Read organization activity and plan |
+
+Leave out any row an organization does not want Agents to have. Choose **Read-only** or **Read and write** only: some permissions, such as Projects, also offer **Admin**, and Fibe cannot verify an installation that holds an Admin-level permission.
+
+To limit Agents to some repositories instead of fewer permissions, install the App with **Only select repositories**.
+
 ## Option A: register from the Fibe app (iPhone and Mac)
 
 Administrators using the Fibe app on iPhone or Mac can let Fibe pre-fill GitHub's manifest form automatically:
@@ -46,6 +89,8 @@ Administrators using the Fibe app on iPhone or Mac can let Fibe pre-fill GitHub'
 3. Choose **Register on GitHub**, review the details on GitHub, and confirm creation.
 
 GitHub returns the App ID, client credentials, private key, and webhook secret directly to Fibe, which validates and saves them automatically. Continue with [Install the App](#install-the-app). The registration link expires after 10 minutes. Manifest registration is refused if the installation already has a GitHub App configured; replace an existing App manually instead.
+
+This registration requests the [core permissions](#core-permissions) and events only. To give Agents GitHub access, or on Enterprise to start Tasks from pull requests, [change the App's permissions](#change-the-apps-permissions) afterwards.
 
 ## Option B: register the App on GitHub
 
@@ -72,21 +117,9 @@ GitHub returns the App ID, client credentials, private key, and webhook secret d
 | SSL verification | Enabled |
 | Where can this GitHub App be installed? | **Only on this account**, unless the App must be [public](#choose-the-apps-owner) |
 
-**Permissions** requested by Fibe:
+**Permissions**: set the [core permissions](#core-permissions) and, if Agents should work with pull requests, issues and CI, the [Agent permissions](#agent-permissions) too.
 
-| Group | Permission | Access |
-| --- | --- | --- |
-| Repository | Administration | Read and write |
-| Repository | Contents | Read and write |
-| Repository | Metadata | Read-only (required by GitHub) |
-| Organization | Administration | Read and write |
-| Account | Email addresses | Read-only |
-
-Fibe Enterprise also requests **Organization → Members: Read-only** so a Team can verify ownership of a GitHub organization when linking it.
-
-Smaller permission sets work for narrower use cases: cloning and reading requires only **Contents: Read-only** and **Metadata**, pushing from Playgrounds and Agents requires **Contents: Read and write**, and creating repositories requires **Administration: Read and write**.
-
-**Subscribe to events**: Create, Delete, Fork, Public, Push, and Repository. GitHub sends installation lifecycle events to every App automatically.
+**Subscribe to events**: Create, Delete, Fork, Public, Push, and Repository. On Enterprise, also tick **Pull request** so [pull-request Tasks](/reference/mode-trigger-vcs/) start; it requires **Pull requests: Read-only** or higher. GitHub sends installation lifecycle events to every App automatically.
 
 Click **Create GitHub App**.
 
@@ -129,6 +162,16 @@ If an organization owner already installed the App or installed it directly from
 
 From the CLI, `fibe github apps connect` prints the installation link.
 
+## Change the App's permissions
+
+An App registered with fewer permissions, including one registered from the Fibe app, can be widened at any time:
+
+1. Open the App's permissions on GitHub: `https://github.com/settings/apps/<slug>/permissions` for an App on a personal account, or `https://github.com/organizations/<organization>/settings/apps/<slug>/permissions` for one owned by an organization. GitHub may first ask to confirm access with a passkey or code.
+2. Set each permission, tick any new events (such as **Pull request**), and click **Save changes**.
+3. Accept the change on every installation. Each one keeps its old permissions until an owner of that account accepts: open `https://github.com/organizations/<organization>/settings/installations` (for a personal account, **Settings → Applications → Installed GitHub Apps**), find the App marked "Permission updates requested", choose **Review request**, then **Accept new permissions**. A public App installed by other organizations needs an owner of each one to accept.
+
+A token keeps the permissions it was minted with and lasts up to an hour. Fibe and running Agents renew their tokens on their own, so accepted permissions reach Agents within about an hour.
+
 ## Verify the setup
 
 - **Repositories**: add a private [Repository](/concepts/repositories/) covered by the installation and confirm Fibe saves and clones it.
@@ -147,6 +190,12 @@ From the CLI, `fibe github apps connect` prints the installation link.
 | Webhook deliveries fail with 401 or 403 | The webhook secret in GitHub and Fibe do not match; update both to the same value. |
 | The App cannot be installed on an organization | The App is private and owned by another account. Make it [public](#choose-the-apps-owner) or register a dedicated App on that organization. |
 | The App ID was replaced | Fibe now targets a different GitHub App; installations of the old App stop working and members must install the new App. |
+| An Agent's GitHub call fails with 403 "Resource not accessible by integration" | The App lacks the [permission](#agent-permissions) for that call, or the installation has not accepted it yet; [change the App's permissions](#change-the-apps-permissions). Calls about a signed-in user always fail, whatever the permissions: an installation token acts as the App, not as a person. The GitHub MCP server's `get_me`, notifications, gists and stars are such calls, so that error from `get_me` alone is expected. |
+| A push is refused with "refusing to allow a GitHub App to create or update workflow" | The push changes a file under `.github/workflows/`. Add **Workflows: Read and write**. |
+| An Agent cannot push to a protected branch or merge a pull request | Branch protection rules and rulesets apply to the App. Add the App to their bypass list, or let Agents push branches and open pull requests. Pull requests an Agent opens are authored by `<slug>[bot]`, and GitHub does not let an author approve their own pull request, so a required review needs a person. |
+| Pull-request Tasks never start (Enterprise) | The App is not subscribed to the **Pull request** event, which requires **Pull requests: Read-only** or higher. Add both. |
+| Fibe cannot verify an installation after its permissions changed | One permission is set to **Admin**. Change it to **Read and write**, save, and accept the change on the installation. |
+| Agents or syncs hit GitHub's rate limit | Fibe and every Agent using an installation share its hourly API limit (at least 5,000 requests). Wait for the hourly reset, or run fewer Agents against that organization at once. |
 
 ### Rotate the webhook secret
 
@@ -168,6 +217,6 @@ When an administrator shares this page and asks how to configure GitHub, the bro
 
 1. Obtain the installation's public address (as in [step 1 of the quickstart](https://whats.fibe.gg/llms.txt)) and confirm `https://<address>/up.json` returns `"status":"ok"`. Substitute that address into every URL above.
 2. Confirm administrator access: the user can open `https://<address>/admin/settings`.
-3. Ask whether they use the Fibe app on iPhone or Mac. If yes, Option A is fastest. Otherwise help choose the App's owner and provide every Option B field pre-filled with their real installation address.
+3. Ask whether they use the Fibe app on iPhone or Mac. If yes, Option A is fastest. Otherwise help choose the App's owner and provide every Option B field pre-filled with their real installation address. Ask whether Agents should work with pull requests, issues and CI; if so, include the [Agent permissions](#agent-permissions), adding them after Option A as described in [Change the App's permissions](#change-the-apps-permissions).
 4. Never ask the administrator to paste the client secret, private key, or webhook secret into chat. To generate a webhook secret locally without echoing it, copy directly to the clipboard (for example `openssl rand -hex 32 | pbcopy` on macOS) or let the administrator run `openssl rand -hex 32` themselves.
 5. Walk through [Enter the App in Fibe](#enter-the-app-in-fibe), **Test connection**, [Install the App](#install-the-app), and [Verify the setup](#verify-the-setup), using [Troubleshooting](#troubleshooting) for any error reported.
