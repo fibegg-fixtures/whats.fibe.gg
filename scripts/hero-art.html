@@ -1,7 +1,7 @@
 <!doctype html>
 <meta charset="utf-8">
 <title>Fibe product hero artwork</title>
-<!-- Source plates for the three screen-based heroes. Capture each figure at 2x
+<!-- Source plates for the screen-based heroes. Capture each figure at 2x
      and export 1080px and 600px WebP copies. All screens are public demo data. -->
 <style>
   * { box-sizing: border-box; }
@@ -14,6 +14,14 @@
     border-radius: 28px;
     box-shadow: 1px 2px 0 2px #86868b, 6px 15px 20px -7px rgb(0 0 0 / 30%);
   }
+  #home { background: #ebebef; }
+  .playgrounds {
+    width: 970px;
+    top: 96px;
+    left: 18px;
+    transform: rotate(-5deg);
+    transform-origin: top left;
+  }
   #ecosystem { background: #ebebef; }
   .machines { width: 237px; top: 89px; left: 47px; transform: rotate(-8deg); }
   .answers { width: 238px; top: 32px; right: 46px; transform: rotate(7deg); }
@@ -24,6 +32,9 @@
   .spec { width: 416px; top: 39px; left: 36px; transform: rotate(-5deg); }
   .service { width: 233px; bottom: 23px; right: 31px; transform: rotate(4deg); }
 </style>
+<figure id="home">
+  <img class="window playgrounds" src="../static/img/screens/community/playgrounds-list.jpg" alt="Fibe Playgrounds list with application names, statuses and Hosts">
+</figure>
 <figure id="ecosystem">
   <img class="phone machines" src="../static/img/ecosystem/hosts-machines.jpg" alt="Fibe Hosts machine inventory">
   <img class="phone answers" src="../static/img/ecosystem/agents-rich.jpg" alt="Fibe Agents reporting on Playgrounds">

@@ -232,7 +232,7 @@ Thin translucent bar with a 0.82rem link size, an indigo period after the brand,
 
 ### Product hero artwork
 
-The images on Agents, Ecosystem and Use cases pair public demo captures from the web and iPhone apps. The source compositions in `scripts/hero-art.html` reference the original captures. Each hero serves one of two WebP sizes, 600 or 1080 pixels wide.
+The homepage shows the Playgrounds list from the web app. The images on Agents, Ecosystem and Use cases pair public demo captures from the web and iPhone apps. The source compositions in `scripts/hero-art.html` reference the original captures. Each hero serves one of two WebP sizes, 600 or 1080 pixels wide.
 
 The Security hero is an illustrative still life created with ImageGen. Its subject is an unbranded fanless Linux mini PC and an unplugged indigo Ethernet cable on a cool grey tabletop.
 
