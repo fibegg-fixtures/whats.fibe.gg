@@ -1,25 +1,25 @@
 ---
 title: Fibe Community
-description: Fibe Community runs Docker Compose applications on Hosts the operator controls, from a Personal workspace, with Agents, Repositories, Specs and long-running Playgrounds.
+description: Fibe Community runs Docker Compose applications on Hosts the operator controls, from a single-account Personal workspace, with Agents, Repositories, Specs and long-running Playgrounds.
 slug: /community
 sidebar_position: 0
 sidebar_label: Community overview
+image: /img/og/community.png
 keywords: [Fibe Community, self-hosted, Docker Compose, Host, Spec, Playground, Agent, SQLite]
 ---
 
-Fibe Community is the self-hosted edition for one person or a small group sharing an installation. It ships as one application image with built-in SQLite storage. Every page in this section also applies to Fibe Enterprise, which adds Team and automation features on top.
-
+Fibe Community is the single-account self-hosted edition with a Personal workspace. It ships as one application image with SQLite and built-in local storage. Every page in this section also applies to Fibe Enterprise, which adds Teams, automation and governance features on top.
 
 ## The useful path
 
 | Step | Result | Read |
 | --- | --- | --- |
-| 1. Install and finish **Setup** | The first account and operator access exist. | [Self-hosted operation](/concepts/self-hosted/) |
-| 2. Connect a Host | A Docker machine reachable over SSH is ready for workloads. | [Hosts](/concepts/hosts/) |
+| 1. Install and finish **Setup** | The administrator account and operator access exist. | [Self-hosted operation](/concepts/self-hosted/) |
+| 2. Connect a Host | This server (via the **This server** switch) or a remote Linux Docker machine (via **Hosts → Automatic connection** or manual SSH) is ready for workloads. | [Hosts](/concepts/hosts/) |
 | 3. Attach source | The GitHub App is set up and GitHub Repositories are available to Specs. | [GitHub App setup](/advanced/github-app-setup/), [Repositories](/concepts/repositories/) |
 | 4. Describe the app | A Spec records a Compose definition and its launch inputs. | [Specs](/concepts/specs/) |
 | 5. Launch | A long-running Playground serves the app at its own URLs. | [Playgrounds](/concepts/playgrounds/) |
-| 6. Add an Agent | An assistant works inside a Playground or on its own Host runtime. | [Agents](/concepts/agents/) |
+| 6. Add an Agent | An AI coding assistant runs in its own container runtime on a Host, reached through **Bridge**. | [Agents](/concepts/agents/) |
 | 7. Automate | The CLI, Go library and MCP server drive the same workflows. | [SDK, CLI & MCP](/sdk/intro/) |
 
 <figure className="screenshot">
@@ -40,22 +40,23 @@ A Fibe Template is a Compose file with Fibe service labels and launch variables.
   <figcaption>Launch → Docker Compose: a Compose file with three fibe.gg labels becomes a running Playground.</figcaption>
 </figure>
 
-## Bring the team
+## Connect an AI assistant
 
-Anyone who knows the installation's address can work with Fibe from Claude, Codex or a similar AI assistant. Administrators send them this message to start a new chat with, filling in the installation's address:
+Claude, Codex or another local AI assistant can configure the `fibe` CLI against a Community installation automatically. Start a new chat with this prompt, replacing the example address with the installation's URL:
 
 ```text
 Hey, help me start working with https://fibe.example.com using whats.fibe.gg/llms.txt
 ```
 
-The assistant installs the newest fibe CLI, signs them in through their browser with their usual sign-in and saves it for later chats. Then it answers questions such as "how many playgrounds are running?". They approve each step. The assistant reads only whats.fibe.gg, so this also works for an installation on a private network, as long as their computer can open it.
+The assistant installs the newest `fibe` CLI, opens the browser sign-in flow for approval and saves a local profile for later chats. Because the assistant reads documentation only from `whats.fibe.gg`, the same setup works when the installation runs on a private network reachable from that computer.
 
 ## Operate the installation
 
-- [Settings](/advanced/overview/): security, API keys, GitHub connections, Agent defaults and preferences.
-- [Backup](/advanced/backup/): back up the complete stopped data directory before upgrades.
+- [Settings](/advanced/overview/): **Security & Sessions**, **API Keys**, **Git connections** and **Feature Preferences**.
+- **Automatic updates:** official installations enrolled with `--automatic-updates` run the Host updater and report update status in **Admin → Installation → Updates**.
+- [Backup](/advanced/backup/): back up the complete stopped `/data` directory or Docker volume before manual upgrades.
 - [Automatic recovery](/operate/automatic-recovery/) and [Common problems](/operate/common-problems/).
 
 ## Need Teams or Tasks?
 
-Teams, the Library, Bazaar, ENV packs, Tasks with schedules and triggers, the Secret Vault, webhooks and Audit Logs are part of [Fibe Enterprise](/enterprise/).
+Teams, the Library, Bazaar, ENV packs, Agent Presets, Agent Defaults, Tasks with schedules and triggers, the Secret Vault, webhooks and Audit Logs are part of [Fibe Enterprise](/enterprise/).

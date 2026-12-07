@@ -1,46 +1,46 @@
 ---
 name: recipe-extract-env-variables
-description: Use to lift `${VAR}` / `${VAR:-default}` Compose interpolations into `x-fibe.gg.variables` so the Spec form can configure them, with optional defaults, validation, and path bindings.
+description: Use to lift `${VAR}` and `${VAR:-default}` Compose interpolations into `x-fibe.gg.variables` so Spec launch forms can configure them with defaults, validation, and path bindings.
 ---
 
-# Recipe: `${VAR}` → `x-fibe.gg.variables`
+# Recipe: `${VAR}` to `x-fibe.gg.variables`
 
-Compose supports environment-variable interpolation: `${VAR}`, `${VAR:-default}`, `${VAR:?error}`. On a developer laptop, these come from a local `.env` file. On Fibe, launch-time variables replace them, but through template compilation (`$$var__` markers or `path:` bindings), not through Compose's env interpolation.
+Docker Compose interpolates `${VAR}`, `${VAR:-default}`, and `${VAR:?error}` from a local `.env` file or shell environment. On Fibe, launch-time variables are applied during template compilation (`path:`/`paths:` bindings or inline `$$var__` markers), not through Compose's startup environment.
 
-The conversion is mostly mechanical: for every `${VAR...}` in the input compose, declare a corresponding entry in `x-fibe.gg.variables`. Prefer keeping a concrete local placeholder and adding a `path:`/`paths:` binding so the launch value overwrites that whole node at compile time. Rewrite to `$$var__VAR` only when the value is a fragment inside a larger string.
+For every configurable `${VAR...}` in the source Compose file, declare an entry under `x-fibe.gg.variables`. Keep a concrete placeholder (or local `${VAR:-default}`) on whole YAML nodes and attach a `path:`/`paths:` binding so Fibe overwrites that node at compile time. Use inline `$$var__VAR` only when the variable is a fragment inside a larger string.
 
-## Two forms
+## Two binding styles
 
-| Style | Where the substitution happens | When to use |
+| Style | Where substitution runs | When to use |
 |---|---|---|
-| `${VAR:-default}` | Docker Compose engine at start: launch variables are NOT in that environment | Only for local `docker compose up` compatibility, and only together with a `path:`/`paths:` binding |
-| `$$var__VAR` | Fibe template compiler before Compose sees it | Fragment-only last resort; integrates with `x-fibe.gg` validation but breaks local Compose parity when used as the whole value |
+| `${VAR:-default}` + `path:`/`paths:` | Fibe writes the whole node at compile time; local `docker compose up` uses `${VAR:-default}` | Primary choice for whole nodes (env vars, labels, replica counts, URLs) |
+| `$$var__VAR` | Fibe template compiler (text substitution before YAML reparsing) | Only for fragments embedded inside larger strings (image tags, connection URLs, path rules) |
 
-Launch variables are NOT passed to Compose's `${VAR}` interpolation. On Fibe, `${VAR:-default}` resolves to the literal default (or empty) at deploy. Keeping `${VAR}` placeholders so the same file also runs cleanly with plain `docker compose up` requires adding a `path:`/`paths:` binding so the launch value overwrites that node at compile time.
+Launch variables are **not** passed into Compose's `${VAR}` environment. Without a `path:`/`paths:` binding, `${VAR:-default}` deploys as the literal default or an empty string.
 
 ## Mapping table
 
-| Compose | Fibe variable declaration | Inline only when it is a fragment |
+| Compose | Fibe variable declaration | Binding |
 |---|---|---|
-| `${PORT}` | `PORT: { name: Port, required: true }` | `$$var__PORT` |
-| `${PORT:-3000}` | `PORT: { name: Port, default: "3000" }` | `$$var__PORT` |
-| `${PORT:?required}` | `PORT: { name: Port, required: true }` | `$$var__PORT` |
-| `${RAILS_ENV:-development}` in multiple services | declare once with `paths:` array | OR `$$var__RAILS_ENV` everywhere |
+| `${PORT}` | `PORT: { name: Port, required: true }` | `path:` for whole nodes; `$$var__PORT` inside string fragments |
+| `${PORT:-3000}` | `PORT: { name: Port, default: "3000" }` | `path:` for whole nodes; `$$var__PORT` inside string fragments |
+| `${PORT:?required}` | `PORT: { name: Port, required: true }` | `path:` for whole nodes; `$$var__PORT` inside string fragments |
+| `${RAILS_ENV:-development}` across services | Declare once with `paths:` listing each service | `paths:` for every whole env node (`$$var__RAILS_ENV` only inside string fragments) |
 
 ## Step-by-step
 
-1. **Grep the input compose** for `\$\{[A-Z_][A-Z_0-9]*[-:?]?[^}]*\}`. List every variable name.
-2. For each variable, decide:
-   - **Should the Spec form set this?** (Yes for app config, secrets, hostnames. No for static infrastructure like fixed POOL_MODE.)
-   - **Is there a sensible default?**
-   - **Is it sensitive?**
-3. For each "yes", add an entry to `x-fibe.gg.variables`.
-4. Choose binding style:
-   - If the value is the whole node (an env var, a label value, a replica count, a public URL) → use `path:` / `paths:` (primary route).
-   - If the value is part of a larger string (image tag, connection string, path-rule fragment) → use inline `$$var__NAME`.
-5. Keep / rewrite the original occurrences according to style chosen.
+1. **Find all Compose interpolations**: scan the Compose file for `\$\{[A-Z_][A-Z_0-9]*[-:?]?[^}]*\}` and list every variable name.
+2. **Decide which ones belong in the Spec form**:
+   - Extract app configuration, credentials, subdomains, and image tags.
+   - Leave fixed infrastructure constants (like `POOL_MODE: transaction`) hardcoded.
+   - Decide defaults, required status, and whether `random: true` or `secret: true` applies.
+3. **Declare each variable** under `x-fibe.gg.variables`.
+4. **Pick the binding style**:
+   - Whole YAML node (env scalar, label, replica count, URL) → `path:` or `paths:`.
+   - Fragment inside a larger string (image tag, `DATABASE_URL`, `path_rule` segment) → inline `$$var__NAME`.
+5. **Update the service nodes** to use placeholders (or `${VAR:-default}` for local Compose compatibility) paired with `path:`/`paths:`, or inline `$$var__NAME` for fragments.
 
-## Whole-node `path` binding (preferred)
+## Whole-node `path:` binding (preferred)
 
 ```yaml
 # BEFORE
@@ -54,7 +54,7 @@ services:
 services:
   web:
     environment:
-      RAILS_ENV: development         # placeholder; overridden by path binding
+      RAILS_ENV: development         # placeholder; overwritten by path binding
       DB_PASSWORD: ""                # placeholder
 
 x-fibe.gg:
@@ -74,9 +74,9 @@ x-fibe.gg:
         - services.db.environment.POSTGRES_PASSWORD
 ```
 
-The "placeholder" values in `environment:` will be replaced by the path binding before final compose generation.
+Fibe replaces the placeholder values with the resolved variable values before generating the runtime Compose file.
 
-## Inline `$$var__` binding
+## Inline `$$var__` binding (fragments only)
 
 ```yaml
 # BEFORE
@@ -105,33 +105,33 @@ x-fibe.gg:
       random: true
 ```
 
-Inline is required here because `DATABASE_URL` is built from multiple parts, and `image:` has the tag embedded in a colon-separated value. For whole values, use `path`/`paths` even when it requires duplicate variables for slightly different labels and env nodes.
+Inline substitution is necessary here because `TAG` is part of the `image:` string and `DB_PASSWORD` is embedded inside `DATABASE_URL`. For whole nodes, prefer `path:`/`paths:` so validation does not emit a `whole_node_inline_var` warning.
 
-## Mixed style
+## Combining `path:` and inline on one variable
 
-One variable declaration can have BOTH inline references AND `path:`: the compiler runs inline substitution first, then path writes. Be careful: the path write happens to a node that may already have been substituted, so it overwrites. Pick one style per variable usage to avoid confusion.
+A single variable can bind whole nodes with `path:`/`paths:` (for example `services.db.environment.POSTGRES_PASSWORD`) while also being referenced inline in a fragment elsewhere (such as `DATABASE_URL: "postgres://app:$$var__DB_PASSWORD@db:5432/app"`). Both receive the same resolved value in one compile pass. Avoid targeting the exact same node with both inline and `path:`, because the `path:` write runs second and overwrites the node.
 
-## Required + default + random: common combinations
+## Common `required`, `default`, and `random` combinations
 
 ```yaml
-# Required, must be supplied by Spec form
+# Required — must be supplied in the Spec form
 APP_NAME:
   name: "App name"
   required: true
 
-# Required, has a default — never blocks launch
+# Required with default — form pre-fills "demo"
 APP_NAME:
   name: "App name"
   required: true
   default: "demo"
 
-# Optional, supplied or empty
+# Optional — empty string if omitted
 APP_NAME:
   name: "App name"
 
-# Required-but-generated (random secret)
+# Required and generated automatically
 DB_PASSWORD:
-  name: "DB password"
+  name: "Database password"
   required: true
   random: true
   path: services.db.environment.POSTGRES_PASSWORD
@@ -139,16 +139,16 @@ DB_PASSWORD:
 
 See [recipe-random-and-secrets](recipe-random-and-secrets.md).
 
-## Validation regex
+## Input validation regexes
 
-Constrain user input to avoid runtime failures:
+Constrain user input with `/.../` regular expressions:
 
 ```yaml
 SUBDOMAIN:
   name: "Subdomain"
   required: true
   default: "demo"
-  validation: "/^[a-z0-9][a-z0-9-]*[a-z0-9]$/"
+  validation: "/^[a-z0-9]([a-z0-9-]*[a-z0-9])?$/"
 
 PORT:
   name: "Port"
@@ -161,21 +161,20 @@ EMAIL:
   validation: "/^[^@]+@[^@]+\\.[a-z]{2,}$/"
 ```
 
-## Variables to NOT extract
+## Values not to extract
 
-- Static infrastructure values that don't change across launches (`POOL_MODE: transaction`, `POSTGRES_HOST_AUTH_METHOD: trust`).
-- Internal service hostnames inside the Compose network (`db`, `redis`, `pgbouncer`): these are fixed by Compose service names.
-- Constants the app needs (`RAILS_LOG_TO_STDOUT: "1"`).
+Leave these hardcoded instead of cluttering the Spec form:
 
-Just hardcode these.
+- Fixed infrastructure settings (`POOL_MODE: transaction`, `POSTGRES_HOST_AUTH_METHOD: trust`).
+- Internal Compose service hostnames (`db`, `redis`, `pgbouncer`).
+- Static runtime flags (`RAILS_LOG_TO_STDOUT: "1"`).
 
 ## Pitfalls
 
-- **Forgetting to declare**: `$$var__X` without `x-fibe.gg.variables.X` → `undeclared_var` error.
-- **Declaring but never using**: declared without `path`/`paths` and never referenced inline → `unused_var`.
-- **Variable name mismatched between inline and `paths`**: they don't auto-link by spelling, but they MUST resolve through the same declared key.
-- **Compose-style default `${VAR:-default}`** + Fibe variable declared with a different default → confusion. Pick one source.
-- **Nested Fibe defaults**: `default: "$$var__OTHER.$$root_domain"` is invalid. Defaults are literals; use explicit path-bound variables for derived public values.
+- **Referencing an undeclared variable**: `$$var__X` without `x-fibe.gg.variables.X` triggers an `undeclared_var` error.
+- **Declaring an unused variable**: a variable with no `path`/`paths` and no inline `$$var__` reference triggers `unused_var`.
+- **Mismatched defaults between `${VAR:-default}` and `x-fibe.gg.variables`**: keep both defaults identical if you retain `${VAR:-default}` for local Compose use.
+- **Template expressions inside `default:`**: `default: "$$var__OTHER.$$root_domain"` is rejected; defaults must be literal values.
 
 ## Related skills
 

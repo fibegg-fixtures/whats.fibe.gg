@@ -7,9 +7,7 @@ image: /img/og/authoring-playbooks.png
 keywords: [playbook, Rails, Node, Python, WordPress, Wiki.js, Postgres, cron, test runner]
 ---
 
-Examples by app shape. Each one shows the before/after diff for the input and explains every line.
-
-For each playbook, the [Reference](/reference/intro/) section has a full skill file with the actual YAML. This page is an index: pick the playbook that matches the app and follow the link.
+End-to-end conversion examples grouped by application stack. Each link opens the full playbook in the [Reference](/reference/intro/) section with before/after Compose YAML and line-by-line notes.
 
 ## By app type
 
@@ -28,16 +26,16 @@ For each playbook, the [Reference](/reference/intro/) section has a full skill f
 
 ## How to use a playbook
 
-1. **Find the closest match** to what is being launched.
-2. **Read the before/after diff** to see what changed.
-3. **Adapt the variable names** to the app: most playbooks ask for a subdomain, image tag, DB password, etc.
-4. **Cross-check the relevant recipes** at the end of each playbook for any extra patterns needed.
-5. **Run a preview launch** before publishing.
+1. **Pick the closest stack** to the application being launched.
+2. **Read the before/after diff** to see which labels and settings were added or changed.
+3. **Adapt the launch variables** for the app (subdomain, image tag, database credentials, and so on).
+4. **Combine with recipes** linked at the end of the playbook for extra patterns such as path rules or healthchecks.
+5. **Run a preview launch** on a test Host before publishing.
 
-If none of the playbooks match exactly, find the closest one and combine it with [recipes](/authoring/recipes/) for the differences. Most real-world templates are 80% one playbook + 20% recipes.
+When no playbook matches one-to-one, start from the closest stack and layer in individual [recipes](/authoring/recipes/) for the differences.
 
 ## Related
 
 - [Recipes](/authoring/recipes/): smaller patterns to combine.
-- [Compose → Fibe](/authoring/compose-to-fibe/): the master conversion flow.
-- [Before publishing](/operate/publishing/): the polish checklist.
+- [Compose → Fibe](/authoring/compose-to-fibe/): the nine-step conversion flow.
+- [Before publishing](/operate/publishing/): the release checklist.

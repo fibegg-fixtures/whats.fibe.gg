@@ -1,13 +1,13 @@
 ---
 name: playbook-nodejs-dev
-description: "Use to convert a Node.js dev-mode docker-compose (live source mount + hot reload via Vite, Next.js, nodemon) into a Fibe template using `working_dir` and `fibe.gg/production: false`."
+description: "Use to convert a Node.js dev-mode docker-compose (live source mount and hot reload via Vite, Next.js, or nodemon) into a Fibe template using `working_dir` and `fibe.gg/production: false`."
 ---
 
 # Playbook: Node.js dev mode with hot reload
 
-For developers who want to iterate on a Node app live, with the source tree mounted from the repo and the dev server reloading on save.
+Use this pattern to iterate on a Node.js application live, with the Repository cloned and mounted into the container and the dev server reloading on file changes.
 
-## Input (typical Node dev compose)
+## Input (typical Node dev Compose file)
 
 ```yaml
 version: "3"
@@ -39,9 +39,8 @@ services:
     labels:
       fibe.gg/repo_url: https://github.com/owner/repo
       fibe.gg/branch: main
-      fibe.gg/dockerfile: Dockerfile
       fibe.gg/env_file: .env.example
-      fibe.gg/start_command: npm run dev -- --host 0.0.0.0
+      fibe.gg/start_command: sh -c "npm install && npm run dev -- --host 0.0.0.0"
       fibe.gg/port: 5173
       fibe.gg/visibility: external
       fibe.gg/production: "false"
@@ -78,28 +77,25 @@ x-fibe.gg:
 
 | Decision | Reason |
 |---|---|
-| `image: node:22` (not built) | Source-mounted dev: image just provides the runtime |
-| `volumes: app_node_modules:/app/node_modules` | Named volume layered on top of the source mount so `node_modules/` doesn't leak into the repo |
-| `working_dir: /app` | Bind-mount cloned repo into `/app` |
-| `fibe.gg/start_command: npm run dev -- --host 0.0.0.0` | Dev server with watcher; binds 0.0.0.0 |
-| `fibe.gg/production: "false"` | Source-mounted mode (no built image) |
-| `fibe.gg/port: 5173` + `fibe.gg/visibility: external` | Vite's default; change for Next.js (3000), Express (8080), etc. |
+| `image: node:22` (no `build:`) | The stock image provides the Node runtime; no Dockerfile is required for source-mounted dev mode |
+| `volumes: app_node_modules:/app/node_modules` | Named volume layered over `/app/node_modules` keeps dependencies separate from the Git checkout |
+| `working_dir: /app` | Sets the working directory and default target for the Repository source mount |
+| `fibe.gg/start_command` | Installs dependencies into the named volume and runs the dev server bound to `0.0.0.0` |
+| `fibe.gg/production: "false"` | Enables source-mounted development mode instead of building a production image |
+| `fibe.gg/port: 5173` + `fibe.gg/visibility: external` | Vite's default port; change for Next.js (`3000`), Express (`8080`), or another framework |
 
-## Critical: `node_modules` not in repo
+## Keep `node_modules` out of Git
 
-The repo's `.gitignore` MUST list `node_modules/`. Otherwise the cloned source tree ships its own (probably wrong) `node_modules`, which conflicts with the named volume.
+List `node_modules/` in the Repository's `.gitignore`. If `node_modules/` is committed, the checkout conflicts with the named volume and can introduce platform-mismatched binary modules.
 
-The recommended pattern is:
+Two clean setups work well:
 
-1. `.gitignore` ignores `node_modules/`.
-2. Dockerfile runs `npm ci` in a layer (so initial container has them).
-3. Named volume `app_node_modules:/app/node_modules` keeps them across restarts.
+- **Image-only dev service (`image: node:22`)**: ignore `node_modules/` in Git, mount `app_node_modules:/app/node_modules`, and run `npm install` (or `npm ci`) before the dev server in `fibe.gg/start_command`.
+- **Dockerfile-backed service (`build: .`)**: ignore `node_modules/` in Git, run `npm ci` in a Dockerfile layer so the initial image starts populated, and keep `app_node_modules:/app/node_modules` across restarts.
 
-## Vite-specific (essential for Vite 6+)
+## Vite 6+ allowed hosts
 
-Vite checks the hostname forwarded to the development server. Set
-`server.allowedHosts` to the Playground hostname or custom domain
-in use. For example, in `vite.config.js`:
+Vite checks the HTTP `Host` header forwarded by Traefik. Add the Playground hostname or custom domain to `server.allowedHosts` in `vite.config.js`:
 
 ```js
 export default {
@@ -110,7 +106,7 @@ export default {
 };
 ```
 
-Use the hostname without a scheme or port. See [Vite's allowed host settings](https://vite.dev/config/server-options#server-allowedhosts).
+Provide the hostname without a scheme or port. See [Vite's allowed host settings](https://vite.dev/config/server-options#server-allowedhosts).
 
 ## Framework variants
 
@@ -132,28 +128,31 @@ labels:
   fibe.gg/visibility: external
 ```
 
-### Polling for filesystem events (rare)
+### Polling for filesystem events
 
-Some Docker setups don't propagate inotify across bind mounts; the watcher misses changes. Enable polling:
+If a container environment does not propagate inotify events across bind mounts, enable polling for chokidar-based watchers (Vite, nodemon):
 
 ```yaml
 services:
   app:
     environment:
       NODE_ENV: development
-      CHOKIDAR_USEPOLLING: "true"       # for Vite, nodemon (chokidar-based)
+      CHOKIDAR_USEPOLLING: "true"
 ```
 
-## Production variant in same template
+## Switching between dev and production in one template
+
+To let a Spec switch between dev mode and a built production image, declare `build: .` (with a Dockerfile in the Repository) and expose `PRODUCTION`, `PORT`, and `START_COMMAND` as path-bound variables:
 
 ```yaml
 services:
   app:
-    image: node:22
+    build: .
     working_dir: /app
     labels:
       fibe.gg/repo_url: https://github.com/owner/repo
       fibe.gg/branch: main
+      fibe.gg/dockerfile: Dockerfile
       fibe.gg/start_command: npm run dev -- --host 0.0.0.0
       fibe.gg/port: "5173"
       fibe.gg/visibility: external
@@ -176,19 +175,20 @@ x-fibe.gg:
       path: services.app.labels.fibe.gg/start_command
 ```
 
-Launcher picks dev vs production.
-
 ## Adding a database
 
-For a Node app + Postgres:
+For a Node app with Postgres:
 
 ```yaml
 services:
   app:
-    # ... as above ...
+    # ... app configuration as above ...
     environment:
       NODE_ENV: development
       DATABASE_URL: postgres://app:$$var__DB_PASS@db:5432/app
+    depends_on:
+      db:
+        condition: service_healthy
 
   db:
     image: postgres:17
@@ -217,20 +217,19 @@ x-fibe.gg:
       random: true
       secret: true
       sensitive: true
-      paths:
-        - services.db.environment.POSTGRES_PASSWORD
+      path: services.db.environment.POSTGRES_PASSWORD
     # ... other variables ...
 ```
 
 ## Pitfalls
 
-- **`node_modules` committed to repo**: clone pulls them; volume layers underneath; old versions stick around. Always `.gitignore`.
-- **No `0.0.0.0` bind**: container appears running, requests hang. Always add `--host 0.0.0.0` to dev command.
-- **Vite returns 403 for an unknown Host**. Add the exact Playground hostname to `server.allowedHosts`.
-- **Dockerfile not needed for image-based dev services**: a dev service that declares `image:` and has no `build:` section needs no Dockerfile: the image provides the runtime and the source is cloned and mounted. A Dockerfile is only needed if the service has a `build:` section (production build workflow).
-- **Production mode with a development source bind**: production services preserve user-authored volumes but do not receive Core's generated `working_dir` bind. Use one mode or the other.
-- **`fibe.gg/start_command: npm start`** when `start` is a build, not a dev server: container exits. Use `npm run dev` or the project's actual watcher.
+- **`node_modules` committed to the Repository**: the checkout collides with the mounted volume and can leave stale dependencies behind. Keep `node_modules/` in `.gitignore`.
+- **Binding only to `localhost`**: the container appears healthy, but Traefik requests hang or return 502. Pass `--host 0.0.0.0` (or `-H 0.0.0.0` for Next.js).
+- **Vite returning 403 for an unconfigured hostname**: add the Playground hostname to `server.allowedHosts`.
+- **Adding a Dockerfile when none is needed**: an image-based dev service (`image:` without `build:`) does not need a Dockerfile. A Dockerfile is only needed when the service declares `build:` for image builds.
+- **Mixing production mode with an automatic source mount**: production services keep user-authored volumes, but Fibe does not add an automatic source bind mount. Use either development mode or production mode.
+- **Setting `fibe.gg/start_command: npm start` when `start` runs a one-off build**: the container exits immediately. Point `fibe.gg/start_command` at the long-running dev server command.
 
 ## Related skills
 
-[recipe-source-mount](recipe-source-mount.md), [recipe-build-to-repo-url](recipe-build-to-repo-url.md), [recipe-ports-to-expose](recipe-ports-to-expose.md), [recipe-extract-env-variables](recipe-extract-env-variables.md), [recipe-named-volumes](recipe-named-volumes.md), [convert-compose-to-fibe](convert-compose-to-fibe.md). Platform skill `fibe-live-reload` for runtime debugging.
+[recipe-source-mount](recipe-source-mount.md), [recipe-build-to-repo-url](recipe-build-to-repo-url.md), [recipe-ports-to-expose](recipe-ports-to-expose.md), [recipe-extract-env-variables](recipe-extract-env-variables.md), [recipe-named-volumes](recipe-named-volumes.md), [convert-compose-to-fibe](convert-compose-to-fibe.md).

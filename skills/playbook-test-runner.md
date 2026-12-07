@@ -1,11 +1,11 @@
 ---
 name: playbook-test-runner
-description: Use to build a Fibe template that runs a project's test suite on every git push or PR - job-mode + metadata.trigger_config + watched service running pytest/npm test/rspec/etc.
+description: Use to build an Enterprise Fibe template that runs a project's test suite on every git push or pull request using job-mode, `metadata.trigger_config`, and a watched service.
 ---
 
-# Playbook: CI test runner on git push / PR
+# Playbook: CI test runner on git push or PR (Enterprise)
 
-A complete worked example combining job-mode + `metadata.trigger_config` + source-mounted watched service. Use as a starting point for any "run tests on every push" CI need.
+A complete worked example combining job-mode, `metadata.trigger_config`, and a source-mounted watched service. Job-mode Tasks, `fibe.gg/job_watch`, and VCS triggers (`trigger_config`) are Enterprise features.
 
 ## Example: Node test runner
 
@@ -66,7 +66,7 @@ x-fibe.gg:
         - services.test.labels.fibe.gg/repo_url
         - x-fibe.gg.metadata.trigger_config.repo_url
     BRANCH:
-      name: "Branch (or '*' for all — must be a specific branch in trigger_config)"
+      name: "Branch (exact branch name)"
       required: true
       default: "main"
       paths:
@@ -74,7 +74,7 @@ x-fibe.gg:
         - x-fibe.gg.metadata.trigger_config.branch
 ```
 
-## Test command per framework
+## Test commands by framework
 
 | Framework | `fibe.gg/start_command` |
 |---|---|
@@ -83,20 +83,20 @@ x-fibe.gg:
 | Node (pnpm) | `sh -c "pnpm install --frozen-lockfile && pnpm test"` |
 | Python (pip) | `sh -c "pip install -r requirements-test.txt && pytest"` |
 | Python (poetry) | `sh -c "poetry install --with test && poetry run pytest"` |
-| Ruby (bundle) | `sh -c "bundle install && bundle exec rspec"` |
+| Ruby (Bundler) | `sh -c "bundle install && bundle exec rspec"` |
 | Go | `sh -c "go mod download && go test ./..."` |
-| Rust (cargo) | `cargo test --locked` |
-| Java (gradle) | `./gradlew test` |
-| Java (maven) | `mvn -B test` |
-| PHP (composer) | `sh -c "composer install --no-interaction && vendor/bin/phpunit"` |
+| Rust (Cargo) | `cargo test --locked` |
+| Java (Gradle) | `./gradlew test` |
+| Java (Maven) | `mvn -B test` |
+| PHP (Composer) | `sh -c "composer install --no-interaction && vendor/bin/phpunit"` |
 
-For long test suites, split into multiple watched services running in parallel: each declares `fibe.gg/job_watch: "true"` on a different scope of tests.
+For large test suites, split work across multiple watched services running in parallel, each with `fibe.gg/job_watch: "true"`.
 
 ## Run results
 
-Run results appear in the run history inside Fibe (list past runs and filter by the template's spec). Fibe does not post commit status checks to GitHub or Gitea.
+Task results appear in the run history inside Fibe (list past Tasks and filter by Spec). Fibe does not post commit status checks back to GitHub or Gitea.
 
-## Caching `node_modules` / `pip` / Gemfile etc.
+## Caching dependencies between runs
 
 ```yaml
 services:
@@ -106,11 +106,11 @@ services:
       - npm_cache:/root/.npm
 ```
 
-The named volumes persist between runs across the lifetime of the Spec on this Host. Tests run faster after the first invocation.
+To reuse named cache volumes across separate Task runs on the same Host, enable persistent volumes (`persist_volumes`) on the Spec. Without persistent volumes, Task cleanup removes the Playground's volumes after each run. Note that stateful Tasks (`persist_volumes` enabled) queue overlapping runs one at a time, whereas stateless Tasks can run in parallel.
 
-If setup time is dominated by package downloads, image pulls, or dependency extraction, design the cache first: named volumes for package caches, pinned/prebuilt images for heavy toolchains, or a registry/cache service where appropriate. Increase test timeouts only after setup has deterministic readiness and cache behavior.
+If setup time is dominated by package downloads or image pulls, optimize caching first: use persistent cache volumes, prebuilt toolchain images, or a registry mirror before raising test timeouts.
 
-For Rust, cache `~/.cargo/registry` and `target/`:
+For Rust, cache Cargo's registry and `target/`:
 
 ```yaml
 volumes:
@@ -118,55 +118,55 @@ volumes:
   - rust_target:/app/target
 ```
 
-## Multi-watch parallel suites
+## Parallel watched suites
 
-If the test suite is partitionable:
+If your suite can be partitioned:
 
 ```yaml
 services:
   test-unit:
-    # ... unit tests config ...
+    # ... unit test configuration ...
     command: npm run test:unit
     labels:
       fibe.gg/job_watch: "true"
 
   test-integration:
-    # ... integration tests config ...
+    # ... integration test configuration ...
     command: npm run test:integration
     labels:
       fibe.gg/job_watch: "true"
 ```
 
-Both must exit 0 for the run to pass. Both run in parallel.
+Both services run in parallel, and both must exit `0` for the Task to succeed.
 
-## PR event vs push event
+## Pull request triggers vs push triggers
 
-For PR triggers:
+For pull request triggers:
 
 ```yaml
 trigger_config:
   enabled: true
   event_type: pull_request
-  branch: develop        # the PR's SOURCE (head) branch — fires when a PR from develop is opened or updated
+  branch: develop        # exact PR source (head) branch — fires on opened, synchronize, reopened
   repository_id: 1
   host_id: 1
 ```
 
-The trigger's `branch` must equal the PR's **source (head) branch**: a PR merely targeting that branch does not fire the trigger. The checked-out source is the service's configured branch (`fibe.gg/branch`, or the repo default), not the PR head. If the test must run the exact commit that triggered the run, have the test command use the managed run-context variables described in [reference-fibe-managed-env](reference-fibe-managed-env.md).
+A `pull_request` trigger matches the PR's **source (head) branch** by exact name—wildcards such as `*` are not supported, and PRs merely targeting `branch` do not fire. Bind both `services.test.labels.fibe.gg/branch` and `x-fibe.gg.metadata.trigger_config.branch` to the same branch (as in the `BRANCH` variable above) so the container mounts the PR head branch. Fibe also injects `FIBE_BRANCH` (the PR head branch), `FIBE_COMMIT_SHA` (the PR head commit SHA), and `FIBE_TRIGGER_EVENT=pull_request` into the Task environment (see [reference-fibe-managed-env](reference-fibe-managed-env.md)) if your test command needs to check out the exact triggering commit. Secret Job ENV entries are automatically withheld on `pull_request`-triggered runs.
 
 For push triggers:
 
 ```yaml
 trigger_config:
   event_type: push
-  branch: main           # the BRANCH — fires when commits are pushed to main
+  branch: main           # exact branch name — fires when commits are pushed to main
 ```
 
-The service clones its configured branch (`main` here) at the latest state.
+Push triggers match pushes to that exact branch and test the latest commit on it.
 
-## With `source_defaults: true`
+## Generic templates with `source_defaults: true`
 
-To make one template work across many repos without per-repo edits:
+To reuse one test template across multiple Repositories without manual per-Repository edits:
 
 ```yaml
 x-fibe.gg:
@@ -176,22 +176,23 @@ x-fibe.gg:
     trigger_config:
       enabled: true
       event_type: pull_request
-      # repo_url and branch auto-filled from source Repository
+      # repo_url and branch are populated from the source Repository
       repository_id: 1
       host_id: 1
 ```
 
-When this template is imported through a source-backed Repository, the runtime fills the trigger's `repo_url`/`branch` from the Repository. Publishable to the Bazaar as a generic PR test runner template.
+When imported from a source-backed Repository, Fibe populates `repo_url` and `branch` from that Repository. Templates structured this way can also be published to the Enterprise Bazaar.
 
 ## Pitfalls
 
-- **`working_dir` + `production: "false"` not working**: the image provides the runtime (`node:22`, `python:3.12`); no Dockerfile is needed for image-based source-mounted services. Check that `fibe.gg/start_command` actually runs the watcher/tests.
-- **`npm ci` failing because package-lock.json mismatch**: pin the lockfile in the repo. Always include `package-lock.json` in CI tests.
-- **Database fixtures not loading**: separate `migrate` service that runs before `test`:
+- **Unnecessary Dockerfile in dev/source-mounted mode**: an image-based test service (`image: node:22`, `image: python:3.12`) with `fibe.gg/production: "false"` does not need a Dockerfile. Verify that `fibe.gg/start_command` runs the test suite and exits.
+- **`npm ci` failing on lockfile drift**: commit `package-lock.json` and keep it in sync with `package.json`.
+- **Database fixtures not loaded before tests**: split migrations into a one-shot `migrate` service that completes before `test` starts:
   ```yaml
   migrate:
     image: my-app
     command: npm run migrate
+    restart: "no"
     depends_on:
       db:
         condition: service_healthy
@@ -201,9 +202,9 @@ When this template is imported through a source-backed Repository, the runtime f
       migrate:
         condition: service_completed_successfully
   ```
-- **Tests that need an HTTP service**: start it as an unwatched service, point the watched test service at it. Don't expose ports externally.
-- **Long-running flake-prone tests timing out**: Fibe doesn't impose a tight timeout (Playground-level limit applies). If the test runner hangs, it stays hung. Add a wrapper script with `timeout` to enforce an upper bound.
-- **Cold setup hidden by larger timeouts**: if installs or image pulls are slow, cache or prebuild them instead of only increasing the wrapper timeout.
+- **Tests that need an HTTP server**: run the server as an unwatched service (without `fibe.gg/job_watch` or `fibe.gg/port`) and point the watched test service at it over the Compose network. Job-mode rejects exposed services.
+- **Hanging tests**: wrap test commands with `timeout` so a stuck suite exits non-zero rather than occupying the Host indefinitely.
+- **Hiding cold setup behind large timeouts**: cache dependencies or prebuild heavy toolchains instead of stretching timeouts.
 
 ## Related skills
 

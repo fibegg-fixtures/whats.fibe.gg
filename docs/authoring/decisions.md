@@ -7,79 +7,79 @@ image: /img/og/authoring-decisions.png
 keywords: [decisions, static vs dynamic, exposure, zero-downtime, credentials, job mode]
 ---
 
-Short answers to the questions authors ask while authoring.
+Direct answers to the trade-offs that come up while authoring a Fibe template.
 
 ## Static or dynamic?
 
-A service is **dynamic** if it has a repository URL: either through a Compose `build:` block or the `fibe.gg/repo_url` label. Otherwise it's **static**.
+A service is **dynamic** when it builds or mounts code from a Repository via `fibe.gg/repo_url` (paired with a Compose `build:` block, or supplied automatically on Enterprise source-linked Templates with `source_defaults: true`). Otherwise it is **static**.
 
 **Choose static when:**
 
-- The template consumes a published image like `postgres:17`, `redis:8`, or `nginx:alpine`.
-- The service is configured through environment variables and volumes.
-- The image already contains the runtime command.
+- The service runs a prebuilt image such as `postgres:17`, `redis:8`, or `nginx:alpine`.
+- Configuration is handled purely through environment variables, configs, and volumes.
+- The image already ships the runtime command.
 
 **Choose dynamic when:**
 
-- The app's code lives in a repository and Fibe should clone, build, or live-mount it.
-- Hot-reload by mounting the working tree.
-- The template should work cleanly across branches.
+- Application code lives in a Repository that Fibe should clone, build, or live-mount.
+- Development mode needs hot-reload against a mounted working tree.
+- Launches should switch cleanly across branches.
 
 See [`decide-static-vs-dynamic`](/reference/decide-static-vs-dynamic/).
 
-## How should it be reachable?
+## How should a service be reachable?
 
-| Service | Reachable? |
+| Service | Exposure setting |
 | --- | --- |
-| Public web app | `fibe.gg/visibility: external` with `fibe.gg/port: PORT` |
-| Internal admin / metrics | `fibe.gg/visibility: internal` with `fibe.gg/port: PORT` (Basic Auth) |
-| Background worker | not exposed |
-| Database / cache / queue | not exposed |
-| Auxiliary build-time service | not exposed |
-| WebSocket service used by a sibling web app | share a subdomain with a `path_rule` |
+| Public web app | `fibe.gg/port: PORT` with `fibe.gg/visibility: external` |
+| Internal admin or metrics console | `fibe.gg/port: PORT` with `fibe.gg/visibility: internal` (Basic Auth) |
+| Background worker | Not exposed |
+| Database, cache, or queue | Not exposed |
+| Auxiliary build-time service | Not exposed |
+| API or WebSocket sharing a sibling web app's host | Same subdomain plus `fibe.gg/path_rule` |
 
-:::caution Bind correctly inside the container
-An HTTP service must listen on `0.0.0.0`, not `localhost`: otherwise it works from inside the container but returns 502 from the outside.
+:::caution Bind on `0.0.0.0` inside the container
+An exposed HTTP service must listen on `0.0.0.0`, not `localhost` or `127.0.0.1`; otherwise it responds inside the container but returns `502` through Traefik.
 :::
 
 See [`decide-exposure-strategy`](/reference/decide-exposure-strategy/).
 
 ## Should rolling updates be enabled?
 
-**Yes, when all are true:**
+**Enable `fibe.gg/zerodowntime: "true"` when all of these hold:**
 
-- The service is exposed.
-- It speaks HTTP: a path-based healthcheck makes sense.
-- It can run with multiple replicas concurrently (stateless or session-shared).
-- It doesn't pin `container_name` or publish ports.
+- The service is exposed (`fibe.gg/port` is set).
+- It speaks HTTP and exposes a readiness path (`fibe.gg/healthcheck_path`).
+- Multiple replicas can safely run side by side (stateless or shared session storage).
+- The service does not set `container_name` (and does not declare `ports:` when `preserve_ports: true` is enabled).
 
-**No, for:**
+**Keep rolling updates off for:**
 
 - Stateful singletons (Postgres, MySQL, SQLite).
-- Single-instance caches (Redis, memcached).
+- Single-instance caches (Redis, Memcached).
 - Message brokers (Kafka, RabbitMQ).
-- Background workers and other non-HTTP services.
+- Background workers and non-HTTP services.
 
 See [`decide-zero-downtime`](/reference/decide-zero-downtime/) and [`recipe-zero-downtime-healthcheck`](/reference/recipe-zero-downtime-healthcheck/).
 
-## Where does this credential go?
+## Where does a credential belong?
 
 :::info[Enterprise]
-Secret Vault and Job ENV are Enterprise-only; Community installations use template variables.
+Secret Vault and Job ENV are Enterprise-only; Community installations store launch-time inputs in template variables or service environment settings.
 :::
 
 | Value | Where to keep it |
 | --- | --- |
-| App-level launch config (app name, environment label) | template variable |
-| Generated DB password stored with a Spec | variable with `random: true` |
-| External API token (Stripe, OpenAI…) | Secret Vault |
-| Credential reused across many Tasks | Job ENV entry |
-| Sensitive value the launcher should type each time | variable marked `sensitive` |
+| Non-secret launch config (app name, subdomain, environment label) | Template variable |
+| Generated database password stored encrypted with a Spec | Template variable with `random: true` and `secret: true` |
+| Long-lived external API token (Stripe, OpenAI, etc.) | Secret Vault (Enterprise) |
+| Shared variable reused across many Tasks | Job ENV entry (Enterprise) |
+| Sensitive value supplied manually per launch | Template variable with `sensitive: true` |
 
-:::caution Anti-patterns
-- Putting a real secret in `default:`: it lives in source.
-- Re-randomizing a database password on every launch: existing data becomes unreachable.
-- Asking the launcher to type a long-lived API key every time: use the vault.
+:::caution Avoid these patterns
+- Putting a real secret in `default:` stores it in plain text in the template source.
+- Re-randomizing a database password across re-deploys breaks access to existing volumes.
+- Asking launchers to paste a long-lived API key on every deploy when Secret Vault (Enterprise) can hold it once.
 :::
 
 See [`decide-secrets-and-randoms`](/reference/decide-secrets-and-randoms/) and [Secret Vault & Job ENV](/advanced/secrets/).
@@ -87,15 +87,15 @@ See [`decide-secrets-and-randoms`](/reference/decide-secrets-and-randoms/) and [
 ## Long-running, Task, scheduled, or triggered?
 
 :::info[Enterprise]
-Task, scheduled and triggered shapes are Enterprise-only; Community installations run long-running Playgrounds.
+Task, scheduled, and triggered shapes are Enterprise-only; Community installations run long-running Playgrounds.
 :::
 
-| Shape | When |
+| Shape | When to pick it |
 | --- | --- |
-| Long-running HTTP | Service should stay up. Default. |
-| Task (job mode) | Task should finish. Mark a watched service. |
-| Scheduled Task | Task + cron schedule for recurring runs. |
-| Triggered Task | Task + push/PR trigger for CI-style jobs. |
+| Long-running HTTP | Services should stay up until stopped (default). |
+| Task (job mode) | One-shot work that exits. Set `job_mode: true`, mark at least one service with `fibe.gg/job_watch: "true"`, and leave services unexposed. |
+| Scheduled Task | Task plus `schedule_config` for recurring runs. |
+| Triggered Task | Task plus `trigger_config` for push or pull-request CI runs. |
 
 See [Execution modes](/authoring/execution-modes/) and [`decide-job-mode`](/reference/decide-job-mode/).
 

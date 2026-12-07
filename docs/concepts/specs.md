@@ -1,32 +1,30 @@
 ---
 title: Specs
-description: "Specs hold launch settings; Templates provide reusable environment definitions."
+description: Specs hold launch settings; Templates provide reusable environment definitions.
 slug: /concepts/specs
-sidebar_position: 6
+sidebar_position: 3
 image: /img/og/concepts-specs.png
 keywords: [Spec, blueprint, launch, Template, Template Version, variables, Bazaar, reproducibility, bulk upgrade, fork, publish, source-linked]
 ---
 
-A **Spec** stores one launch configuration. A **Template** supplies the reusable environment body. Many Specs can share a Template while keeping their own launch values.
-
-This page covers both, in that order.
+A **Spec** stores one launch configuration. A **Template** (Enterprise) supplies a reusable environment recipe. Many Specs can share one Template while keeping their own variable values, mounted files, and target Hosts.
 
 ## Specs
 
-A Spec points at a Template version, holds variable values, and lists mounted files. Launching it produces a [Playground](/concepts/playgrounds/) on the Host chosen at launch.
+A Spec stores a Compose definition (either raw YAML or a reference to an Enterprise Template version), its variable values, and any mounted files. Launching a Spec creates a [Playground](/concepts/playgrounds/) on the Host selected at launch.
 
 ### What a Spec stores
 
 | Field | What it holds |
 | --- | --- |
-| **Template Version** | The frozen Template snapshot to launch from. May be omitted if launched from raw YAML. |
-| **Variable values** | Inputs the Template asks for. |
-| **Host** | Chosen at each launch: not stored on the Spec. The Playground records which Host it runs on. Scheduled and CI-triggered Tasks (Enterprise) name their target Host in the automation settings. |
-| **Mounted files** | Optional uploads attached at launch (e.g. seed data, credentials). |
-| **Schedule / triggers** (Enterprise) | Optional automation (cron, VCS push). Applies to Tasks. |
-| **ENV packs for scheduled runs** (Enterprise) | Job-mode Specs only, set in the Triggers modal. Service Specs carry no packs; pick [ENV packs](/concepts/env-packs/) when creating each Playground. |
+| **Template version** (Enterprise) | The immutable Template snapshot to launch from (omitted when launched from raw YAML). |
+| **Variable values** | Inputs requested by the Compose definition or Template. |
+| **Host** | Chosen at launch rather than fixed on the Spec; each Playground records which Host it runs on. Scheduled and CI-triggered Enterprise Tasks name their target Host in automation settings. |
+| **Mounted files** | Optional files uploaded and mounted into containers at launch (for example seed data or config files). |
+| **Schedules & triggers** (Enterprise) | Optional cron/plain-language schedule or Git push/PR automation for job-mode Specs (Tasks). |
+| **ENV packs for scheduled runs** (Enterprise) | Job-mode Specs only, configured in the Triggers modal. Service Specs never store ENV packs; pick [ENV packs](/concepts/env-packs/) when creating each Playground. |
 
-Relaunching a Spec produces an equivalent environment because its Template Version and variables are fixed. The Host is chosen at launch.
+Relaunching a Spec produces an equivalent environment because its Compose definition and variable values stay fixed while the target Host is chosen per launch.
 
 <figure className="screenshot">
   <img src="/img/screens/community/spec.jpg" alt="Spec editor showing three nginx services on a canvas with Compose, Registry, Files, Playgrounds and Diff tabs" loading="lazy" />
@@ -35,162 +33,133 @@ Relaunching a Spec produces an equivalent environment because its Template Versi
 
 ### Launching
 
-Choose a Template or paste YAML, select a Host, fill the variables, and launch. Fibe saves the resulting Spec for later runs.
+Choose a Template (or paste Docker Compose YAML), select a Host, fill in any required variables, and launch. Fibe saves the Spec for repeat runs and future rollouts.
 
 ### Editing a Spec
 
-Edits to a Spec don't touch the running Playground. The Playground keeps running until the change is applied:
+Saving edits to a Spec does not touch running Playgrounds immediately. Apply changes when ready:
 
-- **Rollout**: apply with the least disruption available.
-- **Hard restart**: full stop and start.
+- **Rollout:** apply updates with minimal disruption.
+- **Hard restart:** stop and start every service.
 
-Repairs also apply the latest Spec.
-
-Prepare changes, then apply them when ready.
+Automatic repairs also apply the latest saved Spec.
 
 ### Switch to a newer Template version
 
 :::info[Enterprise]
-Template versions and switching are Enterprise-only; Community has operator templates only.
+Template versions and version switching are Enterprise-only; Community installations have operator templates only.
 :::
 
-When a new Template version exists, every Spec bound to that Template can be switched:
+When a newer version of a Template is published, any Spec bound to that Template can switch to it:
 
 1. Open the Spec.
-2. Fibe surfaces the new version with a diff preview.
-3. Apply. The Spec is bound to the new version and, by default, its running Playgrounds are rolled out immediately. The rollout can target a single Playground or none, and apply later with a manual rollout.
+2. Review the version diff preview Fibe presents.
+3. Apply the switch. By default, Fibe rolls out running Playgrounds immediately, with options to target a single Playground or defer the rollout for later.
 
-Task (job) Specs bound to a Template can be **bulk-upgraded** to a version in one step. Service Specs are switched one at a time from the Spec page.
-
-This control only applies to Specs with a source Template Version. A Spec launched from raw YAML has nothing to switch to.
+Job-mode (Task) Specs bound to a Template can be **bulk-upgraded** to a new version in one step. Service Specs switch one at a time from each Spec page. Specs created from raw YAML have no upstream Template to switch to.
 
 ### Launch without a Template
 
-Paste a Compose file into a new Spec and set its variables. Use a Template for reuse, sharing, automatic publication from a [Repository](/concepts/repositories/) file, or [Bazaar](/concepts/bazaar/) publication (Enterprise).
-
-For a one-off run, skip the Template entirely.
+Paste a Compose file directly into a new Spec and fill in any variables. Skip Templates for one-off environments; use Templates (Enterprise) for versioned reuse, automatic updates from a [Repository](/concepts/repositories/), or [Bazaar](/concepts/bazaar/) sharing.
 
 ## Templates
 
 :::info[Enterprise]
-User-managed Templates, versions, source-linked publication and the Bazaar are Enterprise-only. Community installations have operator templates only.
+User-managed Templates, immutable versions, source-linked auto-publishing, `source_defaults`, and publishing to the Bazaar are Enterprise-only. Community installations include operator templates only.
 :::
 
-A Template is a Docker Compose environment with Fibe labels and an optional settings block. Keep it private or publish it to the [Bazaar](/concepts/bazaar/).
+A **Template** is a Docker Compose definition with Fibe labels and an optional `x-fibe.gg` settings block. Keep Templates private in [Library](/concepts/library/) or publish selected versions to the [Bazaar](/concepts/bazaar/). Two launches of the same Template version start from the exact same environment definition.
 
-Templates keep launches reproducible. Two people launching the same Template version get the same starting environment.
-
-For conversion, labels, settings, recipes, and playbooks, see [Fibe Templates](/authoring/overview/).
+For conversion guides, labels, settings, recipes, and playbooks, see [Fibe Templates](/authoring/overview/).
 
 ### Lifecycle
 
-:::info[Enterprise]
-Template lifecycle and versions are Enterprise-only.
-:::
+1. **Create:** paste a Compose file, import one from a connected [Repository](/concepts/repositories/), fork an existing Template, or launch one from the [Bazaar](/concepts/bazaar/).
+2. **Publish a version:** each saved version freezes the Compose body, variables, metadata, and automation settings. New launches default to the latest version.
+3. **Existing Specs** stay on the version they launched from until switched explicitly (see [Switch to a newer Template version](#switch-to-a-newer-template-version)).
+4. **Source-linked Templates** publish a new version automatically whenever the tracked Repository file changes.
+5. **Forking** creates an independent private Template that does not track later changes to the original.
 
-1. **Create.** Paste a Compose file, import from a connected [Repository](/concepts/repositories/), fork an existing Template, or take one from the [Bazaar](/concepts/bazaar/).
-2. **Publish a Version.** A frozen snapshot of body + variables + metadata + automation settings. New launches default to the latest suitable version.
-3. **Existing Specs** keep the version they launched from. Switching is explicit: see [Switch to a newer Template version](#switch-to-a-newer-template-version) above.
-4. **Source-linked Templates** auto-publish a new version when the linked file changes.
-5. **Fork any time.** Forks are independent. They don't track the source.
+### Versions are immutable
 
-### Versions are frozen
+Published versions never mutate in place. Every edit creates a new version with its own ID, so every Spec records the exact revision it launched from.
 
-:::info[Enterprise]
-Template versions are Enterprise-only.
-:::
+### Source-linked Templates
 
-Published versions are immutable. Each edit creates a Version with a new ID, so a Spec always knows its exact source.
+A Template can link directly to a Compose file inside a [Repository](/concepts/repositories/) so the environment definition lives in version control beside the application code.
 
-### Source-linked Templates: the strongest pattern
+Configure a source-linked Template with:
 
-A Template can point at a file in a [Repository](/concepts/repositories/). The environment recipe lives in source control alongside the code.
+- A connected **Repository**.
+- A **file path** (typically `docker-compose.yml` or `fibe.yml` at the repository root).
+- An optional **branch** (defaults to the repository's default branch).
 
-When creating a Template, point it at:
+Once linked:
 
-- A specific **Repository**.
-- A specific **file path** (usually `docker-compose.yml` at the repo root).
-- Optionally a specific **branch** (defaults to the repo default).
+- Commits modifying that file automatically publish a new Template version containing the file at that commit.
+- Enabling the **CI** toggle creates a dedicated Task that runs against the latest version on push or pull request.
 
-Then:
-
-- New commits touching that file **auto-publish a new Template version**. The body is the file at that commit.
-- Flip the **CI** toggle and Fibe creates a dedicated Task that runs against the latest version on push or pull request.
-
-This keeps Templates in normal source control with pull requests, review, and branch protection. Fibe stays synchronized without copy and paste.
+This keeps environment definitions under normal Git review and branch protection without manual copy-paste.
 
 ### `source_defaults`
 
-:::info[Enterprise]
-`source_defaults` applies to Enterprise Templates; Community installations do not have it.
-:::
+Setting `source_defaults: true` in a Template's `x-fibe.gg.metadata` tells Fibe to pre-fill the importing Repository's URL and branch into dynamic services and any `trigger_config` when launching from a Repository.
 
-Inside a Template's metadata, set `source_defaults: true`. Launching the Template from a Repository then auto-fills the repo URL and branch into dynamic services and any `trigger_config`.
+File-linking and `source_defaults` serve different roles:
 
-File-linking and `source_defaults` are distinct:
-
-- **File-linking**: *where the Template body lives* (in a Repository's file).
-- **`source_defaults`**: *how launch-time values are populated* (from the importing Repository).
+- **File-linking** controls *where the Template body lives* (inside a Repository file).
+- **`source_defaults`** controls *how launch-time values are populated* (from the importing Repository).
 
 Use either, both, or neither. See [Fibe Templates → Settings block](/authoring/settings-block/).
 
 ### Test before sharing
 
-:::info[Enterprise]
-Publishing to the Bazaar is Enterprise-only.
-:::
-
-Before publishing to the [Bazaar](/concepts/bazaar/):
-
-- Real test launch from a fresh setup. No leftover state.
-- Confirm variables are honest. No hidden hardcoded values.
-- Capture screenshots in the launch's mutters.
-- Walk the [publishing checklist](/operate/publishing/).
+Before publishing a version to the [Bazaar](/concepts/bazaar/), test it from a clean setup with no leftover state, confirm every required variable is declared cleanly, capture screenshots as artefacts or Mutters, and walk through [Before publishing](/operate/publishing/).
 
 ## FAQ
 
 <details>
-<summary>Template vs Spec?</summary>
+<summary>What is the difference between a Template and a Spec?</summary>
 
-A **Template** is a reusable recipe. A **Spec** is one configured launch: picks a Template Version, fills variables, picks a Host, mounts files. Many Specs can derive from the same Template.
+A **Template** (Enterprise) is a reusable Compose recipe with version history. A **Spec** is one configured launch holding concrete variable values, mounted files, and (optionally) a pinned Template version. Many Specs can launch from one Template.
 </details>
 
 <details>
 <summary>Can two Specs share the same launch values?</summary>
 
-Yes. Both can point at the same Template Version with the same variables. They produce equivalent Playgrounds. Each Playground runs independently.
+Yes. Two Specs can point at the same Template version with identical variable values and launch independent Playgrounds.
 </details>
 
 <details>
-<summary>Two Playgrounds from one stateful template?</summary>
+<summary>Can two Playgrounds run from one stateful Spec?</summary>
 
-Not from the same Spec. A Spec that **persists volumes** allows only **one active Playground** at a time, so two instances can't fight over the same named data. Launch a second Spec from the same Template (each keeps its own data), or stop or destroy the first.
+No. A Spec with **Stateful (Persist Volumes)** enabled allows only **one active Playground** at a time so two instances cannot contend over the same named volumes. Create a second Spec from the same Template (each gets its own volumes), or stop/destroy the first Playground first.
 </details>
 
 <details>
 <summary>How is a Spec deleted?</summary>
 
-Destroy the Playground first, then delete the Spec.
+Destroy every Playground launched from the Spec first, then delete the Spec.
 </details>
 
 <details>
-<summary>How is a Template deleted?</summary>
+<summary>How is a Template deleted? (Enterprise)</summary>
 
-A Template can be deleted at any time. Specs launched from it keep their body and keep running, but lose the link: no more version suggestions, switching, or upgrades. To keep that lineage, keep the Template.
+A Template can be deleted at any time. Existing Specs keep their copied Compose body and continue running, but lose the upstream Template link for future version diffs and upgrades.
 </details>
 
 <details>
-<summary>Template vs Compose file in the repo?</summary>
+<summary>How does a Template relate to a Compose file in a Repository? (Enterprise)</summary>
 
-If the Template is source-linked, the repo file *is* the body. Edits become new Template versions automatically. If not source-linked, the body lives in Fibe. Edit it in the UI.
+When a Template is source-linked, the Repository file *is* the source of truth and commits touching it publish new Template versions automatically. Otherwise, the Template body is stored and edited directly inside Fibe.
 </details>
 
 ## Related
 
-- [Repositories](/concepts/repositories/): where source-linked Template bodies live.
-- [Playgrounds](/concepts/playgrounds/): what a Spec produces when launched.
-- [Hosts](/concepts/hosts/): where Playgrounds run.
-- [Bazaar](/concepts/bazaar/) (Enterprise): public Template marketplace.
-- [Tasks](/concepts/tasks/) (Enterprise): Specs run as one-shot jobs.
-- **[Fibe Templates](/authoring/overview/)**: full authoring guide: Compose-to-Fibe, labels, settings block, recipes, playbooks.
+- [Repositories](/concepts/repositories/): where source-linked Template files live.
+- [Playgrounds](/concepts/playgrounds/): running environments launched from Specs.
+- [Hosts](/concepts/hosts/): machines where Playgrounds run.
+- [Bazaar](/concepts/bazaar/) (Enterprise): public catalog of published Templates.
+- [Tasks](/concepts/tasks/) (Enterprise): Specs configured as one-shot jobs.
+- **[Fibe Templates](/authoring/overview/)**: complete authoring guide covering labels, settings, variables, recipes, and playbooks.
 - Reference: [`fibe-resource-lifecycles`](/reference/fibe-resource-lifecycles/), [`convert-compose-to-fibe`](/reference/convert-compose-to-fibe/), [`recipe-add-metadata`](/reference/recipe-add-metadata/).

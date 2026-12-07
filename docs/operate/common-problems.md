@@ -1,60 +1,46 @@
 ---
 title: Common problems & fixes
-description: Find the checks for template validation, missing variables, Task triggers and services that fail to start.
+description: Diagnose template validation errors, missing variables, Host connection failures, Task triggers, and services that fail to start.
 slug: /operate/common-problems
 sidebar_position: 1
 image: /img/og/operate-common-problems.png
 keywords: [errors, troubleshooting, validation, healthcheck, 502, Invalid Host header, Vite, container binding]
 ---
 
-Start with the error or symptom. Check the specific validation or runtime
-stage before changing the template.
+Start from the failing stage — validation, variables, triggers, Host connectivity, or runtime — before editing a Compose file or Template.
 
 ## Template validation
 
-For unknown labels, missing repository inputs, invalid ports or
-zero-downtime conflicts, use the
-[validation error reference](/reference/common-errors-and-fixes/#schema-and-label-parser-errors).
-The [validation pipeline](/reference/reference-validation-pipeline/) explains
-which checks run during schema validation, preview and launch.
+For unknown labels, invalid `fibe.gg/repo_url` values, port errors, or zero-downtime conflicts, consult the [validation error reference](/reference/common-errors-and-fixes/#schema-label-parser-and-task-validation-errors). The [validation pipeline](/reference/reference-validation-pipeline/) explains which checks run during schema validation, preview, and launch.
 
 ## Variables
 
-Look up undeclared or unused inputs, regex errors, defaults and path bindings
-in the [template variable diagnostics](/reference/common-errors-and-fixes/#template-variables-errors).
-Use [variable placement](/authoring/variable-placement/) for examples.
+Look up undeclared or unused inputs, regex validation errors, defaults, and YAML path bindings in the [template variable diagnostics](/reference/common-errors-and-fixes/#template-variable-and-compile-errors). See [variable placement](/authoring/variable-placement/) for binding examples.
 
 ## Triggers & schedules
 
 :::info[Enterprise]
-Tasks, triggers and schedules are Enterprise-only; Community installations do not have them.
+Tasks, triggers, and schedules are Enterprise-only; Community installations do not have them.
 :::
 
-Check the intended event and branch, repository webhook delivery, Host
-availability and the enabled state of the Enterprise Task.
-[Schedules and triggers](/concepts/tasks/#schedules--triggers) explains how
-these inputs work together.
+Verify the configured Git event and branch name, Repository webhook delivery (GitHub App required for GitHub webhooks), target Host availability, and the Task trigger's enabled toggle. [Schedules & triggers](/concepts/tasks/#schedules--triggers) explains how schedules and Git triggers interact.
 
-## Runtime & lifecycle
+## Runtime, Host connectivity, & lifecycle
 
-Use the [runtime diagnostics](/reference/common-errors-and-fixes/#runtime-errors)
-when a build, rollout, mirror or Task stalls. For one-shot services and
-completion timeouts, see [job configuration](/operate/job-configuration/).
+If a Host cannot be reached or deployments stall during provisioning, run **Test connection** on the [Host](/concepts/hosts/) page to verify SSH access, permissions, and Docker prerequisites.
+
+For stalled builds, rollout failures, repository mirror issues, or Task errors, consult the [runtime diagnostics](/reference/common-errors-and-fixes/#runtime-errors). For one-shot service rules and completion timeouts, see [Job configuration](/operate/job-configuration/).
 
 ## Subtle behaviors worth knowing
 
-Job-mode overrides, stripped Compose fields, and inline and path variable
-precedence are listed in the
-[runtime diagnostics reference](/reference/common-errors-and-fixes/#hidden-runtime-inference-no-hard-error-but-behavior-changes).
+Job-mode overrides, automatically stripped Compose keys (such as `ports:`), and inline versus path variable precedence are cataloged in the [runtime diagnostics reference](/reference/common-errors-and-fixes/#implicit-runtime-behavior-no-hard-error-but-behavior-changes).
 
 ## Where the app should bind
 
-An exposed service must listen on `0.0.0.0` inside its container. See the
-[framework binding examples](/reference/decide-exposure-strategy/) and
-[Vite Host configuration](/reference/playbook-nodejs-dev/#vite-specific-essential-for-vite-6).
-The process port must match the service's `fibe.gg/port` label.
+Every exposed service must listen on `0.0.0.0` inside its container rather than `localhost` (`127.0.0.1`), and its listen port must match the service's `fibe.gg/port` label. See the [framework binding examples](/reference/decide-exposure-strategy/) and [Vite Host configuration](/reference/playbook-nodejs-dev/#vite-6-allowed-hosts).
 
 ## Related
 
 - [Service labels](/authoring/service-labels/)
 - [Automatic recovery](/operate/automatic-recovery/)
+- [Cleanup and cascades](/operate/cleanup-and-cascades/)

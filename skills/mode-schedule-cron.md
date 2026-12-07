@@ -1,17 +1,17 @@
 ---
 name: mode-schedule-cron
-description: "Use to add `x-fibe.gg.metadata.schedule_config` to a job-mode Fibe template - cron expression syntax, `host_id` requirement, and the relationship with `job_mode: true`."
+description: "Use to add `x-fibe.gg.metadata.schedule_config` to an Enterprise job-mode Fibe template - cron and plain-language schedules, timezone handling, `host_id` requirement, and stateful queueing."
 ---
 
-# Mode: scheduled (cron) job templates
+# Mode: scheduled job templates (Enterprise)
 
-A scheduled template is a **job-mode** template that Fibe launches on a cron schedule. The scheduler creates a new Playground each fire; the Playground exits when watched services complete; the result is recorded.
+Scheduled Tasks are an **Enterprise** feature. A scheduled template is a job-mode Spec (`job_mode: true`) that Fibe launches automatically according to `schedule_config`. Each firing starts a Task, waits for watched services to exit, records status and logs, and cleans up the runtime.
 
 ## Required pieces
 
 1. `x-fibe.gg.metadata.job_mode: true`.
-2. At least one service with `fibe.gg/job_watch: "true"`.
-3. `x-fibe.gg.metadata.schedule_config` with `enabled`, `cron`, `host_id`.
+2. At least one service with `fibe.gg/job_watch: "true"` and no exposed services (`fibe.gg/port`).
+3. `x-fibe.gg.metadata.schedule_config` with `enabled`, `cron`, and `host_id`.
 
 ```yaml
 x-fibe.gg:
@@ -27,42 +27,45 @@ x-fibe.gg:
 
 ## `cron` field
 
-5-field POSIX cron expression:
+The scheduler accepts three schedule styles:
 
-```
-min hour day-of-month month day-of-week
-0   3    *            *     *           ← daily at 3:00
-*/5 *    *            *     *           ← every 5 minutes
-0   */2  *            *     *           ← every 2 hours
-0   0    1            *     *           ← first of every month at midnight
-30  6    *            *     1-5         ← 06:30 Mon-Fri
-```
+1. **5-field POSIX cron expressions** (minute, hour, day-of-month, month, day-of-week):
+   ```
+   0 3 * * *          ← daily at 03:00
+   */5 * * * *        ← every 5 minutes
+   0 */2 * * *        ← every 2 hours
+   0 0 1 * *          ← first of every month at midnight
+   30 6 * * 1-5       ← 06:30 Monday through Friday
+   ```
+2. **Standard cron macros**: `@daily`, `@hourly`, `@weekly`, `@monthly`, `@yearly`.
+3. **Plain-language schedules**:
+   ```
+   every day at 9am
+   every 5 minutes
+   every weekday at 17:30
+   every monday at 9am in Asia/Kolkata
+   ```
 
-Schedule is interpreted in **UTC** by default. If the runtime supports per-Host timezone overrides, that's a separate config; check current docs.
+Schedules default to **UTC** unless an IANA timezone name (`America/New_York`, `Europe/Berlin`), timezone alias (`CET`), or offset (`+09:00`) is appended (or set in the Spec schedule timezone field). Unknown timezones and malformed expressions are rejected when saving (`invalid schedule format`).
 
 ## `host_id`
 
-The Host where each fired Playground runs. **Required**. Must be a Host with the same owner as the Spec: a personal Host for a personal Spec, or a Host owned by the same Team for a Team Spec. The Host must be active and available when the schedule fires. Schema validates shape (positive integer, or `^[1-9][0-9]*$` string); runtime resolves and authorizes.
+The Host where each scheduled Task runs (**required** when enabled). It must reference an active Host owned by the same workspace as the Spec (a Personal Host for a Personal Spec, or a Host owned by the same Team for a Team Spec). Accepts a positive integer or its string form (`1` or `"1"`).
 
 ```yaml
 schedule_config:
   enabled: true
   cron: "0 3 * * *"
-  host_id: 1                   # integer
-```
-
-```yaml
-schedule_config:
-  host_id: "1"                 # string form, also valid
+  host_id: 1                   # integer or "1"
 ```
 
 ## `enabled`
 
-Boolean: disable without removing the schedule config by setting `enabled: false`. Useful for templates that ship with a schedule but should not auto-fire until explicitly opted in.
+Boolean. Set `enabled: false` to ship a schedule definition without auto-firing until explicitly enabled.
 
 ## Combining with `trigger_config`
 
-Same template can fire on schedule AND on VCS triggers: declare both `schedule_config` AND `trigger_config`. Fibe launches independently for each:
+A job-mode template can define both `schedule_config` and `trigger_config`. Fibe triggers runs independently for scheduled times and matching Git events:
 
 ```yaml
 x-fibe.gg:
@@ -81,17 +84,17 @@ x-fibe.gg:
       host_id: 1
 ```
 
-## What runtime does
+## Runtime behavior
 
-- At each cron fire, creates a new job-mode Playground from the template.
-- Forces `restart: "no"` and `deploy.replicas: 1`.
-- Runs until watched services exit.
-- Records result (success/failure, logs, duration).
-- Tears down the Playground after completion.
+- Creates a Task run from the Spec on `host_id` at each scheduled firing.
+- Forces `restart: "no"` and `deploy.replicas: 1` on every service.
+- Completes when all watched services exit and records pass/fail status, logs, and duration.
+- Tears down the ephemeral runtime after completion (preserving persistent volumes when `persist_volumes: true`).
+- **Overlapping runs**: stateless Tasks (`persist_volumes: false`) run concurrently; stateful Tasks (`persist_volumes: true`) queue overlapping runs and execute them one at a time.
 
-## Where to find run history
+## Inspecting run history
 
-`fibe_resource_list(resource: "task", params: { ... })` lists past runs of job-mode templates. Filter by the spec that was created from the template (`spec_id`) to see only its run history. See platform skill `fibe-tool-resource-list`.
+List past runs with `fibe_resource_list(resource: "task", params: { ... })`, filtering by `spec_id` to narrow to one Spec. See the [`fibe_resource_list` tool reference](/reference/tools/resource-list/).
 
 ## Worked example: nightly Postgres backup
 
@@ -169,12 +172,11 @@ x-fibe.gg:
 
 ## Pitfalls
 
-- **`schedule_config` without `job_mode: true`**: schedule does nothing; long-running templates aren't fireable on schedule.
-- **Missing `host_id`**: schema accepts (no host_id is technically `additionalProperties: true`), but runtime requires it. Always set.
-- **Invalid cron expression**: rejected when the schedule is saved or imported (error: `invalid schedule format`). Test the cron with an external tool first if unsure.
-- **Cron fires while previous run is still active**: typically Fibe just spawns another Playground (parallel runs). If the job is non-idempotent (e.g. modifying a shared DB), guard with a lock or change the cadence.
-- **Long-running tasks with tight crontab**: `*/1 * * * *` for a job that takes 90 seconds = unbounded growth. Make the period > max job duration.
-- **Mistaking schedule UTC for local time**: verify by sending a one-off Mutter with a timestamp at fire.
+- **`schedule_config` without `job_mode: true`**: schedules apply only to job-mode Task Specs.
+- **Missing `host_id`**: saving an enabled schedule requires a target Host owned by the same workspace.
+- **Invalid expression or unknown timezone**: rejected on save with `invalid schedule format`.
+- **Overlapping runs**: stateless Tasks (`persist_volumes: false`) spawn parallel runs if a firing arrives while the previous run is still active. Enable `persist_volumes: true` (to queue runs one at a time), guard with an application lock, or widen the schedule cadence so the interval exceeds maximum job duration.
+- **Mistaking UTC for local time**: specify an explicit IANA timezone (such as `every day at 9am in America/New_York`) or verify timestamps in the Task run history and logs.
 
 ## Related skills
 

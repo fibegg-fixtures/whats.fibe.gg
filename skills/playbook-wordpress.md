@@ -1,13 +1,13 @@
 ---
 name: playbook-wordpress
-description: Use to convert a WordPress + MariaDB/MySQL docker-compose into a Fibe template - static images, generated DB password, persistent volumes for wp-content and DB data.
+description: Use to convert a WordPress + MariaDB/MySQL docker-compose into a Fibe template with static images, generated database passwords, and persistent volumes.
 ---
 
 # Playbook: WordPress
 
-WordPress + a relational DB (MariaDB or MySQL) is a classic two-service Compose template. All-static images, two named volumes, public HTTPS.
+WordPress with MariaDB (or MySQL) is a standard two-service static template with two named volumes and public HTTPS routing.
 
-## Input (typical WordPress compose)
+## Input (typical WordPress Compose file)
 
 ```yaml
 version: "3"
@@ -117,7 +117,7 @@ x-fibe.gg:
       sensitive: true
       path: services.db.environment.MARIADB_ROOT_PASSWORD
   metadata:
-    description: "WordPress + MariaDB — production-ready blog/CMS stack"
+    description: "WordPress with MariaDB and persistent volumes"
     category: "Productivity"
 ```
 
@@ -125,26 +125,26 @@ x-fibe.gg:
 
 | Before | After | Why |
 |---|---|---|
-| `ports: ["8080:80"]` | `fibe.gg/port: 80` + `fibe.gg/visibility: external` | Public via Traefik |
-| `wp_password` hardcoded | `random: true` variable | Generated and stored with the Spec |
-| `root_pw` hardcoded | separate `random: true` variable | Distinct from user password |
-| `wordpress:latest` | `wordpress:$$var__WP_VERSION` | Pin version per launch |
-| `db:3306` host | unchanged | Compose network service-name DNS |
+| `ports: ["8080:80"]` | `fibe.gg/port: 80` + `fibe.gg/visibility: external` | Serves HTTPS through Traefik on a subdomain |
+| Hardcoded `wp_password` | `random: true` variable (`DB_USER_PASSWORD`) | Generated and stored encrypted with the Spec |
+| Hardcoded `root_pw` | Separate `random: true` variable (`DB_ROOT_PASSWORD`) | Keeps the MariaDB root password distinct from the app user |
+| `wordpress:latest` | `wordpress:$$var__WP_VERSION` | Allows pinning the WordPress tag at launch |
+| `db:3306` | Unchanged | Uses Compose internal service DNS |
 
 ## Persistent volumes
 
-Both `wp_data` and `db_data` are named volumes. Without these, recreating the containers loses site content and the database. Named volumes remain on the Host when containers are restarted; include them in the Host's backup and recovery plan. For installations with separate storage services, configure those services explicitly and verify their retention policy.
+Both `wp_data` and `db_data` are named volumes so site uploads and database state survive container restarts. Enable persistent volumes on the Spec (`persist_volumes`) if you want those volumes to outlive Playground teardown and re-attach on the next Playground on the same Host, and include them in your Host backup plan.
 
-## Notes on WordPress quirks
+## Notes on WordPress behind Traefik
 
-- WordPress serves at `/wp-admin`, `/wp-login.php`, etc. on the same port: no path rule needed.
-- Some WordPress setups require setting `WORDPRESS_CONFIG_EXTRA` env to define `WP_HOME` / `WP_SITEURL` matching the public URL. Add:
+- WordPress serves `/wp-admin`, `/wp-login.php`, and site pages on port `80`, so no `fibe.gg/path_rule` is needed.
+- To pin `WP_HOME` and `WP_SITEURL` to the Playground's public URL, set `WORDPRESS_CONFIG_EXTRA`:
   ```yaml
   WORDPRESS_CONFIG_EXTRA: |
     define('WP_HOME', 'https://$$var__SUBDOMAIN.$$root_domain');
     define('WP_SITEURL', 'https://$$var__SUBDOMAIN.$$root_domain');
   ```
-- For HTTPS (which Fibe provides via Traefik), set `define('FORCE_SSL_ADMIN', true);` and trust the `X-Forwarded-Proto` header from Traefik:
+- Because Traefik terminates TLS and forwards HTTP to the container, trust `X-Forwarded-Proto` so WordPress recognizes HTTPS:
   ```yaml
   WORDPRESS_CONFIG_EXTRA: |
     if (!empty($$_SERVER['HTTP_X_FORWARDED_PROTO']) && $$_SERVER['HTTP_X_FORWARDED_PROTO'] === 'https') {
@@ -152,12 +152,11 @@ Both `wp_data` and `db_data` are named volumes. Without these, recreating the co
     }
     define('FORCE_SSL_ADMIN', true);
   ```
+  `$$_SERVER` escapes `$` for Docker Compose, and Fibe's template compiler ignores it because it does not match `$$var__NAME`.
 
-(Note `$$_SERVER`: Compose doubles the `$` to escape; Fibe's template compiler does NOT see `$$_SERVER` as a variable reference because it doesn't match `$$var__NAME`.)
+## Adding a Redis object cache
 
-## With Redis cache plugin
-
-Some WordPress setups use Redis for object cache (with the W3 Total Cache or Redis Object Cache plugins). Add Redis:
+If you use a Redis object-cache plugin (such as Redis Object Cache or W3 Total Cache), add a `cache` service and declare `redis_data:` under top-level `volumes:`:
 
 ```yaml
 services:
@@ -177,14 +176,14 @@ services:
         condition: service_started
 ```
 
-The plugin must be installed inside WordPress; the env vars just configure it.
+Install and enable the cache plugin inside WordPress; the PHP constants wire it to the `cache` service.
 
 ## Pitfalls
 
-- **WordPress doesn't see HTTPS**: login loops, admin AJAX 403. Fix the `X-Forwarded-Proto` check.
-- **`upload_max_filesize` too small**: WordPress defaults limit media uploads. Mount a PHP config override via `configs:` or use an image that pre-sets it.
-- **MariaDB volume from a different MariaDB major version**: data file format may have changed. Pin `MARIADB_VERSION` and never downgrade.
-- **`db:3306` typo / wrong service name**: Compose DNS is exact. The service is `db`, so `db:3306` is right.
+- **Login loops or admin AJAX `403` errors**: WordPress does not recognize HTTPS behind Traefik. Add the `X-Forwarded-Proto` snippet to `WORDPRESS_CONFIG_EXTRA`.
+- **`upload_max_filesize` limits media uploads**: mount a small PHP `.ini` override via `configs:` or use a custom image with higher limits.
+- **Changing MariaDB major versions on an existing volume**: on-disk formats can differ across major releases. Pin `MARIADB_VERSION` and avoid downgrading.
+- **Wrong `WORDPRESS_DB_HOST` service name**: Compose DNS matches the exact service key (`db:3306`).
 
 ## Related skills
 

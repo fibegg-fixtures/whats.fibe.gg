@@ -1,42 +1,42 @@
 ---
 name: recipe-ports-to-expose
-description: Use to convert Compose `ports:` declarations into `fibe.gg/port` labels for public/internal HTTP routing through Traefik.
+description: Use to convert Compose `ports:` declarations into `fibe.gg/port` and `fibe.gg/visibility` labels for public or internal HTTP routing through Traefik.
 ---
 
-# Recipe: `ports:` → `fibe.gg/port`
+# Recipe: `ports:` to `fibe.gg/port`
 
-Compose `ports:` publishes a container port to a host port. On Fibe, **all** user-facing HTTP routing is done by Traefik based on `fibe.gg/port`. Add the label for routing; keep `ports:` only as a local-dev convenience. Fibe strips raw host bindings by default before launch.
+Compose `ports:` binds a container port to a Host port. On Fibe, user-facing HTTP routing goes through Traefik using `fibe.gg/port` and `fibe.gg/visibility`. Fibe strips raw `ports:` bindings automatically with a warning unless `x-fibe.gg.metadata.preserve_ports: true` is set.
 
 ## Mapping
 
-| Compose `ports:` form | Container port | Fibe label |
+| Compose `ports:` entry | Container port | Fibe labels |
 |---|---|---|
-| `- "3000:3000"` | 3000 | `fibe.gg/port: 3000` + `fibe.gg/visibility: external` |
-| `- "8080:80"` | 80 | `fibe.gg/port: 80` + `fibe.gg/visibility: external` |
-| `- "5173"` | 5173 (auto host) | `fibe.gg/port: 5173` + `fibe.gg/visibility: external` |
-| `- "127.0.0.1:8000:8000"` (host-loopback only) | 8000 | `fibe.gg/port: 8000` + `fibe.gg/visibility: internal` (Basic Auth) |
-| `- "9000:9000"` for an admin console | 9000 | `fibe.gg/port: 9000` + `fibe.gg/visibility: internal` |
+| `- "3000:3000"` | `3000` | `fibe.gg/port: 3000` + `fibe.gg/visibility: external` |
+| `- "8080:80"` | `80` | `fibe.gg/port: 80` + `fibe.gg/visibility: external` |
+| `- "5173"` | `5173` | `fibe.gg/port: 5173` + `fibe.gg/visibility: external` |
+| `- "127.0.0.1:8000:8000"` (loopback-only) | `8000` | `fibe.gg/port: 8000` + `fibe.gg/visibility: internal` (Basic Auth) |
+| `- "9000:9000"` (admin console) | `9000` | `fibe.gg/port: 9000` + `fibe.gg/visibility: internal` |
 
-The PORT in the label is the **container** port (the second number in Compose's `host:container` form, or the only number when bare). Fibe owns host port allocation. A host port cannot be pinned unless the template explicitly opts into raw Docker bindings with `x-fibe.gg.metadata.preserve_ports: true`.
+Always set `fibe.gg/port` to the **container** port (the right-hand number in `host:container`, or the only number when bare). Fibe manages Host ports and routes HTTPS through Traefik; host ports are not published directly unless `x-fibe.gg.metadata.preserve_ports: true` is enabled.
 
 ## Step-by-step
 
-1. **Read the container port** from the rightmost colon of each `ports:` entry.
-2. **Decide visibility**:
-   - Public web → `fibe.gg/visibility: external`
-   - Admin/staff → `fibe.gg/visibility: internal`
-   - Not human-facing (DB/queue/cache) → no `fibe.gg/port` at all; delete the `ports:` entry unless it is useful for local-only development.
-3. **Add the label** under `labels:` on the service.
-4. **Keep or delete the `ports:` block**:
-   - Keep it when the same file should run locally with `docker compose up`; Fibe strips it by default.
-   - Delete it for a cleaner publishable template.
-   - Use `preserve_ports: true` only when raw Docker host bindings must exist on Fibe.
-5. **Add `fibe.gg/subdomain`** to avoid the default (service name) routing. See [recipe-add-subdomain](recipe-add-subdomain.md).
-6. **Ensure the app binds `0.0.0.0`** inside the container: see [decide-exposure-strategy](decide-exposure-strategy.md).
+1. **Identify the container port** from the rightmost segment of each `ports:` entry.
+2. **Choose visibility**:
+   - Public web traffic → `fibe.gg/visibility: external` (default when `fibe.gg/port` is set).
+   - Admin or staff dashboards → `fibe.gg/visibility: internal` (protected by Playground Basic Auth).
+   - Internal infrastructure (databases, queues, caches) → omit `fibe.gg/port` completely and remove `ports:`.
+3. **Add `fibe.gg/port` and `fibe.gg/visibility`** under `labels:` on the service.
+4. **Decide whether to keep `ports:`**:
+   - Remove `ports:` for clean, warning-free templates.
+   - Keep `ports:` only if the same file must also run locally via `docker compose up` (Fibe strips it by default with a warning).
+   - Set `x-fibe.gg.metadata.preserve_ports: true` only when raw Docker host bindings are genuinely required on the Host.
+5. **Set `fibe.gg/subdomain`** if you want a custom hostname instead of the service name (see [recipe-add-subdomain](recipe-add-subdomain.md)).
+6. **Bind the app to `0.0.0.0`** inside the container (see [decide-exposure-strategy](decide-exposure-strategy.md)).
 
-## Before / after
+## Before and after
 
-### Public web
+### Public web service
 
 ```yaml
 # BEFORE
@@ -50,16 +50,14 @@ services:
 services:
   web:
     image: ghcr.io/owner/app:latest
-    ports:
-      - "3000:3000"   # local only; Fibe strips unless preserve_ports is true
     labels:
       fibe.gg/port: 3000
       fibe.gg/visibility: external
 ```
 
-### Multiple ports: pick the one humans use
+### Multiple ports on one service
 
-If a Compose service publishes multiple ports (e.g. main HTTP + metrics), only **one** can be public-facing per `fibe.gg/port` label. For metrics/admin on a different port, split into two services if they really need separate routing, or omit the extra routed label entirely (it's reachable inside the Compose network without public exposure). Local-only `ports:` can remain; Fibe strips them by default.
+`fibe.gg/port` routes one HTTP port per service. If a container exposes both an HTTP API and a metrics port, route only the user-facing port—other containers on the Compose network can still reach the second port directly (or split into two services if both require public URLs):
 
 ```yaml
 # BEFORE
@@ -70,21 +68,18 @@ services:
       - "8080:8080"   # HTTP
       - "9090:9090"   # metrics
 
-# AFTER — route only the HTTP one
+# AFTER — route only HTTP
 services:
   app:
     image: my-app
-    ports:
-      - "8080:8080"   # local only
-      - "9090:9090"   # local only
     labels:
       fibe.gg/port: 8080
       fibe.gg/visibility: external
 ```
 
-Metrics still reachable as `app:9090` from another container inside the Compose network.
+Other services in the Playground can still connect to `app:9090`.
 
-### Internal admin
+### Internal admin UI
 
 ```yaml
 # BEFORE
@@ -108,9 +103,9 @@ services:
       PGADMIN_DEFAULT_EMAIL: admin@example.com
 ```
 
-Each Playground gets its own generated internal-access password (username `playground`); find or regenerate it in the Playground's details. A per-service password override is also supported.
+Each Playground has a generated internal-access password (username `playground`) visible and rotatable in Playground details, with optional per-service password overrides.
 
-### Database / cache: do not route
+### Database or cache (do not expose publicly)
 
 ```yaml
 # BEFORE
@@ -118,22 +113,18 @@ services:
   db:
     image: postgres:17
     ports:
-      - "5432:5432"   # often only there for "I want to connect from my laptop"
+      - "5432:5432"
 
 # AFTER
 services:
   db:
     image: postgres:17
-    ports:
-      - "5432:5432"   # optional local-only convenience; Fibe strips by default
-    # no labels — service is reachable as "db:5432" inside the Compose network
+    # no ports and no fibe.gg/port — reachable as "db:5432" inside the Compose network
 ```
 
-Apps in the same Compose network reach Postgres as `db:5432`. If a user needs psql access from their laptop, do it through `fibe_playgrounds_debug` and an exec into the container. Do not preserve database host ports on Fibe unless the Host owner explicitly accepts that exposure.
+Services inside the Playground connect to Postgres at `db:5432`. If you need interactive `psql` access, open a Terminal session in Fibe (or SSH to the Host and run `docker compose exec`)—`fibe_playgrounds_debug` is a read-only diagnostics tool and does not execute commands in containers. Do not preserve database host ports unless the Host owner explicitly intends public TCP exposure.
 
 ## Variable-driven port
-
-If the port should be configurable at launch:
 
 ```yaml
 services:
@@ -157,11 +148,11 @@ See [recipe-whole-node-paths](recipe-whole-node-paths.md).
 
 ## Pitfalls
 
-- **Leaving `ports:` while also setting `fibe.gg/port`**: supported for local compatibility. Fibe strips those ports unless `x-fibe.gg.metadata.preserve_ports: true`.
-- **Setting `preserve_ports: true` casually**: preserves raw Docker host bindings on Fibe and re-enables host-port conflict checks, including ranges containing reserved `80`/`443`. Avoid it for public templates.
-- **Leaving `ports:` while turning on `fibe.gg/zerodowntime: "true"` with `preserve_ports: true`**: validator rejects (`zerodowntime services cannot have 'ports'`). Without `preserve_ports`, Fibe strips the raw ports before launch.
-- **Setting `fibe.gg/port` on a service that doesn't actually listen on that port**: Traefik routes traffic; the container 404s or refuses. Verify with `docker exec <c> ss -ltnp` (or equivalent).
-- **Using `fibe.gg/visibility: external` for a port the app binds to localhost only**: `0.0.0.0` is required. Fix the app's bind config (see [decide-exposure-strategy](decide-exposure-strategy.md)).
+- **Leaving `ports:` without `preserve_ports: true`**: Fibe strips raw `ports:` with a validation warning and routes via `fibe.gg/port`. Remove `ports:` if you do not need local `docker compose up` parity.
+- **Enabling `preserve_ports: true` casually**: binds raw Host ports, reduces portability, and fails validation if any range includes reserved ports `80` or `443`.
+- **Combining `ports:` + `preserve_ports: true` + `fibe.gg/zerodowntime: "true"`**: rejected by validation (`zerodowntime services cannot have 'ports'`).
+- **Pointing `fibe.gg/port` at the wrong container port**: Traefik forwards traffic, but the container refuses connections. Verify the listening port inside the container.
+- **Binding only to `127.0.0.1` inside the container**: Traefik connects from outside the container namespace; listen on `0.0.0.0` (see [decide-exposure-strategy](decide-exposure-strategy.md)).
 
 ## Related skills
 

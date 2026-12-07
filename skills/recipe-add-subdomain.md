@@ -1,24 +1,24 @@
 ---
 name: recipe-add-subdomain
-description: Use to set the public hostname leftmost label via `fibe.gg/subdomain` - including the root `@`, defaults, allowed character set, and variable interpolation.
+description: Use to set the public hostname label via `fibe.gg/subdomain`, including root domain `@`, defaults, allowed characters, and variable bindings.
 ---
 
 # Recipe: `fibe.gg/subdomain`
 
-The public URL of an exposed service is `https://<subdomain>.<host-root-domain>`. The Host owns its `root_domain` (e.g. `apps.example.test`); the template owns the subdomain via `fibe.gg/subdomain`.
+An exposed service's public URL is `https://<subdomain>.<host-root-domain>`. The Host provides its `root_domain` (for example `apps.example.test`), and the template chooses the subdomain with `fibe.gg/subdomain`.
 
 ## Allowed values
 
 | Value | Effect | Notes |
 |---|---|---|
-| omitted | Default: uses **service name** as subdomain | Service `web` → `web.<root>` |
-| `<name>` | Use `<name>` as subdomain | Lowercase alnum + hyphens, no leading/trailing hyphen |
-| `@` | Bind the route at the **root** of the Host | `<root>` |
-| empty string | Treated as default | Same as omitting |
-| variable-driven | Bind with `x-fibe.gg.variables.<NAME>.path` | Keeps a local placeholder and resolves at launch |
-| integer | Numeric string | E.g. `1234` |
+| omitted | Uses the **service name** as the subdomain | Service `web` → `web.<root>` |
+| `<name>` | Uses `<name>` as the subdomain | Lowercase ASCII letters, digits, and hyphens; cannot start or end with a hyphen |
+| `@` | Binds the route at the Host's **root domain** | `<root>` |
+| empty string | Treated as default | Same as omitting `fibe.gg/subdomain` |
+| variable-driven | Bound via `x-fibe.gg.variables.<NAME>.path` | Keeps a valid local literal and overwrites it at compile time |
+| integer | Numeric label | For example `1234` |
 
-Regex (schema): `^(?:|@|[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)$`. Single-character labels `a` through `z` and `0` through `9` are allowed.
+Schema regex: `^(?:|@|[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)$`. Single-character labels (`a`–`z`, `0`–`9`) are valid.
 
 ## Examples
 
@@ -28,7 +28,7 @@ services:
     labels:
       fibe.gg/port: 3000
       fibe.gg/visibility: external
-      # no subdomain → web.<root>
+      # omitted → web.<root>
 
   api:
     labels:
@@ -46,12 +46,12 @@ services:
     labels:
       fibe.gg/port: 3000
       fibe.gg/visibility: external
-      fibe.gg/subdomain: "@"               # the root itself
+      fibe.gg/subdomain: "@"               # root domain itself
 ```
 
-## Variable-driven
+## Variable-driven subdomain
 
-Parameterize the subdomain at launch:
+Let users pick the subdomain at launch:
 
 ```yaml
 services:
@@ -67,15 +67,15 @@ x-fibe.gg:
       name: "Subdomain"
       required: true
       default: "demo"
-      validation: "/^[a-z0-9][a-z0-9-]*[a-z0-9]$/"
+      validation: "/^[a-z0-9]([a-z0-9-]*[a-z0-9])?$/"
       path: services.web.labels.fibe.gg/subdomain
 ```
 
-Inline `$$var__SUBDOMAIN` is accepted by the schema, but do not use it for the whole subdomain label in new templates. Whole-label values should use `path: services.web.labels.fibe.gg/subdomain` so the same Compose file still has a concrete local value. See [recipe-whole-node-paths](recipe-whole-node-paths.md).
+Avoid writing whole-node `$$var__SUBDOMAIN` directly in the label—Fibe emits a validation warning for whole-node inline variables. Use a concrete default with `path: services.web.labels.fibe.gg/subdomain` instead (see [recipe-whole-node-paths](recipe-whole-node-paths.md)).
 
-## When to use `@`
+## Using `@` for the root domain
 
-Use `@` for the **front door**: the service users hit by typing the Host root domain itself (no subdomain prefix). A given Host can only have one service at `@` (for a given path rule).
+Use `"@"` when a service should answer directly on the Host's root domain (`https://my-app.example.com` instead of `https://web.my-app.example.com`):
 
 ```yaml
 services:
@@ -86,15 +86,11 @@ services:
       fibe.gg/subdomain: "@"
 ```
 
-Useful when:
-- The template is THE app on this Host.
-- A clean public URL is wanted (`https://my-app.example.com` instead of `https://web.my-app.example.com`).
+Always quote `"@"` so YAML does not treat `@` as a reserved indicator. Only one service on a Host can serve `@` without a disambiguating `fibe.gg/path_rule`.
 
-Note the quotes around `@` to keep YAML from interpreting it as a YAML directive marker.
+## Sharing a subdomain with `fibe.gg/path_rule`
 
-## Sharing a subdomain with `path_rule`
-
-Two services can share one subdomain by routing on path. The "catch-all" service should omit `fibe.gg/path_rule`; the "specific" service should set `fibe.gg/path_rule`. See [recipe-add-path-rule](recipe-add-path-rule.md).
+Two services can share a single subdomain by routing specific paths to one service and leaving the other as the catch-all (see [recipe-add-path-rule](recipe-add-path-rule.md)):
 
 ```yaml
 services:
@@ -111,6 +107,7 @@ services:
       fibe.gg/visibility: external
       fibe.gg/subdomain: demo
       fibe.gg/path_rule: Path(`/cable`) || Path(`/health`)
+
 x-fibe.gg:
   variables:
     SUBDOMAIN:
@@ -121,28 +118,26 @@ x-fibe.gg:
         - services.ws.labels.fibe.gg/subdomain
 ```
 
-Same subdomain, different paths.
+## How Traefik routing is generated
 
-## How the URL is generated (Traefik)
+For each exposed service:
 
-For an exposed service:
+1. Fibe sets `traefik.enable=true` and attaches Traefik to the `{COMPOSE_PROJECT_NAME}_default` network.
+2. The HTTP `web` router matches `` Host(`<subdomain>.<root>`) ``.
+3. The HTTPS `websecure` router matches the same hostname with ACME TLS.
+4. Services with `fibe.gg/visibility: internal` also require Basic Auth using the Playground's internal-access credentials (shown in Playground details).
+5. Any `fibe.gg/path_rule` is ANDed with the hostname rule.
 
-1. Fibe sets `traefik.enable=true` and Traefik joins `{COMPOSE_PROJECT_NAME}_default` network automatically
-2. HTTP router `web` entrypoint matches `Host(`<subdomain>.<root>`)`.
-3. HTTPS router `websecure` matches the same Host with ACME TLS.
-4. Internal services additionally get a Basic Auth prompt using the Playground's internal-access credentials (shown in the Playground's details).
-5. Optional `fibe.gg/path_rule` ANDs into the matcher.
-
-See [reference-fibe-labels](reference-fibe-labels.md) for the schema rules.
+See [reference-fibe-labels](reference-fibe-labels.md) for the full label reference.
 
 ## Pitfalls
 
-- **Uppercase subdomain**: `MyApp` fails the regex. Use lowercase.
-- **Leading/trailing hyphen**: `-staging` or `staging-` fails. Use `staging`.
-- **Underscore**: not allowed in DNS labels. Use hyphens.
-- **Subdomain longer than DNS label limit**: DNS labels should stay within 63 characters. Fibe's current template validation does not flag this length, so authors must keep it short.
-- **Same subdomain on multiple services without `path_rule`**: Traefik routes only one (first match). Add `path_rule` to disambiguate.
-- **`@` without quoting**: YAML may misparse. Always quote: `fibe.gg/subdomain: "@"`.
+- **Uppercase characters**: `MyApp` fails validation; use lowercase only.
+- **Leading or trailing hyphens**: `-staging` and `staging-` fail validation; use `staging`.
+- **Underscores**: not allowed in DNS labels; use hyphens instead.
+- **Exceeding the 63-character DNS label limit**: template validation does not reject overly long labels, so keep subdomains under 63 characters.
+- **Duplicate subdomains without `fibe.gg/path_rule`**: Traefik routes only one matching service. Add `fibe.gg/path_rule` whenever multiple services share a subdomain.
+- **Unquoted `@`**: YAML can reject or misparse an unquoted `@`. Always write `fibe.gg/subdomain: "@"`.
 
 ## Related skills
 

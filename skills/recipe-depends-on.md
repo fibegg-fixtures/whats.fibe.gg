@@ -1,15 +1,15 @@
 ---
 name: recipe-depends-on
-description: "Use Compose `depends_on` with `condition: service_healthy` / `service_completed_successfully` / `service_started` to order service startup correctly in Fibe templates."
+description: "Use Compose `depends_on` with `condition: service_healthy`, `service_completed_successfully`, and `service_started` to order service startup reliably in Fibe templates."
 ---
 
 # Recipe: `depends_on` for startup ordering
 
-`depends_on:` controls the order Compose starts services. Fibe passes it through unchanged. Use it to:
+`depends_on:` controls container startup order in Docker Compose, and Fibe passes it through unchanged. Use it to:
 
-- wait for a database to be **healthy** before starting an app,
-- wait for a setup/migration job to **complete** before starting the web tier,
-- wait for a config-producing service to **start** before others read from its filesystem.
+- Wait for a database or broker to report **healthy** before starting the application.
+- Wait for a one-shot migration or setup container to **complete** before starting web and worker replicas.
+- Wait for a helper service to **start** before dependent containers run.
 
 ## Three conditions
 
@@ -25,19 +25,19 @@ services:
         condition: service_started
 ```
 
-| Condition | Means |
+| Condition | Meaning |
 |---|---|
 | `service_started` | Compose started the container (no readiness guarantee) |
-| `service_healthy` | The dependent service's Compose `healthcheck:` is passing |
-| `service_completed_successfully` | The dependent service has exited with status 0 (one-shot jobs) |
+| `service_healthy` | The dependency's Compose `healthcheck:` is passing |
+| `service_completed_successfully` | The dependency exited with code `0` (for one-shot setup services) |
 
-## Long-form vs short-form
+## Long form vs short form
 
-Compose allows the short form `depends_on: [a, b]`: equivalent to `condition: service_started` for each. For Fibe templates, use the long form: most apps need `service_healthy` for databases.
+Compose allows `depends_on: [a, b]`, which defaults every entry to `service_started`. Prefer the long mapping form in Fibe templates so databases and caches can use `service_healthy` and setup services can use `service_completed_successfully`.
 
-## Healthcheck on the dependency
+## Pairing `service_healthy` with a `healthcheck:`
 
-For `condition: service_healthy` to work, the dependency must define a Compose `healthcheck:`:
+`condition: service_healthy` requires a `healthcheck:` block on the dependency:
 
 ```yaml
 services:
@@ -56,18 +56,16 @@ services:
         condition: service_healthy
 ```
 
-This is the standard pattern for apps that need a database to be reachable before setup, web, or worker roles start.
+## One-shot setup and migration pattern
 
-## Setup/migration pattern
-
-A common pattern: a one-shot service that runs migrations, then exits. Other services wait for it:
+Run database migrations in a dedicated container with `restart: "no"`, then let web and worker services wait for it to finish cleanly:
 
 ```yaml
 services:
   setup:
     image: my-app
     command: bin/rails db:prepare
-    restart: 'no'
+    restart: "no"
     depends_on:
       db:
         condition: service_healthy
@@ -82,11 +80,9 @@ services:
         condition: service_healthy
 ```
 
-Use this for setup services that prepare the app, then exit. Web and worker services can then wait for setup to complete successfully.
+## Reusing `depends_on` with YAML anchors
 
-## DRY with anchors
-
-Repeating the same `depends_on:` across services is wasteful. Anchor it:
+When several services share the same dependency graph, define it once with a top-level anchor (see [recipe-anchors-and-aliases](recipe-anchors-and-aliases.md)):
 
 ```yaml
 x-app-deps: &app-deps
@@ -104,29 +100,24 @@ services:
     depends_on: *app-deps
 ```
 
-See [recipe-anchors-and-aliases](recipe-anchors-and-aliases.md).
+## Cycles
 
-## Cyclic depends_on
+Compose rejects circular `depends_on` graphs (`a` depends on `b` and `b` depends on `a`). Break cycles by letting services discover each other over Compose DNS with reconnect/retry logic in application code.
 
-Compose rejects cycles. If `a` depends on `b` and `b` depends on `a`, restructure: usually one of them is wrong (use service discovery + retry logic in the app instead of startup ordering).
+## Enterprise job-mode Tasks and `depends_on`
 
-## Job-mode and `depends_on`
+In Enterprise job-mode templates (`job_mode: true`), `depends_on` works the same way as in standard Compose—for example, a watched test container waiting for `db` (`service_healthy`) or `migrate` (`service_completed_successfully`). If multiple watched services (`fibe.gg/job_watch: "true"`) should run in parallel, do not make one depend on the other.
 
-In job-mode templates, `depends_on` works as in Compose. Watched services (`fibe.gg/job_watch: "true"`) should NOT depend on each other's `service_completed_successfully` if they should run in parallel.
+## `depends_on` is not a substitute for app retries
 
-## `depends_on` vs in-app retry
-
-App code still must retry connections: Compose start order isn't a hard guarantee. `depends_on` reduces transient errors at first start; the app must handle reconnection over its lifetime anyway.
-
-Use the app framework's normal database retry support. For Node/PG, use a connection-pool retry strategy. For Python, use the database driver's retry settings or a retry library.
+`depends_on` reduces boot-time errors on first start, but services can still restart later. Configure your database pool and message-broker clients to reconnect automatically if a dependency restarts.
 
 ## Pitfalls
 
-- **`service_healthy` without a `healthcheck:`**: Compose fails to start: "depends_on service_healthy is not configured". Always pair.
-- **Healthcheck too strict during boot**: app retries forever; `start_period` should be generous.
-- **Compose v2 vs v3 syntax**: long-form `depends_on` works on both. Avoid the v3 deprecation of the short form.
-- **Depending on a service that has been removed from the template**: Compose error. Audit `depends_on` keys.
-- **Depending on a static service from a dynamic service's build**: `depends_on` is runtime ordering only; build happens before any runtime services exist.
+- **Using `service_healthy` without a `healthcheck:`**: Compose fails to start because the dependency has no healthcheck configured.
+- **Too-short `start_period` on slow boots**: give databases and migrations enough `start_period` and `retries` so they do not fail before initialization finishes.
+- **Dangling service names**: removing or renaming a service without updating `depends_on` breaks Compose startup.
+- **Expecting `depends_on` during `docker build`**: `depends_on` orders container startup at runtime, not image builds.
 
 ## Related skills
 

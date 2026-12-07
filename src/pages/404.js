@@ -23,14 +23,14 @@ export default function NotFound() {
             from one of the entry points below.
           </p>
 
-          <div className={styles.search} role="search" aria-label="Search the docs">
+          <div className={styles.search} role="search" aria-label="Search the guide">
             <SearchBar />
           </div>
 
           <div className="fx-actions">
             <MoreLink to="/community/">Community guide</MoreLink>
             <MoreLink to="/enterprise/">Enterprise guide</MoreLink>
-            <MoreLink to="/sdk/intro/">SDK &amp; CLI</MoreLink>
+            <MoreLink to="/sdk/intro/">SDK, CLI &amp; MCP</MoreLink>
           </div>
 
           <p className={styles.hint}>

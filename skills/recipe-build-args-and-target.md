@@ -1,26 +1,26 @@
 ---
 name: recipe-build-args-and-target
-description: Use to map Compose `build.args` / `build.target` into Fibe `fibe.gg/build_args` (comma-separated KEY=value) and `fibe.gg/build_target`. Includes variable interpolation and parsing rules.
+description: Use to map Compose `build.args` and `build.target` into Fibe `fibe.gg/build_args` (comma-separated KEY=value pairs) and `fibe.gg/build_target`, including variable bindings and parsing rules.
 ---
 
 # Recipe: `fibe.gg/build_args` and `fibe.gg/build_target`
 
-Map Compose `build.args` / `build.target` into Fibe labels. The labels are string-typed; multiple args are flattened into one comma-separated string.
+Map Docker Compose `build.args` and `build.target` into Fibe service labels. Both labels are strings, with multiple build arguments flattened into one comma-separated list.
 
 ## `fibe.gg/build_target`
 
-A single string: the name of the Dockerfile stage to build:
+Set `fibe.gg/build_target` to the name of the Dockerfile stage to build:
 
 ```yaml
 labels:
   fibe.gg/build_target: production
 ```
 
-The Dockerfile must contain a matching `FROM ... AS production` stage. If unset, the final stage is built (default Docker behavior).
+The Dockerfile must define a matching `FROM ... AS production` stage. If omitted, Docker builds the final stage.
 
 ## `fibe.gg/build_args`
 
-A **comma-separated string** of `KEY=value` pairs:
+Set `fibe.gg/build_args` to a comma-separated string of `KEY=value` pairs:
 
 ```yaml
 labels:
@@ -29,36 +29,45 @@ labels:
 
 Parsing rules:
 
-- Split on `,`.
-- For each part, split on the first `=`.
-- Whitespace around key and value is trimmed.
+- Entries are split on `,`.
+- Each entry is split on the first `=`.
+- Whitespace around the key and value is trimmed.
 - Empty keys are skipped.
-- Empty values are kept as empty strings.
+- Empty values are preserved as empty strings.
 
-So `"K1=,K2=value,, K3 = v3 "` parses to `{ K1: "", K2: "value", K3: "v3" }`.
+For example, `"K1=,K2=value,, K3 = v3 "` parses to `{ K1: "", K2: "value", K3: "v3" }`.
 
-## Variable interpolation
+## Using template variables
 
-Values can contain `$$var__NAME`:
+Embed `$$var__NAME` inside a comma-separated `build_args` string when only individual values are configurable:
 
 ```yaml
-labels:
-  fibe.gg/build_args: "NODE_VERSION=$$var__NODE_VERSION,RAILS_ENV=$$var__RAILS_ENV"
-  fibe.gg/build_target: production
+services:
+  web:
+    labels:
+      fibe.gg/build_args: "NODE_VERSION=$$var__NODE_VERSION,RAILS_ENV=$$var__RAILS_ENV"
+      fibe.gg/build_target: production
 ```
 
-The whole label value can also be a variable (less common; usually a hardcoded list is wanted):
+To replace the entire `fibe.gg/build_args` or `fibe.gg/build_target` label at launch, keep a valid literal default and bind a variable with `path:`:
 
 ```yaml
-labels:
-  fibe.gg/build_args: NODE_VERSION=20
+services:
+  web:
+    labels:
+      fibe.gg/build_args: "NODE_VERSION=20"
+      fibe.gg/build_target: production
 
 x-fibe.gg:
   variables:
     BUILD_ARGS:
       name: "Build args (KEY=value,...)"
       default: "NODE_VERSION=20"
-      path: labels.fibe.gg/build_args
+      path: services.web.labels.fibe.gg/build_args
+    BUILD_TARGET:
+      name: "Dockerfile target stage"
+      default: "production"
+      path: services.web.labels.fibe.gg/build_target
 ```
 
 ## Mapping from Compose
@@ -88,35 +97,35 @@ services:
 
 ## When values contain commas
 
-The simple comma split breaks if a value itself contains a comma. There is no escape syntax. Avoid commas in build arg values; encode out-of-band when they are needed (base64, URL encoding, etc.).
+Because `fibe.gg/build_args` splits on `,` with no escape syntax, avoid commas inside argument values. Encode or split them when needed:
 
 ```yaml
-# BAD — comma in value confuses parser
+# BAD — comma inside value breaks splitting
 fibe.gg/build_args: "ALLOWED_HOSTS=a.com,b.com,LANG=en_US.UTF-8"
 
-# GOOD — split, or encode
+# GOOD — base64-encode or split into separate args
 fibe.gg/build_args: "ALLOWED_HOSTS_B64=YS5jb20sYi5jb20=,LANG=en_US.UTF-8"
 ```
 
 ## When values contain `=`
 
-The first `=` is the separator; subsequent `=` go into the value. So `K=foo=bar` parses as `{ K: "foo=bar" }`. Safe.
+Only the first `=` separates the key from the value; subsequent `=` characters stay in the value. `K=foo=bar` parses cleanly as `{ K: "foo=bar" }`.
 
-## Confirming the build args are passed
+## Confirming build arguments
 
-After launching, verify the args were honored by inspecting the build log via `fibe_playgrounds_logs` or `fibe_playgrounds_debug`. Check that the build command shows `--build-arg KEY=VALUE` lines for each pair.
+After launching, inspect the build output with `fibe_playgrounds_logs` or `fibe_playgrounds_debug` to confirm each `--build-arg KEY=VALUE` pair was passed to the build.
 
 ## Pitfalls
 
-- **Forgetting to quote** the value: most build arg strings won't trip YAML, but `RAILS_ENV: production` (with space) inside YAML needs care. Use quoted form to be explicit:
+- **Unquoted strings with special characters**: wrap `fibe.gg/build_args` in double quotes so YAML does not misinterpret colons or spaces:
   ```yaml
   fibe.gg/build_args: "RAILS_ENV=production,NODE_VERSION=20"
   ```
-- **Comma in values**: parser splits, losing data. Encode or split into multiple args.
-- **Wrong stage name**: typo in `fibe.gg/build_target` → build fails at the docker-build step with a "stage not found" error. Read `Dockerfile` to confirm.
-- **Build args used but not declared in Dockerfile**: Docker silently ignores. `ARG NAME` must appear in the Dockerfile stage.
-- **Multi-stage Dockerfile with shared args**: each stage that uses an arg needs its own `ARG NAME` directive. Docker doesn't propagate.
-- **Trying to override `target` via env var**: there is no `fibe.gg/target_env`; use `$$var__BUILD_TARGET` interpolation.
+- **Commas inside values**: the parser splits on every comma. Encode the value or split it into multiple args.
+- **Misspelled stage name**: a typo in `fibe.gg/build_target` fails during `docker build` with a stage-not-found error.
+- **Missing `ARG` declaration in the Dockerfile**: Docker ignores build args that are not declared with `ARG NAME` in the target stage.
+- **Multi-stage Dockerfiles**: `ARG` declarations are scoped per stage. Re-declare `ARG NAME` in every stage that reads it.
+- **Overriding `build_target` dynamically**: there is no `fibe.gg/target_env` label; bind a template variable to `services.<name>.labels.fibe.gg/build_target` with `path:`.
 
 ## Related skills
 

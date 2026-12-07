@@ -1,41 +1,41 @@
 ---
 title: What Fibe recovers on its own
-description: "Transient states that aren't problems: a brief outage, a missed healthcheck, TLS still provisioning, and how to tell \"just wait\" from \"action is needed.\""
+description: Transient states that resolve automatically — brief outages, missed healthchecks, pending TLS — and how to recognize failures that require action.
 slug: /operate/automatic-recovery
-sidebar_position: 4
+sidebar_position: 3
 image: /img/og/operate-automatic-recovery.png
-keywords: [recovery, self-heal, healthcheck, TLS pending, redeploy, transient, is this normal, resilience]
+keywords: [recovery, self-heal, healthcheck, TLS pending, redeploy, transient, resilience]
 ---
 
-Fibe recovers from several transient failures automatically. This page separates states that clear on their own from failures that need action.
+Fibe recovers from several transient failures automatically. Use this guide to distinguish states that clear on their own from issues that need intervention.
 
-## Heals itself: just wait
+## Resolves automatically
 
-- **A brief outage** (under a couple of minutes) is ignored. If it *persists*, Fibe automatically **redeploys** the environment to bring it back. To avoid thrashing, automatic redeploys hold off for the first **3 minutes** after an environment is created and for **10 minutes** after each redeploy: detection keeps running the whole time; only the action waits.
-- **A reachable app stays viewable** even if a single healthcheck is missed. A missed healthcheck never stops or errors a running environment on its own.
-- **"TLS pending" / "HTTPS provisioning"** is a normal state, **not a failure**: a certificate is being issued. It clears on its own, usually within a few minutes of a service first being exposed.
-- **A stuck launch** is picked back up automatically: a launch that sits "in progress" for **30 minutes** is re-queued. A temporary infrastructure wobble, a brief network or host-connectivity blip, is **retried**, not treated as a hard failure.
-- A build still running after **45 minutes** fails with a timeout.
-- **Agent chat recovery is bounded and observation-based.** A Host cycle can queue one repair for an eligible stored-running chat after a positive HTTP 404 health response, under the chat's captured start authority. Timeouts and unknown observations do not queue repair. An explicit health probe reports a TLS handshake failure as `ssl_pending` without queueing a redeploy. This is not a general promise that an Agent redeploys after any sustained outage. See [Agents](/concepts/agents/) and the current API contract for the installed build.
-- **Task runs are the exception**: a finished or failed run stays that way. Fibe does not redeploy it. Run the Task again instead. A launch that stalls before execution still recovers automatically.
+- **Brief outages:** a blip under a couple of minutes is ignored. If an outage persists, Fibe automatically **redeploys** the Playground to bring it back. To prevent restart loops, automatic redeploys hold off for the first **3 minutes** after creation and for **10 minutes** after each redeploy (monitoring continues throughout; only the redeploy action waits).
+- **Single missed healthcheck:** a reachable service stays live if one healthcheck fails; a single missed check never stops or errors a running Playground on its own.
+- **TLS pending / HTTPS provisioning:** normal right after a service is first exposed while its certificate is being issued. It usually clears within a few minutes.
+- **Stuck launches and temporary blips:** a launch that stays **in progress** for **30 minutes** is re-queued automatically, and transient network or Host-connectivity glitches are retried rather than marked as hard failures.
+- **Build timeout:** a build still running after **45 minutes** fails with a timeout so it does not stall indefinitely.
+- **Agent chat recovery:** narrower than Playground recovery. During a Host check, Fibe queues one automatic repair for a stored-running Agent chat only when a health probe returns HTTP 404. Timeouts and inconclusive checks do not queue a redeploy, and an explicit health check reports a TLS handshake failure as `ssl_pending` without triggering repair. See [Agents](/concepts/agents/).
+- **Task runs (Enterprise):** finished or failed Task runs are never redeployed automatically — rerun the Task instead. A Task launch that stalls before execution starts still recovers automatically.
 
 ## Needs action
 
-These are real and won't fix themselves:
+These failures do not clear on their own:
 
-- A service that **crashes on startup**: bad image, missing variable, wrong bind address. Check the logs.
-- A **validation error** on a Template or Spec: the message names the fix.
-- A genuinely **down or unreachable host**: firewall, disk full, key changed. The Host's connection test surfaces it.
-- A **Task that never exits**: the watched service isn't finishing.
+- **Startup crash:** bad image tag, missing environment variable, or wrong listen address (`localhost` instead of `0.0.0.0`). Inspect the service logs.
+- **Template or Spec validation error:** fix the field or label reported in the validation message.
+- **Down or unreachable Host:** firewall block, full disk, stopped Docker daemon, or changed SSH key. Run **Test connection** on the Host page to diagnose.
+- **Task that never exits (Enterprise):** the watched service is staying alive instead of terminating when its work finishes.
 
-See [Common problems & fixes](/operate/common-problems/) for the exact message → smallest-fix table.
+See [Common problems & fixes](/operate/common-problems/) for targeted diagnostics.
 
 ## Host availability
 
-Recovery requires the Host and its Docker runtime to be reachable. If a Host is down or disabled, Fibe cannot perform remote repair until the installation can reach it again. Inspect the Host runtime status and pending operation before retrying.
+Automatic repair requires the Host and its Docker daemon to be reachable. If a Host is offline or disabled, Fibe cannot perform remote repair until connectivity returns. Check Host runtime status and any pending operations before retrying manually.
 
 ## See also
 
 - [Common problems & fixes](/operate/common-problems/)
 - [What deleting or disabling affects](/operate/cleanup-and-cascades/)
-- [Hosts](/concepts/hosts/): connection and runtime status.
+- [Hosts](/concepts/hosts/): connection checks and runtime status.

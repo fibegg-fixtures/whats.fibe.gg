@@ -3,22 +3,23 @@ title: API reference
 description: Authentication, response conventions, asynchronous operations, and endpoint groups for a self-hosted Fibe installation.
 slug: /api
 sidebar_label: Overview
+image: /img/og/api-intro.png
 keywords: [Fibe API, self-hosted, REST API, bearer token, async operations]
 ---
 
 # API reference
 
-Fibe's HTTP API is served by the installation the operator runs. This reference is generated from the native Rust server's OpenAPI contract. Use the API host of the operator's own installation; there is no shared staging or hosted-service base URL.
+Every Fibe installation serves its own HTTP API from the operator's host. There is no shared hosted API endpoint; send requests directly to the installation's own origin.
 
-The server contract advertises the `self_hosted` profile, major version `1`. Endpoints outside `/api` also serve the browser application, health checks, setup, and operator interfaces. API operations require the authentication mode and scope documented by that endpoint.
+The API advertises the `self_hosted` profile, major version `1`. Routes outside `/api` serve the web application, health checks (`/up.json`), initial setup, and administration screens.
 
 ## Base URL
 
-Use the installation origin followed by `/api` for API routes. For example, if Fibe is at `https://fibe.example.net`, the API base is `https://fibe.example.net/api`.
+Append `/api` to the installation origin for API routes. For an installation at `https://fibe.example.net`, the API base URL is `https://fibe.example.net/api`.
 
 ## Authentication
 
-For API-key routes, send the key as a bearer token:
+Authenticate `/api/*` requests with a scoped bearer API key:
 
 ```http
 Authorization: Bearer <FIBE_API_KEY>
@@ -26,29 +27,28 @@ Accept: application/json
 Content-Type: application/json
 ```
 
-Credentials are subject to scope, owner, and current authority checks. Selecting a Team (Enterprise) in the browser does not widen an API key's authority. Do not put keys in URLs, source control, or client-side applications. The `GET /api/me` route reports the API identity and scopes available to the credential.
+Every request checks scopes, workspace ownership, and current account or Team authority. Switching workspaces in the web UI never widens an API key's permissions. Call `GET /api/me` to inspect the active API identity and granted scopes. Never place API keys in URLs, source control, or client-side JavaScript.
 
-Some installation and browser routes use the session and CSRF protections described by their own contract; a bearer key is not a substitute for those browser protections.
+Browser routes (`/ui-api/*`, `/admin-api/*`) use session cookies, CSRF checks, and recent-authentication guards defined in their endpoint schemas; bearer API keys do not substitute for browser session routes.
 
-## Responses and errors
+## Responses, errors, and async operations
 
-Use the OpenAPI operation definition as the source of truth for each request and response. The API returns structured error codes for many failures; clients should branch on the documented code and status rather than user-facing message text. A route may have an endpoint-specific response shape, so do not assume every list or mutation shares one envelope.
+Consult each operation's OpenAPI schema for exact request and response bodies—different routes use resource-specific shapes rather than a single universal wrapper. Failures return structured error codes; branch on the HTTP status and error code rather than human-readable message text.
 
-Long-running operations use durable request or operation records where the endpoint defines them. Follow the returned operation identity and status route. A timeout or missing observation does not prove that an external effect did not happen; inspect the operation before retrying a side effect. Use an idempotency key only where the endpoint supports it, and reuse it only for the same logical operation.
+Long-running operations return durable operation or request identifiers with a status route to poll or follow. A network timeout does not mean the server did not execute the action—check the operation status before retrying. Pass an idempotency key only on endpoints that declare one, and reuse it only for the same logical request.
 
 ## Endpoint groups
 
 | Group | Contents |
 | --- | --- |
-| [Platform](./platform.mdx) | Hosts, Repositories, Specs, Playgrounds, launch and workload operations. |
-| [Agents and knowledge](./agents-and-knowledge.mdx) | Agents, conversations, Library activity (Enterprise), and related records. |
-| [Integrations](./integrations.mdx) | API keys, Secrets (Enterprise), Job ENV (Enterprise), Git integrations, webhooks (Enterprise), and Audit Logs (Enterprise). |
+| [Platform](./platform.mdx) | Hosts, Repositories, Specs, Playgrounds, Tasks (Enterprise), ENV packs (Enterprise), Teams (Enterprise), launches, and Compose validation. |
+| [Agents and knowledge](./agents-and-knowledge.mdx) | Agents, runtime controls, Conversations (Enterprise), Library Artefacts, Feedback, Mutters, Memories, and Agent Presets (Enterprise). |
+| [Integrations](./integrations.mdx) | API Keys, Git connections, Secret Vault (Enterprise), Job ENV (Enterprise), Webhooks (Enterprise), and Audit Logs (Enterprise). |
 
-Each group uses the OpenAPI contract for the pinned native API identity. The reference UI origin selector defaults to `https://fibe.example`; replace it with the origin of the operator's Fibe installation before trying a request. Use **Authorize** only with a disposable key scoped for the operation being inspected, and confirm the selected origin before submitting a mutation. This guide publishes its reviewed specification at [the public contract mirror](https://whats.fibe.gg/native/openapi.json). A Native installation serves its own contract at `/openapi.json` and route inventory at `/route-manifest.json`; use those installation-local documents when checking a different installed revision.
+Each interactive reference page loads the published [OpenAPI specification](https://whats.fibe.gg/native/openapi.json) and defaults the server origin selector to `https://fibe.example`. Replace it with the target installation's origin before running requests, use **Authorize** only with a disposable least-privilege API key, and confirm the selected origin before sending any write request.
 
-## SDK and tool coverage
+Every running Fibe installation also serves its own live OpenAPI specification at `/openapi.json` and route manifest at `/route-manifest.json`—prefer those installation-local files when inspecting an installation running a different build.
 
-Use `fibe --help`, `fibe doctor`, and the tool documentation to check what the
-installed CLI and MCP client expose. For direct API calls, use the installation's
-OpenAPI contract and a credential scoped to the operation. The source manifest
-records the SDK release used by this guide. [Source manifest](https://whats.fibe.gg/content-sources.json)
+## CLI, SDK, and tool coverage
+
+Run `fibe --help` or `fibe doctor`, or browse the [SDK tool catalog](/sdk/tools-catalog/), to inspect commands and MCP tools exposed by the installed CLI. For machine-readable contract metadata used by this guide, see the [source manifest](https://whats.fibe.gg/content-sources.json).

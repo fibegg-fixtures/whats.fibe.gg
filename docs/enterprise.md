@@ -1,29 +1,29 @@
 ---
 title: Fibe Enterprise
-description: Fibe Enterprise adds Teams, the Library, Tasks with schedules and triggers, ENV packs, the Secret Vault, webhooks and Audit Logs to the shared Fibe core.
+description: Fibe Enterprise adds Teams, the Library, Bazaar, Tasks with schedules and triggers, ENV packs, Agent Presets, the Secret Vault, webhooks and Audit Logs to the shared Fibe core.
 slug: /enterprise
 sidebar_position: 0
 sidebar_label: Enterprise overview
+image: /img/og/enterprise.png
 keywords: [Fibe Enterprise, Teams, Tasks, Library, Bazaar, ENV packs, Vault, webhooks, Audit Logs, PostgreSQL]
 ---
 
-Fibe Enterprise is the edition for organisations. It runs on PostgreSQL, Redis and S3-compatible storage, and it includes everything in [Fibe Community](/community/): Hosts, Repositories, Specs, Playgrounds, Agents, Fibe Templates and the SDK. The pages in this section cover what Enterprise adds.
-
+Fibe Enterprise is the edition for organizations. It runs on PostgreSQL, Redis and S3-compatible storage (bundled SeaweedFS or external S3), and it includes everything in [Fibe Community](/community/): Hosts, Repositories, Specs, Playgrounds, Agents, Fibe Templates and the SDK. The pages in this section cover what Enterprise adds.
 
 ## What Enterprise adds
 
 | Area | Result | Read |
 | --- | --- | --- |
-| Teams | Shared ownership of Hosts, Specs, Playgrounds and Agents, with roles and invitations. | [Teams](/concepts/teams/) |
-| Tasks | Finite jobs that run once, on a schedule or on a repository event, and record a watched result. | [Tasks](/concepts/tasks/) |
-| Library | Versioned templates, files, conversations and work activity in one place. | [Library](/concepts/library/) |
+| Teams | Shared workspaces created by installation administrators, with roles, invitations and shared ownership of Hosts, Specs, Playgrounds and Agents. | [Teams](/concepts/teams/) |
+| Tasks | Finite jobs that run once, on a cron or plain-language schedule, or on a repository event, and record a watched exit result. | [Tasks](/concepts/tasks/) |
+| Library | Versioned templates, files, conversations, raw provider traces, memories and work activity in one place. | [Library](/concepts/library/) |
 | Bazaar | Published template versions others can discover and copy. | [Bazaar](/concepts/bazaar/) |
 | ENV packs | Reusable environment values attached to Playgrounds and Tasks. | [ENV packs](/concepts/env-packs/) |
-| Agent presets | Reusable Agent configurations with immutable revisions. | [Agent presets](/concepts/agent-presets/) |
+| Agent Presets & Defaults | Reusable Agent configurations with immutable revisions, plus workspace-level Agent defaults. | [Agent Presets](/concepts/agent-presets/), [Agent Defaults](/advanced/agent-defaults/) |
 | Secret Vault and Job ENV | Credentials kept out of templates and injected at run time. | [Secrets](/advanced/secrets/) |
 | Webhooks and Inbox | Outgoing events and in-app notification groups. | [Webhooks](/advanced/webhooks/), [Notifications](/advanced/notifications/) |
 | Audit Logs | Recorded changes and their actors. | [Audit Logs](/advanced/audit-log/) |
-| Access | Google sign-in with Team domains, quotas and limits. | [Google sign-in](/advanced/google-sign-in/), [Limits](/advanced/limits/) |
+| Access & governance | Google sign-in with Team domains, resource quotas, Setup guide and Data Backup. | [Google sign-in](/advanced/google-sign-in/), [Limits](/advanced/limits/) |
 
 <figure className="screenshot">
   <img src="/img/screens/enterprise/library.jpg" alt="Library overview with Templates, ENV packs, Artefacts, Mutters, Feedbacks, Messages, Memories, Activity, Raw Providers and Agent Presets" loading="lazy" />
@@ -32,8 +32,8 @@ Fibe Enterprise is the edition for organisations. It runs on PostgreSQL, Redis a
 
 ## Automate with Tasks
 
-1. Write a job-mode Spec: a finite command plus the services it needs. See [Job configuration](/operate/job-configuration/).
-2. Choose how it starts: manually, on a schedule or on a repository event. See [Execution modes](/authoring/execution-modes/).
+1. Write a job-mode Spec: a finite command with `fibe.gg/job_watch: "true"` on at least one service and no exposed services. See [Job configuration](/operate/job-configuration/).
+2. Choose how it starts: manually, on a cron or plain-language schedule, or on a repository event. Stateful Tasks queue overlapping runs one at a time. See [Execution modes](/authoring/execution-modes/).
 3. Keep credentials in the [Secret Vault](/advanced/secrets/) and attach shared values with [ENV packs](/concepts/env-packs/).
 4. Read the watched exit result, and send events to other systems with [webhooks](/advanced/webhooks/).
 
@@ -42,7 +42,7 @@ Fibe Enterprise is the edition for organisations. It runs on PostgreSQL, Redis a
   <figcaption>Spec → Schedule & Triggers: start a Task on a schedule or on a Git push, and hand failures to an Agent.</figcaption>
 </figure>
 
-An accepted Task request, its run state, the watched exit result and its cleanup are separate results. A completed run can still report a failed check.
+Task acceptance, run state, watched exit status and cleanup are tracked separately, so a completed run can still record a failed check.
 
 ## Share templates
 
@@ -50,16 +50,18 @@ Publish template versions to the [Bazaar](/concepts/bazaar/) with the [publishin
 
 ## Bring the team
 
-Anyone who knows the installation's address can work with Fibe from Claude, Codex or a similar AI assistant. Administrators send them this message to start a new chat with, filling in the installation's address:
+Anyone with access to the installation's address can connect Claude, Codex or another local AI assistant to Fibe. Administrators share this starter prompt with teammates, substituting the installation's URL:
 
 ```text
 Hey, help me start working with https://fibe.example.com using whats.fibe.gg/llms.txt
 ```
 
-The assistant installs the newest fibe CLI, signs them in through their browser with their usual sign-in and saves it for later chats. Then it answers questions such as "how many playgrounds are running?". They approve each step. The assistant reads only whats.fibe.gg, so this also works for an installation on a private network, as long as their computer can open it.
+The assistant installs the newest `fibe` CLI, guides the browser sign-in flow and saves a local profile for later chats while asking approval before each step. Because the assistant reads documentation only from `whats.fibe.gg`, the same setup works for installations on a private network reachable from the user's computer.
 
-Their sign-in covers their personal workspace. To work in a Team, they sign in with `fibe login --team` and choose the Team in the browser; the CLI saves it under its own profile. See [Team sign-in](/sdk/authentication/#team-workspaces-enterprise).
+Standard browser sign-in covers the Personal workspace. To work in a Team workspace, teammates sign in with `fibe login --team` and choose the Team in the browser; the CLI saves each workspace under its own profile. See [Team sign-in](/sdk/authentication/#team-workspaces-enterprise).
 
 ## Operate the installation
 
-Enterprise data moves by manual export rather than a single stopped-directory copy. See [Backup](/advanced/backup/) and [Self-hosted operation](/concepts/self-hosted/).
+- **Hosts:** connect this server with the **This server** switch, enroll remote Linux servers through **Hosts → Automatic connection**, or register SSH Hosts manually. See [Hosts](/concepts/hosts/).
+- **Automatic updates:** official installations enrolled with `--automatic-updates` run the Host updater and report update status in **Admin → Installation → Updates**.
+- **Backups:** Enterprise data moves by manual PostgreSQL and object-storage export rather than a single stopped-directory copy. See [Backup](/advanced/backup/) and [Self-hosted operation](/concepts/self-hosted/).

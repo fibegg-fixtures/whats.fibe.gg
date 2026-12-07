@@ -29,8 +29,13 @@ export const APPS = [
     platforms: ['iPhone', 'Mac'],
     status: 'TestFlight beta',
     tagline: 'Coding Agents, one tap away.',
-    desc: 'Puts the Agents of a Fibe installation on iPhone and Mac. Answers stream live, responses stop or queue follow-ups, and tables, charts and status cards render natively. Agents for any provider are created, started, configured and signed in right from the app.',
-    points: ['Device-code sign-in', 'Four-pane Mac window', 'Teams, Git and Secret Vault'],
+    desc: 'Puts the Agents of a Fibe installation on iPhone and Mac. Stream answers live, attach files and photos, stop or queue follow-ups, and read native tables, charts and status cards. Create, start, configure and sign in Agents, install Fibe on a Linux server over SSH, register a GitHub App in one tap, and manage installation settings and automatic updates right from the app.',
+    points: [
+      'Built-in SSH server installer and updates',
+      'Four-pane Mac window and device-code sign-in',
+      'One-tap GitHub App, Teams and Secret Vault',
+      'English, German, Spanish, French and Ukrainian',
+    ],
     screens: [
       {src: '/img/ecosystem/agents-rich.jpg', alt: 'Fibe Agents on iPhone: an Agent answer with a chart, a Playground table, disk usage and an activity timeline'},
       {src: '/img/ecosystem/agents-manage.jpg', alt: 'Fibe Agents on iPhone: Agent actions to configure, authenticate, restart, stop or duplicate an Agent'},
@@ -58,7 +63,7 @@ export const TOOLS = [
     icon: 'agents',
     name: 'fibe-agent',
     kind: 'Agent runtime · NestJS + React · MIT',
-    desc: 'The runtime behind every Fibe Agent: streaming chat, a code editor, a terminal and a file explorer around Claude Code, Codex, Gemini, Antigravity, Cursor or OpenCode. Ships as multi-arch images, one per provider.',
+    desc: 'The runtime behind every Fibe Agent: streaming chat, a code editor, a terminal and a file explorer around Claude Code, OpenAI Codex, Gemini, Antigravity or OpenCode. Ships as multi-arch images, one per provider.',
     links: [
       {label: 'GitHub', href: 'https://github.com/fibegg/fibe-agent', primary: true},
       {label: 'Agents guide', to: '/concepts/agents/'},

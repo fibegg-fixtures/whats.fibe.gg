@@ -9,7 +9,7 @@
   "tools": [
     {
       "name": "fibe_agent_defaults_get",
-      "description": "Read the authenticated user's agent default overrides.",
+      "description": "Read personal Agent Defaults overrides for the authenticated account (Enterprise).",
       "tier": "base",
       "hidden": false,
       "read_only": true,
@@ -21,12 +21,12 @@
         "type": "object"
       },
       "notes": [
-        "Reads the authenticated account’s personal overrides; it does not select a Team scope."
+        "Enterprise-only. Reads personal Agent Defaults overrides for the authenticated account; does not select a Team scope."
       ]
     },
     {
       "name": "fibe_agent_defaults_reset",
-      "description": "Clear all user agent default overrides so admin defaults apply.",
+      "description": "Clear personal Agent Defaults overrides so installation defaults apply (Enterprise).",
       "tier": "base",
       "hidden": false,
       "read_only": false,
@@ -38,12 +38,12 @@
         "type": "object"
       },
       "notes": [
-        "Clears personal overrides so installation defaults apply. Read the defaults again after resetting."
+        "Enterprise-only. Clears personal overrides so installation defaults apply. Re-read defaults afterward to confirm the effective configuration."
       ]
     },
     {
       "name": "fibe_agent_defaults_update",
-      "description": "Replace the authenticated user's agent default overrides. Use the same agent_defaults JSON shape as the profile UI.",
+      "description": "Replace personal Agent Defaults overrides for the authenticated account (Enterprise).",
       "tier": "base",
       "hidden": false,
       "read_only": false,
@@ -74,7 +74,7 @@
         "type": "object"
       },
       "notes": [
-        "Send the complete `agent_defaults` object to replace personal overrides. Use the profile form’s canonical shape, including `provider_overrides` and `default_mounted_files` where needed."
+        "Enterprise-only. Send the complete `agent_defaults` object to replace personal overrides, matching the profile form shape including `provider_overrides` and `default_mounted_files`."
       ]
     },
     {
@@ -123,7 +123,7 @@
         "type": "object"
       },
       "notes": [
-        "Use `conversation_id` to scope the activity read to one conversation."
+        "Pass `conversation_id` to scope the activity read to one conversation."
       ]
     },
     {
@@ -177,7 +177,7 @@
         "type": "object"
       },
       "notes": [
-        "`conversation_id` is caller-supplied and required. This operation creates or upserts that conversation; `title` is optional."
+        "`conversation_id` is caller-supplied and required. Creates or updates that conversation; `title` is optional."
       ]
     },
     {
@@ -227,7 +227,7 @@
         "type": "object"
       },
       "notes": [
-        "Deletion requires explicit user intent and MCP confirmation. This release marks the tool destructive but omits `confirm` from its advertised input schema; clients that enforce that schema can call it through `fibe_call` with top-level `confirm: true`."
+        "Deletion requires explicit confirmation. Because this tool's advertised schema omits `confirm`, schema-validating clients can invoke it through `fibe_call` with top-level `confirm: true`."
       ]
     },
     {
@@ -272,7 +272,7 @@
         "type": "object"
       },
       "notes": [
-        "Duplicates configuration for the Agent identified by `id_or_name`; this tool does not accept a replacement name. Inspect the returned Agent before using it."
+        "Duplicates configuration for the Agent identified by `id_or_name`; does not accept a replacement name. Inspect the returned Agent before starting it."
       ]
     },
     {
@@ -321,7 +321,7 @@
         "type": "object"
       },
       "notes": [
-        "Use `conversation_id` when the interruption must target a particular conversation. Inspect runtime state afterward."
+        "Pass `conversation_id` to target a specific conversation, then inspect runtime state."
       ]
     },
     {
@@ -370,7 +370,7 @@
         "type": "object"
       },
       "notes": [
-        "Use `conversation_id` to read one conversation’s live stream state."
+        "Pass `conversation_id` to inspect one conversation's live stream state."
       ]
     },
     {
@@ -419,7 +419,7 @@
         "type": "object"
       },
       "notes": [
-        "The Agent identifier is `id_or_name`. Use `conversation_id` to select a conversation."
+        "Identify the Agent with `id_or_name` and optionally pass `conversation_id` to select one conversation."
       ]
     },
     {
@@ -464,7 +464,7 @@
         "type": "object"
       },
       "notes": [
-        "Live runtime checks depend on the Agent’s Host being reachable."
+        "Requires the Agent's Host to be reachable to report live runtime state."
       ]
     },
     {
@@ -544,8 +544,8 @@
         "type": "object"
       },
       "notes": [
-        "Send text with `text` and identify the Agent with `id_or_name`. Local `attachment_paths` are uploaded before the chat request; already uploaded files use `attachment_filenames`.",
-        "Message acceptance is asynchronous. Read messages or live state to observe the reply."
+        "Send prompt text with `text` and identify the Agent with `id_or_name`. Local `attachment_paths` are uploaded before the message is sent; previously uploaded files use `attachment_filenames`.",
+        "Delivery is asynchronous. Read messages or live state to observe the Agent's reply."
       ]
     },
     {
@@ -603,12 +603,12 @@
         "type": "object"
       },
       "notes": [
-        "Use `host_id_or_name` to select the Host. If omitted, the tool uses `FIBE_HOST_ID`. Start the chat, then use `fibe_agents_send_message` to send text."
+        "Pass `host_id_or_name` to choose the Host, or omit it to use `FIBE_HOST_ID`. Start the chat first, then send messages with `fibe_agents_send_message`."
       ]
     },
     {
       "name": "fibe_artefact_upload",
-      "description": "Upload and save an artefact from inline text or file content.",
+      "description": "Upload and save a Library Artefact from inline text or file content (Enterprise; does not upload Spec or Agent Mounted Files).",
       "tier": "base",
       "hidden": false,
       "read_only": false,
@@ -678,8 +678,8 @@
         "type": "object"
       },
       "notes": [
-        "`name` is required. Supply body text with `body`/`content_text`, or file content with `content_base64`/`content_path`.",
-        "Local file reads require local MCP access. Never upload secrets or credential files."
+        "Enterprise-only. Uploads a Library Artefact — not a Spec or Agent Mounted File.",
+        "`name` is required. Provide inline text via `body`/`content_text`, or file bytes via `content_base64`/`content_path` (local file reads require local MCP access). Never upload secrets or credential files."
       ]
     },
     {
@@ -720,8 +720,8 @@
         "type": "object"
       },
       "notes": [
-        "Use `domain` for the origin of your self-hosted installation. `validate` defaults to true and checks `/api/me` before saving the credential in the MCP session.",
-        "Keep the API key out of transcripts and source files."
+        "Pass `domain` as the self-hosted installation origin. `validate` defaults to true and verifies the key against `/api/me` before saving it in the MCP session.",
+        "Keep API keys out of transcripts, Compose files, and source Repositories."
       ]
     },
     {
@@ -765,13 +765,13 @@
         "type": "object"
       },
       "notes": [
-        "Prefer a directly advertised tool. Use `tool` and `args` to reach a registered hidden tool; `confirm` is forwarded to it.",
-        "Discover names and input schemas with `fibe_tools_catalog`. In Community edition mode, generic tools refuse known unavailable operations before sending an API operation request."
+        "Prefer directly advertised tools when available. Pass `tool` and `args` to invoke a hidden registered tool; top-level `confirm` is forwarded to it.",
+        "Discover hidden tool names and schemas with `fibe_tools_catalog`. In Community mode, generic tools reject unavailable Enterprise operations before calling the API."
       ]
     },
     {
       "name": "fibe_doctor",
-      "description": "Run self-diagnostic checks: verify API key, connectivity, and display user profile",
+      "description": "Run client diagnostics to verify API key authentication, server connectivity, and account profile.",
       "tier": "meta",
       "hidden": false,
       "read_only": true,
@@ -783,12 +783,12 @@
         "type": "object"
       },
       "notes": [
-        "Inspects the configured client environment and API connectivity. Run it against your own installation origin."
+        "Checks local CLI configuration, API key validity, and connectivity against the configured installation origin."
       ]
     },
     {
       "name": "fibe_feedbacks_get",
-      "description": "Get one feedback entry for an agent, including user comments about artefacts or mutters.",
+      "description": "Read one Agent feedback entry, including user comments on Library Artefacts or Mutters (Enterprise).",
       "tier": "brownfield",
       "hidden": false,
       "read_only": true,
@@ -819,12 +819,12 @@
         "type": "object"
       },
       "notes": [
-        "`feedback_id` selects the feedback record."
+        "Enterprise-only. Pass `feedback_id` to read a specific Library feedback record."
       ]
     },
     {
       "name": "fibe_feedbacks_list",
-      "description": "List all feedback entries associated with an agent.",
+      "description": "List feedback entries associated with an Agent (Enterprise).",
       "tier": "brownfield",
       "hidden": false,
       "read_only": true,
@@ -895,7 +895,7 @@
         "type": "object"
       },
       "notes": [
-        "Filter by the supported source, Playground, time, query, sort, and pagination fields listed above."
+        "Enterprise-only. Filter by source, Playground, time range, search query, sort order, and pagination fields."
       ]
     },
     {
@@ -943,7 +943,7 @@
         "type": "object"
       },
       "notes": [
-        "The search text field is `q`. Use `github_installation_id` when a particular connected installation is required."
+        "Use `q` for search text, and pass `github_installation_id` when targeting a specific connected GitHub App installation."
       ]
     },
     {
@@ -978,13 +978,13 @@
         "type": "object"
       },
       "notes": [
-        "Use `repo` in `owner/repo` form. The server selects the credential.",
-        "Never print, log, or commit the returned credential; use it only for the intended Git operation."
+        "Pass `repo` in `owner/repo` format; the server selects the appropriate GitHub App credential.",
+        "Never print, log, or commit the returned token; use it only for the intended Git operation."
       ]
     },
     {
       "name": "fibe_gitea_repos_create",
-      "description": "Create a managed Gitea repo and matching Repository. For multi-service switches, batch independent repo creation with fibe_pipeline before seeding source and applying fibe_playgrounds_switch_template.",
+      "description": "Create a managed Gitea repository and its matching Fibe Repository (Enterprise).",
       "tier": "greenfield",
       "hidden": false,
       "read_only": false,
@@ -1036,12 +1036,12 @@
         "type": "object"
       },
       "notes": [
-        "Creates a managed Gitea repository and its matching Fibe Repository using the installation’s configured Gitea integration."
+        "Enterprise-only. Creates a managed Gitea repository and its matching Fibe Repository using the installation's Gitea integration."
       ]
     },
     {
       "name": "fibe_github_repos_create",
-      "description": "Register and connect a new GitHub repository",
+      "description": "Create and connect a new GitHub Repository.",
       "tier": "greenfield",
       "hidden": false,
       "read_only": false,
@@ -1098,12 +1098,12 @@
         "type": "object"
       },
       "notes": [
-        "Use `github_installation_id` to select a connected installation when needed. The tool does not accept an `owner` argument."
+        "Pass `github_installation_id` to select a connected GitHub App installation when needed; this tool does not accept an `owner` argument."
       ]
     },
     {
       "name": "fibe_greenfield_create",
-      "description": "Create one or more repositories and Fibe Repositories, an app-owned template version, deployed playground, wait for running, and link it locally.",
+      "description": "Create one or more Repositories, a Template version, and a deployed Playground, wait until running, and link it locally.",
       "tier": "greenfield",
       "hidden": false,
       "read_only": false,
@@ -1203,8 +1203,8 @@
         "type": "object"
       },
       "notes": [
-        "Choose a template, exact template version, inline template body, or repository config as the source. Use `git_provider` to choose `gitea` or `github` for destination repositories.",
-        "Source selectors are mutually exclusive where described by the schema. Deployment needs an accessible Host and the required repository permissions."
+        "Select one source: Template, exact Template version, inline Template body, or Repository config. Set `git_provider` to `github` (Community and Enterprise) or `gitea` (Enterprise); explicitly pass `github` on Community and Enterprise Teams.",
+        "Requires an active Host and Repository permissions in the target workspace."
       ]
     },
     {
@@ -1237,7 +1237,7 @@
         "type": "object"
       },
       "notes": [
-        "`path` is a space-separated CLI command path such as `playgrounds create`; omit it for root help. In Community edition mode, help reports the edition and omits known unsupported operations."
+        "Pass a space-separated CLI command path such as `playgrounds create`, or omit `path` for root help. In Community mode, help reports the edition and omits unavailable Enterprise operations."
       ]
     },
     {
@@ -1412,8 +1412,8 @@
         "type": "object"
       },
       "notes": [
-        "Choose exactly one source: `template_id_or_name`, `template_version_id`, `spec_id_or_name`, `compose_yaml`/`compose_yaml_path`, or `repository_url`.",
-        "Use `compose_yaml` for inline Compose content. Repository config revision and service source branches are separate choices."
+        "Supply exactly one source: `template_id_or_name`, `template_version_id`, `spec_id_or_name`, `compose_yaml`/`compose_yaml_path`, or `repository_url`.",
+        "This tool performs a real deployment (no dry run). Validate Compose YAML first with `fibe_schema(resource: \"compose\", operation: \"validate\", ...)`."
       ]
     },
     {
@@ -1464,7 +1464,7 @@
         "type": "object"
       },
       "notes": [
-        "This reads local Host files rather than querying a remote Host. Select the required `view`; local filesystem access must be enabled for the transport."
+        "Reads local Host playground directories rather than querying a remote Host. Choose a `view`; requires local filesystem access on the MCP transport."
       ]
     },
     {
@@ -1501,7 +1501,7 @@
         "type": "object"
       },
       "notes": [
-        "Creates local links in `link_dir`, defaulting to `PLAYGROUNDS_DIR` and then `/app/playground`. It operates on files available to the MCP process."
+        "Creates local links in `link_dir` (defaulting to `PLAYGROUNDS_DIR`, then `/app/playground`) for files visible to the MCP process."
       ]
     },
     {
@@ -1562,12 +1562,12 @@
         "type": "object"
       },
       "notes": [
-        "Use `target` to select Playground or Task logs, and `duration` to bound observation. Streaming does not change the workload’s lifecycle."
+        "Select `target` (`playground` in both editions, or `task` in Enterprise) and bound streaming with `duration`. Reading logs does not change workload state."
       ]
     },
     {
       "name": "fibe_memorize",
-      "description": "Create or update agent-generated memories grounded in one local source conversation.",
+      "description": "Create or update Agent-generated Library Memories grounded in a local source conversation (Enterprise).",
       "tier": "base",
       "hidden": false,
       "read_only": false,
@@ -1687,13 +1687,13 @@
         "type": "object"
       },
       "notes": [
-        "`conversation_id` is the local source conversation UUID, not a server row ID. The SDK reads that conversation locally and attaches its archive.",
-        "Use `memory_key` for an explicit memory identity; `groundings` can link the memory to normalized messages or raw events."
+        "Enterprise-only. `conversation_id` is the local source conversation UUID, not a server row ID; the SDK reads that conversation locally and uploads its archive.",
+        "Pass `memory_key` for an explicit memory identifier and `groundings` to link the memory to messages or raw events."
       ]
     },
     {
       "name": "fibe_monitor_follow",
-      "description": "Stream agent-produced events as live MCP progress notifications",
+      "description": "Stream Agent-produced monitor events as live MCP progress notifications.",
       "tier": "overseer",
       "hidden": false,
       "read_only": true,
@@ -1751,12 +1751,12 @@
         "type": "object"
       },
       "notes": [
-        "Use `type` for event types and `duration`/`max_events` to bound the stream."
+        "Filter by `type` and bound streaming with `duration` or `max_events`."
       ]
     },
     {
       "name": "fibe_monitor_list",
-      "description": "List agent-produced monitor events",
+      "description": "List Agent-produced monitor events.",
       "tier": "overseer",
       "hidden": false,
       "read_only": true,
@@ -1811,12 +1811,12 @@
         "type": "object"
       },
       "notes": [
-        "Use `type` for event types, `q` for text, and `page`/`per_page` for pagination."
+        "Filter by `type` and text query `q`, and paginate with `page` and `per_page`."
       ]
     },
     {
       "name": "fibe_mutter",
-      "description": "Create one short mutter for an agent: a visible internal note used for progress, proof, blocker, or problem updates.",
+      "description": "Post a short Agent Mutter to the Library for progress, proof, blocker, or problem updates (Enterprise).",
       "tier": "base",
       "hidden": false,
       "read_only": false,
@@ -1865,12 +1865,12 @@
         "type": "object"
       },
       "notes": [
-        "Requires `FIBE_AGENT_ID` in the MCP process environment. Send the note in `body` and its label in `type`; the Agent identity is supplied from that environment."
+        "Enterprise-only. Requires `FIBE_AGENT_ID` in the MCP process environment; pass the note text in `body` and its label in `type`."
       ]
     },
     {
       "name": "fibe_mutters_get",
-      "description": "Retrieve an agent's mutter stream by id_or_name, with optional query/status/severity/playground filters.",
+      "description": "Read an Agent's Mutter stream by id_or_name with optional filters (Enterprise).",
       "tier": "overseer",
       "hidden": false,
       "read_only": true,
@@ -1945,7 +1945,7 @@
         "type": "object"
       },
       "notes": [
-        "`id_or_name` identifies the Agent. Optional Playground, query, status, severity, and pagination filters narrow the stream."
+        "Enterprise-only. Pass the Agent's `id_or_name` and optional Playground, query, status, severity, and pagination filters."
       ]
     },
     {
@@ -2142,8 +2142,8 @@
         "type": "object"
       },
       "notes": [
-        "Steps can call tools, group independent steps with `parallel`, or iterate with `for_each`. References beginning with `$.` resolve against prior step outputs.",
-        "Use `dry_run` to validate references and schemas. Each actual tool invocation retains its authorization and confirmation requirements."
+        "Chain tool calls, run independent steps with `parallel`, or iterate with `for_each`, referencing prior step outputs via `$.` JSONPath bindings.",
+        "Use `dry_run` to check references and schemas before executing. Individual steps keep their own authorization and confirmation rules."
       ]
     },
     {
@@ -2182,7 +2182,7 @@
         "type": "object"
       },
       "notes": [
-        "Use the returned `pipeline_id` to read a cached result; the release’s pipeline cache has a five-minute result TTL. `path` can select part of that result."
+        "Pass `pipeline_id` to retrieve a cached pipeline result (retained for five minutes) and optional `path` to select a subfield."
       ]
     },
     {
@@ -2239,13 +2239,13 @@
         "type": "object"
       },
       "notes": [
-        "Use `action_type` with one of the enumerated lifecycle actions. Deletion is a separate resource-delete operation.",
-        "This tool requires MCP confirmation unless the server’s confirmation gate has been explicitly disabled. Check status after acceptance."
+        "Pass one of the enumerated `action_type` lifecycle actions; Playground deletion uses `fibe_resource_delete`.",
+        "Requires MCP confirmation unless the confirmation gate is disabled. Wait on status and service readiness after acceptance."
       ]
     },
     {
       "name": "fibe_playgrounds_debug",
-      "description": "Retrieve Playground service, container, port, path, label, status, URL, and recent-log diagnostics.",
+      "description": "Read-only diagnostics for a Playground: services, containers, ports, paths, labels, status, URLs, and recent logs.",
       "tier": "brownfield",
       "hidden": false,
       "read_only": true,
@@ -2296,7 +2296,8 @@
         "type": "object"
       },
       "notes": [
-        "Defaults to `mode: summary` and `refresh: true`; use `service` and `logs_tail` to focus diagnostics."
+        "Read-only diagnostics only — does not execute shell commands inside containers.",
+        "Defaults to `mode: summary` and `refresh: true`; narrow output with `service` and `logs_tail`."
       ]
     },
     {
@@ -2340,12 +2341,12 @@
         "type": "object"
       },
       "notes": [
-        "The log count field is `tail`; omit `service` to request logs across services."
+        "Use `tail` to control line count; omit `service` to fetch logs across all services."
       ]
     },
     {
       "name": "fibe_playgrounds_switch_template",
-      "description": "Switch a deployed playground end-to-end: preserve the playground id, swap it onto a new template shape, provision missing private Gitea/GitHub-backed Repositories for new repos, roll it out, wait, and diagnose failures. Single-call brownfield analog of fibe_greenfield_create.",
+      "description": "Switch a deployed Playground to another Template shape while preserving the Playground ID, provisioning missing Repositories, rolling out, and waiting for readiness (Enterprise).",
       "tier": "brownfield",
       "hidden": false,
       "read_only": false,
@@ -2517,8 +2518,8 @@
         "type": "object"
       },
       "notes": [
-        "Use `mode: preview` to inspect changes before applying them. Apply mode requires confirmation unless the MCP gate has been disabled.",
-        "`provision_missing_repositories` accepts `off`, `gitea`, or `github`; this tool defaults to `gitea`. Inspect the preview’s repository and variable requirements."
+        "Enterprise-only. Run `mode: preview` before `apply`; `apply` requires confirmation unless the MCP gate is disabled.",
+        "`provision_missing_repositories` accepts `off`, `gitea`, or `github` (defaults to `gitea`). Review repository and variable requirements in the preview before applying."
       ]
     },
     {
@@ -2570,8 +2571,8 @@
         "type": "object"
       },
       "notes": [
-        "Both `id_or_name` and `status` are required. For `status: running`, readiness defaults to service readiness; other target statuses default to lifecycle readiness.",
-        "A timeout means the target was not observed in time. Inspect status and diagnostics before deciding whether to retry an effect."
+        "Requires `id_or_name` and target `status`. Waiting for `status: running` checks service readiness by default; other statuses wait on lifecycle state.",
+        "If polling times out, inspect Playground status and read-only diagnostics (`fibe_playgrounds_debug`) before retrying."
       ]
     },
     {
@@ -2614,7 +2615,7 @@
     },
     {
       "name": "fibe_resource_delete",
-      "description": "Delete a supported flat Fibe resource by ID, name, or key where supported.",
+      "description": "Delete a Fibe resource by ID, name, or key.",
       "tier": "base",
       "hidden": false,
       "read_only": false,
@@ -2728,13 +2729,13 @@
         "type": "object"
       },
       "notes": [
-        "Choose a supported `resource` and the identifier form it uses. Some nested resources also require `agent_id_or_name` or `template_id_or_name`.",
-        "Deletion requires explicit user intent and MCP confirmation unless the gate has been disabled."
+        "Pass a valid `resource` name and its identifier. Nested resources also require `agent_id_or_name` or `template_id_or_name`.",
+        "Deletion requires explicit confirmation unless the MCP confirmation gate is disabled."
       ]
     },
     {
       "name": "fibe_resource_get",
-      "description": "Get a supported Fibe resource by ID, name, or key where supported. Playground reads include service_urls and service runtime status. Use artefact_attachment or agent_attachment to download attached runtime file content.",
+      "description": "Read a Fibe resource by ID, name, or key; Playground reads include service URLs and runtime status.",
       "tier": "base",
       "hidden": false,
       "read_only": true,
@@ -2850,12 +2851,12 @@
         "type": "object"
       },
       "notes": [
-        "Choose a supported `resource` and the identifier form it uses. Attachment reads also need the applicable Agent, filename, or conversation fields."
+        "Pass a valid `resource` name and its identifier. Attachment downloads also require the corresponding Agent, filename, or conversation parameters."
       ]
     },
     {
       "name": "fibe_resource_list",
-      "description": "List a supported flat Fibe resource. Use fibe_schema with resource=list to discover resource names, aliases, and list params.",
+      "description": "List Fibe resources. Use fibe_schema to discover resource names, aliases, and list parameters.",
       "tier": "base",
       "hidden": false,
       "read_only": true,
@@ -2961,12 +2962,12 @@
         "type": "object"
       },
       "notes": [
-        "Place resource-specific filters and pagination inside `params`; inspect them with `fibe_schema(resource:<name>, operation:list)`."
+        "Pass resource-specific filters and pagination inside `params`; inspect available fields with `fibe_schema(resource: \"<name>\", operation: \"list\")`."
       ]
     },
     {
       "name": "fibe_resource_mutate",
-      "description": "Create, update, or run a supported resource-scoped mutation with a payload validated against fibe_schema before any API request.",
+      "description": "Create, update, or run a resource-scoped mutation with a payload validated against fibe_schema before any API request.",
       "tier": "base",
       "hidden": false,
       "read_only": false,
@@ -3096,8 +3097,8 @@
         "type": "object"
       },
       "notes": [
-        "Use `fibe_schema` for the selected resource and operation, then put identifiers and fields inside `payload`. There is no top-level `id_or_name`.",
-        "`dry_run: true` validates the payload without sending an API request. Supported resource actions extend beyond create/update."
+        "Look up the exact payload contract with `fibe_schema`, then pass identifiers and fields inside `payload` (there is no top-level `id_or_name`).",
+        "Pass `dry_run: true` to validate the payload locally without sending an API request."
       ]
     },
     {
@@ -3144,8 +3145,8 @@
         "type": "object"
       },
       "notes": [
-        "Runs the Fibe CLI using the supplied `args` tokens. It is an escape hatch for CLI operations, not a shell command inside a Playground.",
-        "Prefer a dedicated tool when available. Destructive CLI operations retain the confirmation gate."
+        "Invokes the local `fibe` CLI with the supplied `args` array — an escape hatch for CLI operations, not container command execution.",
+        "Prefer dedicated MCP tools whenever one exists; destructive operations still require confirmation."
       ]
     },
     {
@@ -3317,7 +3318,7 @@
         "type": "object"
       },
       "notes": [
-        "Omit `resource` to discover resources. Supply `resource` and `operation` for the specific operation schema; `payload` can be checked against it. In Community edition mode, the response reports the edition and omits known unsupported operations."
+        "Reads the installed CLI's built-in resource schema registry (filtering unavailable Enterprise operations in Community mode). Omit `resource` to list resources, pass `resource` and `operation` for a payload schema, or use `resource: \"compose\", operation: \"validate\"` to validate Compose YAML."
       ]
     },
     {
@@ -3334,12 +3335,12 @@
         "type": "object"
       },
       "notes": [
-        "Reads the configured account’s server-reported dashboard information. It does not prove that remote workloads are healthy."
+        "Reads server-reported account dashboard summary: resource counts, quotas (Enterprise), and rate limits."
       ]
     },
     {
       "name": "fibe_templates_change",
-      "description": "Advanced template change primitive: preview or apply template patches/overwrites, switch specs/playgrounds/tasks to existing template versions, and optionally roll out or trigger a fresh task run.",
+      "description": "Preview or apply Template patches and version switches on Specs, Playgrounds, or Tasks (Enterprise; hidden advanced tool).",
       "tier": "brownfield",
       "hidden": true,
       "read_only": false,
@@ -3549,13 +3550,13 @@
         "type": "object"
       },
       "notes": [
-        "This is a hidden advanced tool. Discover its schema with `fibe_tools_catalog` and invoke it through `fibe_call` when it is not advertised.",
-        "The required selector fields are `target_type`, `target_id_or_name`, `mode`, and `change_type`. Preview before apply; apply requires confirmation."
+        "Enterprise-only hidden advanced tool. Inspect its schema with `fibe_tools_catalog` and invoke through `fibe_call` when not directly advertised.",
+        "Requires `target_type`, `target_id_or_name`, `mode`, and `change_type`. Run `preview` before `apply`; `apply` requires confirmation."
       ]
     },
     {
       "name": "fibe_templates_search",
-      "description": "Search available Templates by text or a bounded regular expression.",
+      "description": "Search available Library Templates by text or a bounded regular expression (Enterprise).",
       "tier": "greenfield",
       "hidden": false,
       "read_only": true,
@@ -3591,8 +3592,8 @@
         "type": "object"
       },
       "notes": [
-        "Use `query` or `regex` to search; `template_id_or_name` can limit the search to a particular template.",
-        "Native regex search is case-insensitive, accepts at most 160 characters, and requires a literal token of at least three characters."
+        "Enterprise-only. Search by `query` or `regex`, and optionally restrict results with `template_id_or_name`.",
+        "Regular-expression search is case-insensitive, allows at most 160 characters, and requires a literal token of at least three characters."
       ]
     },
     {
@@ -3645,12 +3646,12 @@
         "type": "object"
       },
       "notes": [
-        "Set `include_schema: true` to include the input contracts in the runtime catalog. Use `tier` or `name_pattern` to narrow the results. In Community edition mode, the catalog omits known unavailable tools."
+        "Pass `include_schema: true` to return full input contracts, and filter with `tier` or `name_pattern`. In Community mode, unavailable Enterprise tools are omitted."
       ]
     },
     {
       "name": "fibe_update_name",
-      "description": "Update your own agent name.",
+      "description": "Rename the current Agent identified by FIBE_AGENT_ID.",
       "tier": "base",
       "hidden": false,
       "read_only": false,
@@ -3680,7 +3681,7 @@
         "type": "object"
       },
       "notes": [
-        "Renames the current Agent identified by `FIBE_AGENT_ID`; it does not take an arbitrary Agent identifier."
+        "Renames the current Agent identified by `FIBE_AGENT_ID`; does not accept an arbitrary Agent identifier."
       ]
     }
   ]

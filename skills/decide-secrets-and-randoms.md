@@ -1,32 +1,34 @@
 ---
 name: decide-secrets-and-randoms
-description: Decide when a Native Fibe Compose Spec should use a variable, generated value, Secret Vault entry, ENV pack, or Job ENV entry.
+description: Decide when a Fibe Compose Spec should use a template variable, generated value, Secret Vault entry, ENV pack, or Job ENV entry.
 ---
 
 # Decide: variables, Vault Secrets, ENV packs, and Job ENV
 
-Use this guide when a Compose definition needs a value that varies between Specs or contains sensitive information.
+Use this guide when a Compose definition needs a launch-time setting, a generated password, or a sensitive credential.
 
 ## Decision table
 
-| Need | Use | Why |
-| --- | --- | --- |
-| Non-sensitive setting chosen for one Spec | A declared Fibe variable with a `path` or `paths` binding | Makes the configuration explicit and keeps the Compose document reusable. |
-| One-time value generated during Compose compilation | A Fibe variable with `random: true` | Spec workflows generate missing values once and store them encrypted with the Spec, reusing them on later compiles and template-version switches. A direct lower-level compiler call only caches the value within that compile, so the caller must supply it when it must remain stable. |
-| Long-lived owner-bound credential | A Secret Vault entry | Values are encrypted at rest and ordinary reads expose metadata rather than plaintext. |
-| Credential supplied to a Task, optionally for one Repository | A Job ENV entry, optionally referencing a Vault Secret | Task runs receive eligible values captured at admission; Secret entries override plain entries; within that class, Repository-specific entries override owner-wide entries. |
-| Reusable non-secret environment map for a Spec or Playground | An ENV pack attached to that resource | Packs live in the Library and can be attached to Specs or Playgrounds. |
+| Need | Use | Edition | Why |
+| --- | --- | --- | --- |
+| Non-sensitive launch-time setting | Declared `x-fibe.gg.variables.<NAME>` with `path` or `paths` | Community & Enterprise | Keeps the Compose file reusable and makes launch inputs explicit. |
+| One-time generated password or signing key | Declared variable with `random: true` | Community & Enterprise | Spec workflows generate missing values once (32 lowercase hex characters), store them encrypted with the Spec, and reuse them on later compiles and template-version switches. |
+| Long-lived owner-bound credential | Secret Vault entry | Enterprise | Encrypted at rest; ordinary API reads return metadata rather than plaintext. |
+| Credential or setting for a Task (owner-wide or per Repository) | Job ENV entry (direct or referencing a Vault Secret) | Enterprise | Captured when a Task starts; secret entries override plain entries; within the same secrecy level, Repository-scoped entries override owner-wide entries. |
+| Reusable environment-variable map for a Spec or Playground | ENV pack attached to the Spec or Playground | Enterprise | Stored encrypted in the Library and attachable to all or selected services. |
 
-Flags such as `secret: true` and `sensitive: true` affect supported configuration forms. They do not encrypt a literal in a Compose document or replace Vault storage.
+Flags such as `secret: true` and `sensitive: true` on template variables are form masking hints. They do not encrypt literal values written in Compose YAML or replace the Secret Vault.
 
-## Generated password for a new database
+## Generated password for a database
+
+Keep a concrete placeholder in the Compose file and bind the variable through `path:` or `paths:` (avoid putting whole-node `$$var__DB_PASSWORD` directly as the value, which triggers a `whole_node_inline_var` warning):
 
 ```yaml
 services:
   db:
-    image: postgres:16
+    image: postgres:17
     environment:
-      POSTGRES_PASSWORD: "$$var__DB_PASSWORD"
+      POSTGRES_PASSWORD: placeholder
 
 x-fibe.gg:
   variables:
@@ -37,31 +39,31 @@ x-fibe.gg:
       path: services.db.environment.POSTGRES_PASSWORD
 ```
 
-The Compose compiler generates a value if one was not supplied. It uses one generated value for that variable's references within a single compile pass. Save and pass the selected value with the Spec if a later compile must use the same password; changing a database password without updating the database and its clients can make the stored data inaccessible.
+In saved Spec imports, launches, and template-version switches, Fibe generates a 32-character lowercase hex value when no value is supplied, stores it encrypted with the Spec, and reuses the same value across all references and subsequent compiles. Standalone compile calls do not retain generated values across calls, so pass the stored value whenever a database password must stay stable across redeploys.
 
-## Vault credential used by a Task
+## Vault credential used by a Task (Enterprise)
 
-Create an owner-bound Secret in the Secret Vault, then create a secret Job ENV entry that references its Secret ID. Scope the entry to a Repository when only that Repository's Tasks should receive it. Native Task admission captures eligible values for the run. Secret entries are withheld from pull-request-triggered Tasks.
+Create an owner-bound Secret in the Secret Vault, then create a secret Job ENV entry referencing its Secret ID. Scope the entry to a Repository when only that Repository's Tasks should receive it. Values are captured when the Task is created, and secret entries are withheld from pull-request-triggered Tasks.
 
-The API rejects Job ENV names beginning with `FIBE_`. Use the generated [OpenAPI contract](https://whats.fibe.gg/native/openapi.json) for the current request fields and scopes.
+The API rejects Job ENV keys starting with `FIBE_`. Consult the [OpenAPI contract](https://whats.fibe.gg/native/openapi.json) for exact request fields and scopes.
 
-## ENV pack for reusable application settings
+## ENV pack for reusable settings (Enterprise)
 
-Create an ENV pack in the Library for non-secret values that should be reused. Attach it to the Spec or Playground and select the service names that need those values. Keep credentials in the Secret Vault or Job ENV instead of including them in a broadly attached pack.
+Create an ENV pack in the Library for reusable environment maps, then attach it to a Spec or Playground and optionally choose which service names receive it. Keep high-privilege credentials in the Secret Vault or scoped Job ENV rather than in broadly attached packs.
 
-## Compose secrets
+## Docker Compose `secrets:`
 
-Compose also defines a `secrets:` mechanism for mounting files into containers. Use it when the application expects a secret file and the Native runtime configuration supplies that secret. This is distinct from the Secret Vault resource.
+Docker Compose also supports top-level and service-level `secrets:` for mounting secret files into containers. Use Compose `secrets:` when an application expects a mounted file and the deployment provides that secret source; this is separate from Fibe's Secret Vault.
 
 ## Avoid
 
-- Putting provider API keys or passwords in image names, labels, URLs, defaults, or checked-in `.env` files.
-- Treating a display hint as encryption or access control.
-- Reusing one generated database password across unrelated Specs when each needs a separate credential.
-- Exposing a database or other private service to make its credentials easier to pass.
+- Putting provider API keys or passwords in image names, labels, URLs, `default:` values, or committed `.env` files.
+- Treating `secret: true` or `sensitive: true` form hints as encrypted storage.
+- Reusing one generated database password across unrelated Specs.
+- Exposing a database with `fibe.gg/port` to work around private credential wiring.
 
 ## Related skills
 
-- [recipe-random-and-secrets](recipe-random-and-secrets.md) for detailed examples.
-- [reference-template-variables](reference-template-variables.md) for declarations and bindings.
-- [fibe-security-access-and-integrations](fibe-security-access-and-integrations.md) for Secret Vault and Job ENV.
+- [recipe-random-and-secrets](recipe-random-and-secrets.md) for detailed variable and secret examples.
+- [reference-template-variables](reference-template-variables.md) for declaration and binding rules.
+- [fibe-security-access-and-integrations](fibe-security-access-and-integrations.md) for Secret Vault, Job ENV, and ENV packs.

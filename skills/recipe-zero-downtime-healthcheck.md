@@ -1,11 +1,11 @@
 ---
 name: recipe-zero-downtime-healthcheck
-description: "Use to tune the five optional `fibe.gg/healthcheck_*` labels for `fibe.gg/zerodowntime: \"true\"`. Covers path, interval, timeout, retries, and start_period with realistic values."
+description: "Use to tune the five optional `fibe.gg/healthcheck_*` labels for `fibe.gg/zerodowntime: \"true\"`, covering path, interval, timeout, retries, and start_period with practical profiles."
 ---
 
 # Recipe: zero-downtime healthcheck labels
 
-When `fibe.gg/zerodowntime: "true"` is set, Fibe generates rollout healthchecks automatically. The five `fibe.gg/healthcheck_*` labels are **optional overrides** for the generated Docker and routing healthchecks. Use them when the default `/up`, `10s`, `5s`, `3`, `30s` profile is wrong for the app.
+When `fibe.gg/zerodowntime: "true"` is set, Fibe generates rolling-update healthchecks automatically. The five `fibe.gg/healthcheck_*` labels are **optional overrides** for the defaults (`/up`, `10s`, `5s`, `3`, `30s`) when your application uses a different readiness path or startup profile.
 
 ## The five optional labels
 
@@ -21,17 +21,19 @@ labels:
 
 | Label | Format | Notes |
 |---|---|---|
-| `fibe.gg/healthcheck_path` | absolute HTTP path beginning with `/` | Endpoint the rolling-update gate hits; default `/up` |
-| `fibe.gg/healthcheck_interval` | duration `Nms`/`Ns`/`Nm` | Frequency between probes |
-| `fibe.gg/healthcheck_timeout` | duration | Per-probe deadline. Must be `< interval` |
-| `fibe.gg/healthcheck_retries` | positive integer (as string) | Consecutive failures before declaring the replica unhealthy |
-| `fibe.gg/healthcheck_start_period` | duration | Boot grace window. Probes during this window do not count toward `retries` |
+| `fibe.gg/healthcheck_path` | Absolute HTTP path starting with `/` | Readiness endpoint hit during rolling updates (default `/up`) |
+| `fibe.gg/healthcheck_interval` | Duration (`Nms`, `Ns`, `Nm`) | Time between health probes |
+| `fibe.gg/healthcheck_timeout` | Duration (`Nms`, `Ns`, `Nm`) | Per-probe timeout (keep shorter than `interval` in practice so a slow probe finishes before the next one starts) |
+| `fibe.gg/healthcheck_retries` | Positive integer (quoted string) | Consecutive failures before marking a replica unhealthy |
+| `fibe.gg/healthcheck_start_period` | Duration (`Nms`, `Ns`, `Nm`) | Boot grace period during which failed probes do not count toward `retries` |
 
-## Picking values
+Validation checks duration syntax (`^\d+(?:s|m|ms)$`) on the three duration labels and positive integers on `retries`; it does not reject `timeout >= interval`, though keeping `timeout < interval` avoids overlapping probes.
 
-The right values depend on the app's boot time and request latency. Three profiles:
+## Practical timing profiles
 
-### Fast-boot static / proxy
+Choose timings based on cold boot time and endpoint latency:
+
+### Fast-boot static site or proxy
 
 ```yaml
 fibe.gg/healthcheck_path: /healthz
@@ -41,7 +43,7 @@ fibe.gg/healthcheck_retries: "3"
 fibe.gg/healthcheck_start_period: 10s
 ```
 
-### Typical web app (Node / Python / Go)
+### Typical web app (Node, Python, Go)
 
 ```yaml
 fibe.gg/healthcheck_path: /health
@@ -56,38 +58,38 @@ fibe.gg/healthcheck_start_period: 30s
 ```yaml
 fibe.gg/healthcheck_path: /up
 fibe.gg/healthcheck_interval: 10s
-fibe.gg/healthcheck_timeout: 10s
+fibe.gg/healthcheck_timeout: 5s
 fibe.gg/healthcheck_retries: "12"
 fibe.gg/healthcheck_start_period: 120s
 ```
 
-## The healthcheck endpoint contract
+## Healthcheck endpoint requirements
 
-The path must:
+The readiness endpoint should:
 
-- Return `2xx` ONLY when the replica is ready to serve real traffic.
-- Be reachable on the same `fibe.gg/port` port.
-- Be cheap (Traefik hits it on every interval × every replica).
-- Be reachable without authentication. The platform's generated probes hit the endpoint from inside the container (and from the load balancer directly), so the platform's internal-visibility Basic Auth never applies, but the endpoint must not sit behind the app's own login.
+- Return `2xx` only once the replica can serve real traffic.
+- Answer on the same port as `fibe.gg/port`.
+- Stay lightweight because every replica is probed on every interval.
+- Require no application login. Probes bypass Fibe's internal-visibility Basic Auth, but they cannot authenticate through an app's own session middleware.
 
 Common framework endpoints:
 
-| Framework | Path |
+| Framework | Typical path |
 |---|---|
 | Rails | `/up` |
-| Node Express | usually app-defined; convention `/healthz` |
-| Next.js | app-defined; convention `/api/health` |
-| Django | requires custom view (e.g. `django-health-check`) |
-| FastAPI | app-defined; convention `/healthz` |
-| Flask | app-defined |
-| Phoenix | `/health` if `live_dashboard` is enabled, else custom |
-| nginx | a static `location = /healthz { return 200; }` |
+| Node / Express | Custom route, typically `/healthz` |
+| Next.js | Custom route, typically `/api/health` |
+| Django | Custom view (for example `django-health-check`) |
+| FastAPI | Custom route, typically `/healthz` |
+| Flask | Custom route, typically `/healthz` |
+| Phoenix | `/health` or custom route |
+| nginx | Static `location = /healthz { return 200; }` |
 
-If the app doesn't have a healthcheck endpoint, add one before enabling `fibe.gg/zerodowntime`.
+Add a readiness endpoint before enabling `fibe.gg/zerodowntime: "true"`.
 
-## Variable-driven values
+## Variable-driven healthcheck labels
 
-Use variables only when Spec forms genuinely need to tune rollout behavior. Most templates should hard-code a known-good endpoint and timing profile instead of exposing all five settings.
+Most templates hardcode a tested endpoint and timing profile. Expose them as variables only when Spec users genuinely need to tune rollout timings:
 
 ```yaml
 services:
@@ -135,16 +137,17 @@ x-fibe.gg:
 
 ## Total rollout budget
 
-Approximate "max time before a replica is killed":
-`start_period + (retries × interval)`.
+Approximate maximum time before an unhealthy replica fails rollout:
 
-For the slow-boot profile above: `120s + 12 × 10s = 240s` (4 minutes). Tune to the slowest reasonable cold boot.
+```text
+start_period + (retries × interval)
+```
 
-## Compose healthcheck vs Fibe healthcheck
+For the slow-boot profile above, `120s + (12 × 10s) = 240s` (4 minutes). Size the budget for your slowest expected cold start.
 
-The Compose `healthcheck:` block is honored by Docker for `depends_on: condition: service_healthy` ordering. The `fibe.gg/healthcheck_*` labels tune Fibe's generated rolling-update healthcheck. Both can coexist without conflict.
+## Compose `healthcheck:` vs `fibe.gg/healthcheck_*`
 
-Example with both healthchecks:
+Docker Compose's `healthcheck:` block drives `depends_on: condition: service_healthy`. The `fibe.gg/healthcheck_*` labels configure Fibe's rolling-update health probes. Both can be present on the same service:
 
 ```yaml
 services:
@@ -152,24 +155,27 @@ services:
     healthcheck:                       # Compose: used by depends_on
       test: ["CMD", "curl", "-f", "http://localhost:3000/up"]
       interval: 10s
-      timeout: 10s
+      timeout: 5s
       retries: 12
       start_period: 120s
     labels:
+      fibe.gg/port: 3000
+      fibe.gg/visibility: external
+      fibe.gg/zerodowntime: "true"
       fibe.gg/healthcheck_path: /up    # Fibe: used by rolling-update gate
       fibe.gg/healthcheck_interval: 10s
-      fibe.gg/healthcheck_timeout: 10s
+      fibe.gg/healthcheck_timeout: 5s
       fibe.gg/healthcheck_retries: "12"
       fibe.gg/healthcheck_start_period: 120s
 ```
 
 ## Pitfalls
 
-- **Omitting all five labels**: valid. Fibe uses defaults. Add labels only when the defaults do not match the app.
-- **`retries` as integer**: schema accepts integer or `[1-9][0-9]*` string. Quote it (`"3"`) to be safe.
-- **Duration with `h` / `d`**: only `ms`/`s`/`m`. Convert (`60s` not `1m`, or `1m`).
-- **Healthcheck returns 200 too early**: replicas accept traffic before they're warm; users see errors. Tighten the endpoint to check actual readiness (DB connection, cache warmed, etc.).
-- **Healthcheck behind auth**: even `fibe.gg/visibility: internal` services must keep the healthcheck path free of the app's own authentication (the platform's probes bypass the internal-visibility Basic Auth, but they cannot pass the app's login). Keep the healthcheck on a path the app handles before user authentication.
+- **Omitting all five labels**: completely valid—Fibe uses its built-in defaults (`/up`, `10s`, `5s`, `3`, `30s`). Override only what your app needs.
+- **Unquoted `retries`**: quote positive integers (`"3"`) so YAML passes a clean string label value.
+- **Using `h` or `d` duration units**: validation accepts only `ms`, `s`, and `m`. Convert hours to minutes (for example `60m` instead of `1h`).
+- **Returning `200` before the app is ready**: traffic switches to the new replica too early. Check real readiness (such as database connectivity) in the health handler.
+- **Putting the health endpoint behind app authentication**: keep the healthcheck route exempt from application login middleware even when `fibe.gg/visibility: internal` is set.
 
 ## Related skills
 

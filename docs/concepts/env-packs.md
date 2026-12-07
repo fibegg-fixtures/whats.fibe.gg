@@ -1,42 +1,74 @@
 ---
 title: ENV packs
-description: Reusable readable ENV values kept in Library, picked per Playground, with ordered grants and applied runtime snapshots.
+description: Reusable readable environment-variable maps stored in Library, attached per Playground or job-mode Spec, with ordered grants and applied runtime snapshots.
 slug: /concepts/env-packs
-sidebar_position: 7
+sidebar_position: 11
 image: /img/og/concepts-env-packs.png
 keywords: [ENV pack, environment variables, Library, Playground, scheduled runs, grant, applied snapshot]
 ---
 
-An ENV pack is a named Personal or Team map of ordinary readable environment values. Every value is a string; an empty string, quote or newline is meaningful. Packs are not a secret vault. Deleting a pack prevents fresh use while keeping its references identifiable.
+:::info[Enterprise]
+ENV packs are Enterprise-only; Community installations do not have them.
+:::
 
-Packs live in **Library → ENV packs**, listed for the owner selected in the Team pill (the owner column shows Personal or the Team name). There is no separate sidebar item; old `/env_packs` links redirect to Library.
+An **ENV pack** is a named Personal or Team map of plain, readable environment variables. Every value is stored as a string, preserving empty strings, quotes, and newlines. ENV packs are **not** for secrets — store sensitive credentials in the [Secret Vault](/advanced/secrets/) or Job ENV instead. Deleting a pack stops new attachments from using it while keeping existing references identifiable.
 
-## Picking packs
+Manage packs in **Library → ENV packs** (`/library/env_packs`), scoped to the active owner selected in the Team switcher (the owner column shows Personal or the Team name). Old `/env_packs` links redirect to Library.
 
-Pick packs when creating a Playground: the Playground, Template-launch and Greenfield forms each have an ENV pack picker. Each Playground card links to its ENV packs page, where users reorder, detach, target services, renew grants and see desired versus applied state.
+## Attaching ENV packs
 
-A service Spec does not carry packs, and new service Playgrounds never inherit packs from their Spec. Only a job-mode Spec keeps packs, as **ENV packs for scheduled runs** in its Triggers modal (the gear on a `/tasks` row opens it); scheduled, triggered and manual Task runs from that Spec inherit them. Attaching packs to a service Spec is rejected, and a job-mode Spec with packs cannot switch back to service mode until the packs are detached.
+Attach packs when creating a Playground: the Playground, Template-launch, and Greenfield forms each include an ENV pack picker. After creation, open the **ENV packs** link on a Playground card to reorder packs, detach them, target specific services, renew grants, and compare desired versus applied state.
 
-Attachments are ordered. Later attachments win. An attachment applies to all services unless service names are selected; an empty selected-service list is invalid. All-service attachments include future services. A missing selected service blocks fresh use.
+Service Specs and job-mode Specs handle packs differently:
 
-On creation, omitted or null attachment input attaches nothing from a service Spec and inherits a job-mode Spec's list. On updates, omitted or null preserves existing references. `[]` explicitly detaches or opts out. A supplied list replaces the list. Rerun uses the source Playground references independently of later Spec defaults. Template and Greenfield launch forms take recipient selections separately from the authored template.
+- **Service Specs** never store ENV packs, and new service Playgrounds do not inherit packs from their Spec. Attempting to attach packs to a service Spec returns `422 env_pack_spec_job_mode_required`.
+- **Job-mode Specs** store **ENV packs for scheduled runs** inside the Triggers modal (opened from the gear icon on a `/tasks` row). Scheduled, triggered, and manual Task runs created from that Spec inherit those packs. A job-mode Spec with attached packs cannot switch back to service mode until the packs are detached.
+
+### Ordering and service targeting
+
+- Attachments are ordered; when two packs define the same key, the later pack wins.
+- Leaving services unselected applies the pack to all current and future services. Selecting specific services applies the pack only to those services; an empty selected-service list is invalid, and referencing a service that does not exist blocks fresh launches.
+
+### Creation, update, and rerun semantics
+
+- **On creation:** omitting attachments (or passing `null`) attaches nothing on a service Spec and inherits the Spec's packs on a job-mode Spec.
+- **On update:** omitting attachments (or passing `null`) keeps existing attachments, passing `[]` detaches or opts out, and passing a list replaces the attachments.
+- **On rerun:** rerunning a Playground or Task keeps the source run's pack attachments rather than re-reading later Spec defaults.
+- **Template and Greenfield launches:** recipient pack selections stay separate from the authored Template.
 
 ## Grants and visibility
 
-The server records the granting person or durable Team service account after checking source access and target authority. Client grantor fields cannot authorize a reference. Reordering retains existing grants; adding, retargeting and renewing require current authority. A Team service account cannot delegate a Personal pack or another Team's pack.
+When a pack is attached to a Playground or job-mode Spec, Fibe checks that the caller has access to both the source pack and the target, then records that person (or Team service account) as the grantor. Client-supplied grantor fields are ignored.
 
-Resource managers can read the granted values in the receiving ENV view. Provenance identifies the pack, version, order, selected services and grant status. Ordinary metadata excludes immutable snapshot values. If a grantor loses access, fresh use fails until an authorized person renews or replaces the reference.
+- Reordering existing attachments keeps their grants; adding, retargeting, or renewing an attachment re-checks current permissions.
+- A Team service account cannot attach a Personal pack or another Team's pack.
+- Anyone who can manage the target Playground or Spec can read the granted values in its ENV view, along with provenance showing pack name, version, order, targeted services, and grant status.
+- If a grantor loses access to the source pack, fresh launches and explicit restarts fail until an authorized member renews or replaces the attachment.
 
 ## Runtime behavior
 
-The merge order is repository defaults, ordered packs, global overrides, shared job ENV, Spec system ENV, explicit service overrides, then computed FIBE values. Static services skip repository defaults.
+Fibe merges environment variables in this order (later entries override earlier ones):
 
-An explicit runtime operation captures a candidate before effects. Its retries reuse that candidate; only confirmed success makes it applied. Saving a pack or reference does not restart containers or copy inherited values into explicit overrides. The ENV editor retains an unchanged inherited baseline.
+1. Repository defaults (skipped for static services)
+2. Ordered ENV packs
+3. Global overrides
+4. Shared Job ENV
+5. Spec system ENV
+6. Explicit service overrides
+7. Computed Fibe values
 
-Automatic repair reuses the last applied values, including after pack deletion or grantor departure. An explicit start/restart/apply checks current grants and captures fresh values. A target that never applied packs has no candidate fallback for repair.
+An explicit start, restart, or rollout captures a snapshot of the pack values before applying changes. Retries of that operation reuse the same snapshot, and confirmed success promotes it to the applied snapshot. Editing a pack or its attachments never restarts running containers on its own and never copies inherited values into explicit overrides.
 
-## Clients and portability
+Automatic repair reuses the last applied snapshot, even if the pack was later deleted or its grantor left the workspace. An explicit start, restart, or rollout checks current grants and captures fresh values. A target that never completed an initial apply has no applied snapshot for automatic repair to reuse.
 
-Use **Library → ENV packs** (`/library/env_packs`) or the matching released `fibe env-packs` commands, when available in the installed SDK. The API exposes `/api/env_packs` and ordered attachment endpoints on Playgrounds and job-mode Specs; a non-empty attachment list on a service Spec returns 422 `env_pack_spec_job_mode_required`. Read/write/delete/manage pack scopes and target management authority are checked separately.
+## Clients, API, and portability
 
-Exports include readable definitions and selected-service references. Import creates personal copies with new IDs and grants from the authenticated importer. Exported owner or grantor fields never become authority. Missing definitions remain explicitly unavailable. Applied runtime authority is not imported.
+- Manage packs in **Library → ENV packs** (`/library/env_packs`), via the `fibe env-packs` CLI commands, or through `/api/env_packs` and the attachment endpoints on Playgrounds and job-mode Specs. Pack scopes (`read`, `write`, `delete`, `manage`) and target permissions are checked independently.
+- Data exports include readable pack definitions and service-targeting references. Imports create Personal copies with new IDs granted by the importing user; exported owner and grantor fields are never treated as authority, missing pack definitions remain explicitly marked unavailable, and applied runtime snapshots are not imported.
+
+## Related
+
+- [Library](/concepts/library/): where ENV packs are created and managed.
+- [Playgrounds](/concepts/playgrounds/): attaching and managing ENV packs per environment.
+- [Tasks](/concepts/tasks/): configuring ENV packs for scheduled and triggered runs.
+- [Secret Vault & Job ENV](/advanced/secrets/): encrypted storage for sensitive credentials.

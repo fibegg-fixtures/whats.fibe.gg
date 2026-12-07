@@ -1,35 +1,35 @@
 ---
 name: recipe-add-path-rule
-description: Use to write `fibe.gg/path_rule` Traefik path matchers (`Path`, `PathPrefix`, `PathRegexp`) when multiple services share a subdomain. Avoid forbidden matchers.
+description: Use to write `fibe.gg/path_rule` Traefik path matchers (`Path`, `PathPrefix`, `PathRegexp`) when multiple services share a subdomain while avoiding forbidden matchers.
 ---
 
 # Recipe: `fibe.gg/path_rule`
 
-`fibe.gg/path_rule` lets two or more services share a subdomain by partitioning HTTP traffic on the URL path. Common case: one service answers `/cable` and `/health`; another answers everything else.
+`fibe.gg/path_rule` lets two or more exposed services share one subdomain by splitting HTTP traffic by URL path. A common setup routes `/cable` and `/health` to a WebSocket service while sending all other traffic to the main web service.
 
 ## Allowed matchers
 
-ONLY these three Traefik matchers, in any boolean combination with `&&` and `||`:
+Use only these three Traefik path matchers, optionally combined with `&&` and `||`:
 
 - `` Path(`/exact/url`) ``
 - `` PathPrefix(`/prefix`) ``
 - `` PathRegexp(`/users/[0-9]+`) ``
 
-Schema precheck: value must contain `\b(?:Path|PathPrefix|PathRegexp)\s*\(` before the runtime parser does the stricter matcher validation.
+Schema validation checks that the value contains `\b(?:Path|PathPrefix|PathRegexp)\s*\(`, and the label parser rejects any disallowed matcher kinds.
 
 ## Forbidden matchers
 
-Fibe owns the **Host** rule, so these matchers are explicitly rejected by the runtime label parser:
+Because Fibe owns the hostname matcher, the label parser rejects these Traefik matchers:
 
 - `Host(...)`, `HostRegexp(...)`, `HostSNI(...)`, `HostSNIRegexp(...)`
 - `Headers(...)`, `HeadersRegexp(...)`
 - `Method(...)`, `Query(...)`, `ClientIP(...)`
 
-The runtime label parser rejects forbidden matchers with: `must only contain path matchers, not Host/Headers/Method/Query/ClientIP`.
+Using any of them fails validation with: `must only contain path matchers, not Host/Headers/Method/Query/ClientIP`.
 
 ## Examples
 
-### One specific path, one catch-all
+### One path-matched service and one catch-all
 
 ```yaml
 services:
@@ -48,7 +48,7 @@ services:
       fibe.gg/path_rule: PathPrefix(`/api`)
 ```
 
-`https://app.<root>/api/...` → `api` service. Everything else → `web`.
+Requests to `https://app.<root>/api/...` go to `api`; everything else goes to `web`.
 
 ### Multiple paths combined
 
@@ -62,7 +62,7 @@ services:
       fibe.gg/path_rule: Path(`/cable`) || Path(`/health`) || PathPrefix(`/ws`)
 ```
 
-This sends `/cable`, `/health`, and `/ws...` requests to the websocket service while keeping the rest of the host on the main web service.
+This routes `/cable`, `/health`, and `/ws...` to `ws` while keeping the rest of the subdomain on the main web service.
 
 ### Path regex
 
@@ -76,53 +76,50 @@ services:
       fibe.gg/path_rule: PathRegexp(`/v[0-9]+/legacy/.*`)
 ```
 
-## Backticks vs quotes in path arguments
+## Use backticks around path literals
 
-Traefik's official syntax uses backticks around the path literal: `` Path(`/foo`) ``. Single or double quotes would be ambiguous with YAML and JSON. **Always use backticks.**
+Traefik syntax requires backticks around path arguments: `` Path(`/foo`) ``. Single or double quotes are not valid Traefik rule delimiters.
 
-In YAML, the entire label value is a string, so backticks need no escaping:
+In YAML, the label value is a plain string so backticks need no escaping:
 
 ```yaml
 fibe.gg/path_rule: Path(`/cable`) || Path(`/health`)
 ```
 
-To template-interpolate inside the literal, mix in `$$var__NAME`:
+To interpolate a template variable inside the path literal, embed `$$var__NAME` as a string fragment:
 
 ```yaml
 fibe.gg/path_rule: PathPrefix(`/$$var__PATH_PREFIX`)
 ```
 
-The schema's `templatedString` rule allows variable markers anywhere in the string.
-
 ## Boolean combinations
 
 | Combination | Meaning |
 |---|---|
-| `Path(`/a`) || Path(`/b`)` | matches `/a` OR `/b` |
-| `Path(`/a`) && PathPrefix(`/sub`)` | matches `/a` AND URL begins with `/sub` (rare; `&&` of `Path()` makes little sense) |
-| `(Path(`/a`) || Path(`/b`)) && PathPrefix(`/`) | grouped: unusual but supported by Traefik |
+| `` Path(`/a`) \|\| Path(`/b`) `` | Matches `/a` OR `/b` |
+| `` Path(`/a`) && PathPrefix(`/sub`) `` | Matches `/a` AND URL starting with `/sub` (rarely needed) |
+| `` (Path(`/a`) \|\| Path(`/b`)) && PathPrefix(`/`) `` | Grouped expression supported by Traefik |
 
-In practice, `||` between `Path()` / `PathPrefix()` / `PathRegexp()` is the only combination needed.
+In practice, `||` between `Path`, `PathPrefix`, and `PathRegexp` covers almost all routing rules.
 
 ## Pattern: catch-all `web` + specific `ws`
 
-This is the most common multi-service-per-subdomain pattern:
-
 ```yaml
 services:
-  web:                                  # default route
+  web:                                  # default catch-all route
     labels:
       fibe.gg/port: 3000
       fibe.gg/visibility: external
       fibe.gg/subdomain: app
       # no path_rule
 
-  ws:                                   # specific
+  ws:                                   # specific routes
     labels:
       fibe.gg/port: 8081
       fibe.gg/visibility: external
       fibe.gg/subdomain: app
       fibe.gg/path_rule: Path(`/cable`) || Path(`/health`)
+
 x-fibe.gg:
   variables:
     SUBDOMAIN:
@@ -133,16 +130,16 @@ x-fibe.gg:
         - services.ws.labels.fibe.gg/subdomain
 ```
 
-Traefik's matchers prefer the more specific rule, so `ws` wins on `/cable` and `/health`; `web` wins elsewhere.
+Traefik prioritizes more specific rules, so `ws` handles `/cable` and `/health` while `web` serves everything else.
 
 ## Pitfalls
 
-- **No path matcher at all**: value like `Host(`foo.bar`)` is rejected. Value MUST contain `Path`, `PathPrefix`, or `PathRegexp`.
-- **Wrong quote style**: `Path('/api')` or `Path("/api")` aren't valid Traefik. Use backticks.
-- **Trailing slash mismatch**: `PathPrefix(`/api`)` matches `/api` and `/api/x`. `Path(`/api`)` matches ONLY `/api`. Choose deliberately.
-- **Trying to route by Host or Method**: Fibe owns host; the validator rejects. For method-based routing, do it in the app.
-- **Two services with same `path_rule`**: only one wins, causing flapping. Make the rules disjoint.
-- **Forgetting `fibe.gg/path_rule` is `req_exposed`**: required-when-exposed in the schema annotation, but the schema doesn't enforce it (presence-only requirement). Set it explicitly when sharing a subdomain.
+- **Missing a path matcher**: values like `` Host(`foo.bar`) `` are rejected; the rule must use `Path`, `PathPrefix`, or `PathRegexp`.
+- **Using quotes instead of backticks**: `Path('/api')` and `Path("/api")` are invalid Traefik syntax. Always use backticks.
+- **Confusing `Path` with `PathPrefix`**: `` PathPrefix(`/api`) `` matches `/api` and `/api/x`, whereas `` Path(`/api`) `` matches only `/api`.
+- **Routing by hostname, headers, or HTTP method**: Fibe owns the hostname matcher and rejects non-path matchers. Handle method or header routing inside the application.
+- **Duplicate `path_rule` on two services**: overlapping identical rules create ambiguous routing. Keep rules disjoint.
+- **Omitting `fibe.gg/path_rule` when sharing a subdomain**: `fibe.gg/path_rule` is optional on a single exposed service, so validation does not force it. Set it explicitly whenever two or more services share the same subdomain.
 
 ## Related skills
 

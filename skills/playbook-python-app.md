@@ -1,13 +1,13 @@
 ---
 name: playbook-python-app
-description: Use to convert a Python web docker-compose (FastAPI / Django / Flask) with Postgres into a Fibe template, with optional dev-mode source mount and production zero-downtime variants.
+description: Use to convert a Python web docker-compose (FastAPI, Django, or Flask) with Postgres into a Fibe template, with dev-mode source mount and production zero-downtime variants.
 ---
 
 # Playbook: Python web app
 
-FastAPI, Django, or Flask app + Postgres. Variants for dev (source mount, `--reload`) and production (built image, zero-downtime).
+Convert a FastAPI, Django, or Flask app with Postgres into a Fibe template, covering both development (live source mount with auto-reload) and production (built image with zero-downtime rollouts).
 
-## Input (typical Python compose)
+## Input (typical Python Compose file)
 
 ```yaml
 version: "3"
@@ -54,7 +54,6 @@ services:
     labels:
       fibe.gg/repo_url: https://github.com/owner/repo
       fibe.gg/branch: main
-      fibe.gg/dockerfile: Dockerfile
       fibe.gg/start_command: sh -c "pip install -r requirements.txt && uvicorn app:main --host 0.0.0.0 --reload"
       fibe.gg/port: 8000
       fibe.gg/visibility: external
@@ -110,21 +109,21 @@ x-fibe.gg:
       sensitive: true
       path: services.db.environment.POSTGRES_PASSWORD
   metadata:
-    description: "Python web app (FastAPI/Django/Flask) with Postgres, source-mount dev mode"
+    description: "Python web app (FastAPI/Django/Flask) with Postgres in source-mount dev mode"
     category: "Development"
     source_defaults: true
 ```
 
-## Framework cheatsheet (start_command)
+## Framework cheatsheet (`fibe.gg/start_command`)
 
 | Framework | Dev | Production |
 |---|---|---|
 | FastAPI / uvicorn | `uvicorn app:main --host 0.0.0.0 --reload` | `gunicorn -k uvicorn.workers.UvicornWorker -b 0.0.0.0:8000 app:main` |
-| Django (dev) | `python manage.py runserver 0.0.0.0:8000` | `gunicorn -b 0.0.0.0:8000 project.wsgi` |
-| Flask (dev) | `flask --app app run --host 0.0.0.0 --debug` | `gunicorn -b 0.0.0.0:8000 app:app` |
-| Starlette | `uvicorn app:app --host 0.0.0.0 --reload` | `gunicorn -k uvicorn.workers.UvicornWorker app:app` |
+| Django | `python manage.py runserver 0.0.0.0:8000` | `gunicorn -b 0.0.0.0:8000 project.wsgi` |
+| Flask | `flask --app app run --host 0.0.0.0 --debug` | `gunicorn -b 0.0.0.0:8000 app:app` |
+| Starlette | `uvicorn app:app --host 0.0.0.0 --reload` | `gunicorn -k uvicorn.workers.UvicornWorker -b 0.0.0.0:8000 app:app` |
 
-Django typically also needs:
+Django deployments typically also run migrations and static-asset collection before serving:
 
 ```yaml
 labels:
@@ -134,7 +133,7 @@ labels:
            gunicorn -b 0.0.0.0:8000 project.wsgi"
 ```
 
-Or split into a one-shot `setup` service (preferred: see [playbook-rails-app](playbook-rails-app.md) for the pattern).
+For multi-replica deployments, run those commands in a separate one-shot `setup` service instead (see [playbook-rails-app](playbook-rails-app.md) for that pattern).
 
 ## Production variant with zero-downtime
 
@@ -172,12 +171,12 @@ x-fibe.gg:
       default: "2"
       validation: "/^[1-9][0-9]*$/"
       path: services.app.deploy.replicas
-    # ... others ...
+    # ... other variables ...
 ```
 
-For FastAPI add `GET /healthz: 200 OK` in routes. For Django add `django-health-check` or a small view.
+Expose a fast readiness route (for example `GET /healthz` returning `200 OK` in FastAPI or a lightweight health view in Django).
 
-## With Celery worker
+## Adding a Celery worker
 
 ```yaml
 services:
@@ -195,7 +194,7 @@ services:
       redis:
         condition: service_started
     command: celery -A project worker --loglevel=info
-    # no fibe.gg/port — workers don't serve HTTP
+    # no fibe.gg/port — workers do not serve HTTP
 
   redis:
     image: redis:8-alpine
@@ -203,13 +202,15 @@ services:
       - redis_data:/data
 ```
 
+Declare `redis_data:` under top-level `volumes:` alongside `pg_data:`.
+
 ## Pitfalls
 
-- **`uvicorn --reload` without source mount**: `--reload` does nothing if there's no live source. Either source-mount or drop `--reload` for production.
-- **`pip install` on every start**: slow. Bake into Dockerfile; the dev variant can still `pip install -r requirements.txt` in `start_command` for active development.
-- **Django `ALLOWED_HOSTS`**: must include the Host subdomain. Either set `ALLOWED_HOSTS = ["*"]` for dev, or compose the env from the variable: `ALLOWED_HOSTS=$$var__SUBDOMAIN.$$root_domain`.
-- **Flask debug mode in production**: `flask --debug run` is not production-safe. Use `gunicorn`.
-- **Missing healthcheck endpoint**: zero-downtime defaults to `/up`; if the app does not serve that path, set `fibe.gg/healthcheck_path` to a real readiness endpoint such as `/healthz`.
+- **Running `uvicorn --reload` without a source mount**: `--reload` only helps when live code is mounted. Use source-mounted dev mode (`fibe.gg/production: "false"`) or drop `--reload` in production.
+- **Installing packages on every container start**: `pip install` slows down restarts. Bake dependencies into a Dockerfile for production; reserve startup installs for active dev workflows (with a cached pip volume).
+- **Django `ALLOWED_HOSTS` rejecting requests**: include the Playground domain. In dev, `ALLOWED_HOSTS = ["*"]` works; in production, compose the exact hostname from variables (`ALLOWED_HOSTS: "$$var__SUBDOMAIN.$$root_domain"`).
+- **Running Flask debug mode in production**: `flask --debug` is unsafe outside development. Serve production apps with Gunicorn.
+- **Missing healthcheck endpoint**: zero-downtime rollouts default to `/up`. If the app serves a different readiness path, set `fibe.gg/healthcheck_path` explicitly (for example `/healthz`).
 
 ## Related skills
 

@@ -7,7 +7,7 @@ image: /img/og/authoring-settings-block.png
 keywords: [x-fibe.gg, variables, metadata, source_defaults, job_mode, schedule_config, trigger_config]
 ---
 
-An optional root key on the template. Plain Docker Compose ignores it (anything beginning with `x-` is a vendor extension), so the file remains a valid Compose document for ordinary `docker compose up` testing.
+`x-fibe.gg` is an optional root key on a Fibe template. Plain Docker Compose ignores top-level `x-*` vendor extensions, so the file stays valid for local `docker compose up` runs.
 
 ## Shape
 
@@ -16,33 +16,33 @@ x-fibe.gg:
   variables: { ... }              # launch-time inputs
   metadata:
     description: "..."            # what this template launches
-    category: "..."               # a broad, discoverable category
-    source_defaults: true|false   # auto-fill repo/branch on import
-    preserve_ports: true|false    # keep raw Compose ports on Fibe; default strips
-    job_mode: true|false          # mark this as a Task template
-    schedule_config: { ... }      # cron-driven launches (Enterprise)
-    trigger_config: { ... }       # VCS-triggered launches (Enterprise)
+    category: "..."               # broad, discoverable category
+    source_defaults: true|false   # auto-fill repo/branch from source (Enterprise)
+    preserve_ports: true|false    # keep raw Compose ports; default strips them
+    job_mode: true|false          # mark this as a Task template (Enterprise)
+    schedule_config: { ... }      # scheduled Task launches (Enterprise)
+    trigger_config: { ... }       # VCS-triggered Task launches (Enterprise)
 ```
 
 :::info Where execution settings live
-Execution settings (`job_mode`, `schedule_config`, `trigger_config`) must live under `metadata`. Copies at the root of `x-fibe.gg` are accepted by the schema for compatibility but have no effect: Fibe only reads the `metadata` versions.
+Place execution settings (`job_mode`, `schedule_config`, `trigger_config`) under `x-fibe.gg.metadata`. Copies at the root of `x-fibe.gg` are tolerated by the schema for compatibility but ignored at runtime.
 :::
 
-## variables
+## `variables`
 
-A map of launch-time inputs keyed by variable name. Each entry can carry:
+A map of launch-time inputs keyed by variable name. Each entry supports:
 
-- `name`: the display label shown in the launcher (required).
-- `required`: must the launcher supply a value?
-- `default`: used when no value is provided.
-- `random`: generate a value automatically (good for first-launch passwords).
-- `validation`: pattern the value must match (slash-wrapped regex).
-- `path` or `paths`: where the value is written into the template body.
-- `secret` / `sensitive`: UI hints for the launcher.
+- `name`: display label shown in the launch form (required).
+- `required`: whether the launcher must supply a value.
+- `default`: literal fallback used when no value is supplied.
+- `random`: generate a value automatically (useful for initial database passwords and secrets).
+- `validation`: slash-wrapped regular expression the value must match.
+- `path` or `paths`: dotted YAML location(s) where the value is written.
+- `secret` / `sensitive`: hints telling the launch form to mask the value.
 
-See [Launch variables](/authoring/variables/) for the full details.
+See [Launch variables](/authoring/variables/) for full rules and precedence.
 
-## metadata
+## `metadata`
 
 ```yaml
 metadata:
@@ -52,11 +52,11 @@ metadata:
   preserve_ports: false
 ```
 
-`source_defaults: true` (Enterprise) tells Fibe: when this template is launched from a connected Repository, fill in repository URLs and branches automatically on dynamic services that don't have them.
+`source_defaults: true` (Enterprise) tells Fibe to fill in `fibe.gg/repo_url` and `fibe.gg/branch` automatically on dynamic services (those with `build`, `working_dir`, or source labels) when a source-linked Template is launched from a connected Repository.
 
-`preserve_ports: true` tells Fibe to keep raw Docker Compose `ports:` bindings in the generated Compose. Leave it unset or `false` for normal templates: local `ports:` can remain in the file, and Fibe strips them before launch so multiple Playgrounds can run on the same Host without host-port collisions. Only the boolean value `true` preserves ports; strings such as `"true"` are treated as not enabled.
+`preserve_ports: true` tells Fibe to retain raw Docker Compose `ports:` bindings in the generated Compose file. Leave it unset or `false` for normal templates so local `ports:` can stay in the file while Fibe strips them before launch to avoid host-port collisions across Playgrounds. Only the boolean `true` enables port preservation; strings such as `"true"` are ignored.
 
-## schedule_config
+## `schedule_config`
 
 :::info[Enterprise]
 Scheduled Tasks are Enterprise-only; Community installations do not have them.
@@ -69,9 +69,9 @@ schedule_config:
   host_id: 1
 ```
 
-Combined with `job_mode: true`. Cron is a standard 5-field expression. Fibe resolves `host_id` to a Host with the same owner as the Spec: a Personal Host, or a Host owned by the same Team.
+Requires `job_mode: true`, at least one service with `fibe.gg/job_watch: "true"`, and no exposed services. The `cron` field accepts standard 5-field POSIX cron expressions, macros such as `@daily`, and plain-language schedules such as `every day at 9am`, `every 5 minutes`, or `every weekday at 17:30`. Fibe resolves `host_id` to a Host owned by the same Personal or Team workspace as the Spec.
 
-## trigger_config
+## `trigger_config`
 
 :::info[Enterprise]
 Triggered Tasks are Enterprise-only; Community installations do not have them.
@@ -87,7 +87,7 @@ trigger_config:
   host_id: 1
 ```
 
-Used with `job_mode: true`. With `source_defaults: true` and a source-backed launch, the repo URL and branch can be filled in automatically.
+Requires `job_mode: true`, at least one watched service (`fibe.gg/job_watch: "true"`), and no exposed services. With `source_defaults: true` on a source-linked Template, the repository URL and branch can be supplied automatically from the source Repository.
 
 ## Example: full settings block
 
@@ -116,11 +116,11 @@ x-fibe.gg:
     preserve_ports: false
 ```
 
-If a variable path targets `services.wiki.labels.fibe.gg/subdomain`, the `wiki` service must predeclare the `fibe.gg/subdomain` label in its `labels:` block. The path editor only treats dotted label keys as a single key when that key already exists.
+Because `SUBDOMAIN` targets `services.wiki.labels.fibe.gg/subdomain`, the `wiki` service must predeclare `fibe.gg/subdomain` under `labels:`. The path editor matches a dotted label key as one key only when that key already exists.
 
 ## Related
 
-- [Launch variables](/authoring/variables/): the inside of `variables:`.
-- [Variable placement](/authoring/variable-placement/): paths under templates.
-- [Execution modes](/authoring/execution-modes/): `job_mode`, schedule, trigger settings.
+- [Launch variables](/authoring/variables/): variable options, defaults, and random generation.
+- [Variable placement](/authoring/variable-placement/): path syntax and typing rules.
+- [Execution modes](/authoring/execution-modes/): `job_mode`, schedules, and triggers.
 - Reference: [`reference-x-fibe-gg-namespace`](/reference/reference-x-fibe-gg-namespace/).

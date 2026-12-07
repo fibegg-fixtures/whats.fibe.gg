@@ -5,114 +5,107 @@ description: Use as the entry point for converting any existing docker-compose.y
 
 # Convert any docker-compose.yml into a Fibe Compose template
 
-This skill is the **master playbook**. It does not duplicate exact rules: it names the surgical skills to load for each step. Load the listed skills on demand; do not preload all of them.
+This skill is the main conversion playbook. Rather than repeating every rule, it points to the focused skill to load for each step. Load linked skills as needed.
 
-## The contract (read first)
+## The contract
 
-A Fibe template is **valid Docker Compose** plus:
+A Fibe template is valid Docker Compose plus:
 
 1. Service-level Fibe behavior expressed through `fibe.gg/*` labels under `services.<name>.labels`.
-2. Optional `x-fibe.gg` block with `variables` and `metadata`. Put job, schedule and trigger settings under `metadata` for current launch/import behavior.
-3. No other Fibe-specific top-level keys. `services:` is still required.
+2. An optional `x-fibe.gg` top-level block with `variables` and `metadata` (Enterprise job, schedule, and trigger settings go under `metadata`).
+3. Standard Compose structure (`services:` at the root; Docker Compose ignores `x-fibe.gg`, so the file stays runnable locally).
 
-Validation runs in three stages: schema is a first pass, runtime owns final compile. Load [reference-validation-pipeline](reference-validation-pipeline.md) to see what each stage catches.
+Validation runs in layers: JSON Schema checks shape first, followed by label semantics, template variables, compilation, and runtime checks. Load [reference-validation-pipeline](reference-validation-pipeline.md) to see what each stage catches.
 
 ## High-level decision tree
 
 ```
-input: a docker-compose.yml + intent (one of)
-  ├─ HTTP service(s)                     → "long-running web template"
-  ├─ background workers + DB only        → "long-running app template"
-  ├─ one-shot task that exits            → "job-mode template" (Task)
-  ├─ cron-style recurring                → "job-mode + schedule_config"
-  └─ git push / PR triggered             → "job-mode + metadata.trigger_config"
+input: a docker-compose.yml + intent
+  ├─ HTTP service(s)                     → long-running web template
+  ├─ background workers + DB only        → long-running app template
+  ├─ one-shot job that exits (Enterprise)→ job-mode template (Task)
+  ├─ recurring schedule (Enterprise)     → job-mode + metadata.schedule_config
+  └─ git push / PR trigger (Enterprise)  → job-mode + metadata.trigger_config
 ```
 
-→ Load [decide-job-mode](decide-job-mode.md) if uncertain which one.
+Load [decide-job-mode](decide-job-mode.md) when choosing between long-running and Task modes.
 
 ## Conversion steps
 
-Do them in this order. Each step links to one or more surgical skills.
+Work through these steps in order.
 
 ### Step 1: Classify every service
 
-For each service, decide *static* (use a prebuilt `image`) or *dynamic* (Fibe clones/builds from a Git repo, can be source-mounted).
+For each service, decide whether it is **static** (prebuilt `image:`) or **dynamic** (source-backed from a Git Repository via `fibe.gg/repo_url`).
 
-→ Load [decide-static-vs-dynamic](decide-static-vs-dynamic.md).
+Load [decide-static-vs-dynamic](decide-static-vs-dynamic.md).
 
-The signal is the `fibe.gg/repo_url` label. A Compose `build:` block **requires** `fibe.gg/repo_url`, and every service carrying that label requires an explicit absolute `working_dir`. An ordinary image service may use `working_dir` without becoming repository-backed.
+A Compose `build:` block requires `fibe.gg/repo_url`. For source mounting, Fibe resolves `fibe.gg/source_mount`, then Compose `working_dir`, then `/app`. Setting an explicit absolute `working_dir` is recommended so local Compose and Fibe mount to the same path without masking image-installed files; `working_dir` alone does not make a service dynamic.
 
-Important distinction: real app services that should build/run locally usually keep a `build:` section. Source-only helper services that exist only to make a repository available through `working_dir` should normally use a tiny runner `image` and omit `build:` so they do not become build-workflow services.
+App services that build from source usually keep `build:` alongside `fibe.gg/repo_url`. Source-only helper services that exist only to mount a Repository should use a small runner `image:` and omit `build:` so they do not trigger an image build.
 
 ### Step 2: Resolve `build:` into Fibe labels
 
-If the service has a `build:` block, it is a dynamic service. Add `fibe.gg/repo_url`, an absolute service-level `working_dir`, and any optional `fibe.gg/dockerfile`, `fibe.gg/branch`, `fibe.gg/build_target`, or `fibe.gg/build_args` labels.
+For each dynamic service, add `fibe.gg/repo_url` (a GitHub HTTPS URL or configured Gitea host URL), an explicit absolute `working_dir`, and optional labels such as `fibe.gg/dockerfile`, `fibe.gg/branch`, `fibe.gg/create_branch`, `fibe.gg/base_branch`, `fibe.gg/build_target`, or `fibe.gg/build_args`.
 
-→ Load [recipe-build-to-repo-url](recipe-build-to-repo-url.md) and [recipe-build-args-and-target](recipe-build-args-and-target.md).
+Load [recipe-build-to-repo-url](recipe-build-to-repo-url.md) and [recipe-build-args-and-target](recipe-build-args-and-target.md).
 
 ### Step 3: Route HTTP with `fibe.gg/port`
 
-User-facing HTTP is **always** `fibe.gg/port`. Compose `ports:` may remain for local `docker compose up`, but Fibe strips raw host bindings by default and does not use them for public traffic. Traefik routing comes from the label.
+User-facing HTTP routing always uses `fibe.gg/port`. Raw Compose `ports:` may remain for local `docker compose up`, but Fibe strips host port bindings by default (with a warning) and does not use them for public routing.
 
-→ Load [recipe-ports-to-expose](recipe-ports-to-expose.md).
+Load [recipe-ports-to-expose](recipe-ports-to-expose.md).
 
-Then choose how the public URL is shaped:
-- subdomain only: [recipe-add-subdomain](recipe-add-subdomain.md)
-- path prefix on the same host: [recipe-add-path-rule](recipe-add-path-rule.md)
-- internal-only auth-protected: [decide-exposure-strategy](decide-exposure-strategy.md)
+Then shape the public URL:
+- Subdomain override: [recipe-add-subdomain](recipe-add-subdomain.md)
+- Path prefix sharing a subdomain: [recipe-add-path-rule](recipe-add-path-rule.md)
+- External vs Basic-Auth internal routing: [decide-exposure-strategy](decide-exposure-strategy.md)
 
-### Step 4: Strip Compose keys that Fibe forbids or owns
+### Step 4: Clean up incompatible Compose keys
 
-Remove `container_name` and `hostname:` lines (compiler strips `hostname:` automatically; `container_name` is surfaced as an error when combined with `fibe.gg/zerodowntime`). Keep everything else (`depends_on`, `volumes`, `environment`, `healthcheck`, `networks`, `restart`): pass-through.
+Remove `container_name:` (required when using `fibe.gg/zerodowntime: "true"` and good practice everywhere) and avoid relying on `hostname:` (the compiler strips `hostname:` lines automatically). Standard Compose fields (`depends_on`, `volumes`, `environment`, `healthcheck`, `networks`, `restart`) pass through. Relative host bind mounts under the Playground directory are pre-created automatically, and named volumes preserve user labels, driver options, and external volume references.
 
-For `ports:`, prefer either leaving local-only bindings in place or deleting them for cleanliness. Do **not** set `x-fibe.gg.metadata.preserve_ports: true` unless the template really needs raw Docker host bindings on Fibe; only that explicit opt-in preserves ports and re-enables host-port conflict checks.
+Leave `x-fibe.gg.metadata.preserve_ports` unset or `false` unless raw Docker host port bindings are genuinely needed; enabling `preserve_ports: true` re-enables host-port conflict checks and forbids `fibe.gg/zerodowntime: "true"` on any service with `ports:`.
 
-→ Load [recipe-strip-incompatible-keys](recipe-strip-incompatible-keys.md). Adjust supporting bits: [recipe-named-volumes](recipe-named-volumes.md) for persistence volumes, [recipe-depends-on](recipe-depends-on.md) for startup ordering, [recipe-anchors-and-aliases](recipe-anchors-and-aliases.md) for shared config blocks, [recipe-configs-block](recipe-configs-block.md) for inline config files.
+Load [recipe-strip-incompatible-keys](recipe-strip-incompatible-keys.md). Supporting recipes: [recipe-named-volumes](recipe-named-volumes.md), [recipe-depends-on](recipe-depends-on.md), [recipe-anchors-and-aliases](recipe-anchors-and-aliases.md), [recipe-configs-block](recipe-configs-block.md).
 
 ### Step 5: Decide zero-downtime
 
-For exposed HTTP services that can scale horizontally and respond to a health endpoint, enable rolling updates.
+For stateless exposed HTTP services that can run multiple replicas behind a readiness endpoint, enable rolling updates with `fibe.gg/zerodowntime: "true"`.
 
-→ Load [decide-zero-downtime](decide-zero-downtime.md) and [recipe-zero-downtime-healthcheck](recipe-zero-downtime-healthcheck.md).
+Load [decide-zero-downtime](decide-zero-downtime.md) and [recipe-zero-downtime-healthcheck](recipe-zero-downtime-healthcheck.md).
 
 ### Step 6: Extract launch-time variables
 
-Anything the Spec form should set (subdomain, image tag, replica counts, credentials defaults) becomes a `x-fibe.gg.variables.<NAME>` entry. Two interpolation idioms:
-- whole-node value: `path:` / `paths:` (primary route; preserves local Compose placeholders) → [recipe-whole-node-paths](recipe-whole-node-paths.md)
-- inline-string fragment: `$$var__NAME` inside a larger Compose string (last resort only) → [recipe-inline-variables](recipe-inline-variables.md)
+Move launch-time choices (subdomain, image tag, replica count, generated passwords) into `x-fibe.gg.variables.<NAME>`:
+- **Whole-node values** (primary pattern; preserves local Compose placeholders): `path:` / `paths:` → [recipe-whole-node-paths](recipe-whole-node-paths.md)
+- **Inline string fragments** (only when embedding inside a larger string): `$$var__NAME` → [recipe-inline-variables](recipe-inline-variables.md)
 
-Sources of variables to extract:
-- `${ENV_VAR}` references already in the input compose → [recipe-extract-env-variables](recipe-extract-env-variables.md)
-- Anything that should differ between launches: hostname, port, replicas, branch, secrets.
+Extract existing `${ENV_VAR}` placeholders with [recipe-extract-env-variables](recipe-extract-env-variables.md). For generated passwords, Vault Secrets, Job ENV, and ENV packs, load [recipe-random-and-secrets](recipe-random-and-secrets.md) and [decide-secrets-and-randoms](decide-secrets-and-randoms.md).
 
-Generated/secret values:
-→ Load [recipe-random-and-secrets](recipe-random-and-secrets.md) and [decide-secrets-and-randoms](decide-secrets-and-randoms.md).
+### Step 7: Apply execution mode
 
-### Step 7: Decide and apply execution mode
-
-If long-running HTTP → done. Otherwise:
-- one-shot job → [mode-job-task](mode-job-task.md)
-- recurring cron → [mode-schedule-cron](mode-schedule-cron.md)
-- on git push/PR → [mode-trigger-vcs](mode-trigger-vcs.md)
+Long-running services need no extra mode block. For Enterprise Tasks:
+- One-shot Task → [mode-job-task](mode-job-task.md)
+- Recurring schedule (cron or plain language) → [mode-schedule-cron](mode-schedule-cron.md)
+- Git push or pull-request trigger → [mode-trigger-vcs](mode-trigger-vcs.md)
 
 ### Step 8: Add metadata
 
-`x-fibe.gg.metadata.description` and `x-fibe.gg.metadata.category` are required for publishable templates. `source_defaults: true` is useful for triggered/source-backed templates; runtime will fill `trigger_config.repo_url`/`branch` from the source Repository when set.
+Set `x-fibe.gg.metadata.description` and `x-fibe.gg.metadata.category` for publishable Templates. Set `source_defaults: true` on source-backed Templates so Fibe fills `repo_url` and `branch` from the source Repository on import.
 
-→ Load [recipe-add-metadata](recipe-add-metadata.md) for the field details, [reference-x-fibe-gg-namespace](reference-x-fibe-gg-namespace.md) for full namespace shape.
+Load [recipe-add-metadata](recipe-add-metadata.md) and [reference-x-fibe-gg-namespace](reference-x-fibe-gg-namespace.md).
 
 ### Step 9: Validate
 
-1. YAML parses.
-2. Root has `services:`.
-3. JSON Schema passes: no unknown `fibe.gg/*` labels, all values match label regexes, variable names match `^[A-Za-z0-9_]+$`, paths match `^[A-Za-z0-9_./\[\]-]+$`.
-4. Runtime API (`fibe_schema(resource: "compose", operation: "validate", payload: {...})`) passes: declared-vs-referenced variables match, defaults are literal, path bindings target existing service roots, whole-node inline warnings are reviewed, and repository/host/repo URLs are resolvable.
+1. Confirm valid YAML with a `services:` mapping at the root.
+2. Run `fibe_schema(resource: "compose", operation: "validate", payload: {"compose_yaml": "..."})` to verify the JSON Schema, `fibe.gg/*` labels, template variables, path roots, and managed-env warnings.
+3. For Enterprise Tasks, pass `"target_type": "task"` and `"job_mode": true` to validate Task rules (`fibe.gg/job_watch: "true"` required and no exposed services).
+4. Preview compilation or test-launch on a disposable Host.
 
-→ Load [reference-validation-pipeline](reference-validation-pipeline.md), then [templates-publish-checklist](templates-publish-checklist.md) if publishing.
+Load [reference-validation-pipeline](reference-validation-pipeline.md), then [templates-publish-checklist](templates-publish-checklist.md) before publishing.
 
 ## Minimum viable conversion
-
-The smallest valid Fibe template is:
 
 ```yaml
 services:
@@ -123,47 +116,47 @@ services:
       fibe.gg/visibility: external
 ```
 
-That gives the service a public HTTP route under the Host root domain at subdomain `web` (the default: service name). Add `fibe.gg/subdomain` to override.
+This routes public HTTPS traffic to `web.<host-root-domain>`. Add `fibe.gg/subdomain` to override the default service-name subdomain.
 
-## "Just give me the labels I need" cheatsheet
+## Quick label cheatsheet
 
-| Intent | Add these labels |
-|---|---|
-| Public HTTP from prebuilt image | `fibe.gg/port: PORT`<br />`fibe.gg/visibility: external` |
-| Internal-only (basic auth) HTTP | `fibe.gg/port: PORT`<br />`fibe.gg/visibility: internal` |
-| Build from the repo | `fibe.gg/repo_url`, optional `fibe.gg/dockerfile`, `fibe.gg/branch` |
+| Intent | Labels / fields |
+| --- | --- |
+| Public HTTP from prebuilt image | `fibe.gg/port: PORT`, `fibe.gg/visibility: external` |
+| Basic-Auth protected HTTP | `fibe.gg/port: PORT`, `fibe.gg/visibility: internal` |
+| Build from a Git Repository | `fibe.gg/repo_url`, optional `fibe.gg/dockerfile`, `fibe.gg/branch`, `fibe.gg/create_branch`, `fibe.gg/base_branch` |
 | Live-edit dev mode | `fibe.gg/repo_url`, `working_dir: /app`, `fibe.gg/start_command`, `fibe.gg/production: "false"` |
-| Zero-downtime rollouts | `fibe.gg/zerodowntime: "true"` on an exposed HTTP service, with optional `fibe.gg/healthcheck_*` overrides when defaults do not match the app; forbids `container_name` and forbids raw `ports:` only when `preserve_ports: true` |
-| One-shot job that defines success | `fibe.gg/job_watch: "true"` on the watched service + `x-fibe.gg.metadata.job_mode: true` |
-| Pick subdomain at launch | `fibe.gg/subdomain: demo` placeholder + `x-fibe.gg.variables.SUBDOMAIN.path: services.web.labels.fibe.gg/subdomain` |
-| Pick image tag at launch | `image: ghcr.io/owner/repo:$$var__TAG` + variable declared |
+| Zero-downtime rollouts | `fibe.gg/zerodowntime: "true"` on an exposed HTTP service, with optional `fibe.gg/healthcheck_*` overrides; forbids `container_name:` (and forbids `ports:` if `preserve_ports: true`) |
+| One-shot Task (Enterprise) | `fibe.gg/job_watch: "true"` on watched service(s) + `x-fibe.gg.metadata.job_mode: true`, no exposed services |
+| Parameterize subdomain at launch | `fibe.gg/subdomain: demo` placeholder + `x-fibe.gg.variables.SUBDOMAIN.path: services.web.labels.fibe.gg/subdomain` |
+| Parameterize image tag at launch | `image: ghcr.io/owner/repo:$$var__TAG` + declared `TAG` variable |
 
-→ For exact value rules of any label above, load [reference-fibe-labels](reference-fibe-labels.md).
+Load [reference-fibe-labels](reference-fibe-labels.md) for exact value rules.
 
 ## Worked examples
 
-If the input compose matches one of these shapes, jump straight to the matching playbook: it shows the input/output diff and explains every line:
+Jump directly to a matching playbook for full before-and-after Compose conversions:
 
 | Input shape | Playbook |
-|---|---|
+| --- | --- |
 | Wiki.js (Node app + Postgres) | [playbook-wikijs](playbook-wikijs.md) |
 | nginx serving static HTML | [playbook-nginx-static](playbook-nginx-static.md) |
-| Ruby on Rails + Postgres + Redis + jobs + websocket | [playbook-rails-app](playbook-rails-app.md) |
+| Ruby on Rails + Postgres + Redis + jobs + WebSocket | [playbook-rails-app](playbook-rails-app.md) |
 | Node app with hot-reload dev server | [playbook-nodejs-dev](playbook-nodejs-dev.md) |
 | Python web (FastAPI/Django/Flask) | [playbook-python-app](playbook-python-app.md) |
 | WordPress + MariaDB | [playbook-wordpress](playbook-wordpress.md) |
 | Generic web app + Postgres | [playbook-postgres-app](playbook-postgres-app.md) |
 | Many services sharing config | [playbook-multi-service](playbook-multi-service.md) |
-| Scheduled cron job | [playbook-cron-scheduled](playbook-cron-scheduled.md) |
-| Test runner on every push | [playbook-test-runner](playbook-test-runner.md) |
+| Scheduled cron Task (Enterprise) | [playbook-cron-scheduled](playbook-cron-scheduled.md) |
+| VCS-triggered test runner (Enterprise) | [playbook-test-runner](playbook-test-runner.md) |
 
 ## After conversion
 
-- Run `fibe_schema(resource: "compose", operation: "validate", payload: {"compose_yaml": "..."})` from MCP. Always validate authored YAML this way: never infer labels from old playgrounds or remembered examples; unknown `fibe.gg/*` labels fail.
-- Then `fibe_launch` for a test launch, or `fibe_resource_mutate(resource: "spec", operation: "create", ...)` to import.
-- Watch for errors against [common-errors-and-fixes](common-errors-and-fixes.md).
+- Validate authored YAML with `fibe_schema(resource: "compose", operation: "validate", payload: {"compose_yaml": "..."})` rather than guessing labels from older Specs.
+- Deploy to a test Host with `fibe_launch`, or create a Spec with `fibe_resource_mutate(resource: "spec", operation: "create", ...)`.
+- Look up errors in [common-errors-and-fixes](common-errors-and-fixes.md).
 
-## What this skill is NOT
+## Scope
 
-- It is not a YAML linter: use schema/runtime validation.
-- It does not cover deploy/operate concerns after a Playground is already running; use the appropriate runtime tool or environment guide for that stage.
+- This skill guides Compose authoring and conversion; use schema and API validation to lint YAML.
+- For post-deploy runtime operations on a running Playground, use the Playground lifecycle and diagnostic tools (`fibe_playgrounds_action`, `fibe_playgrounds_debug`, `fibe_playgrounds_logs`).

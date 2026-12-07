@@ -1,61 +1,66 @@
 ---
 name: fibe-product-map
-description: Use to understand Fibe's self-hosted product model, core resources, and the path from a Repository to a running Playground.
+description: Use to understand Fibe's self-hosted product model, Community and Enterprise editions, core resources, and the path from a Repository to a running Playground.
 ---
 
 # Fibe product map
 
-Fibe is a self-hosted application for running containerized environments on Hosts the operator configures. The Native application combines a Rust API backed by SQLite with a React interface. A Host is the machine and Docker environment where Fibe runs work.
+Fibe is a self-hosted platform for running Docker Compose environments and AI coding Agents on Hosts the operator controls.
+
+- **Community** runs as a single application image backed by SQLite and built-in local storage for a Personal workspace.
+- **Enterprise** runs on PostgreSQL, Redis, and S3-compatible object storage (bundled SeaweedFS or external S3) with separate API and worker roles, adding Teams, Tasks, Library, Bazaar, Agent Defaults, Secret Vault, Job ENV, Webhooks, Quotas, and Audit Logs.
+
+A Host is the Docker-capable machine where Fibe runs workloads — either a remote Linux machine reached over SSH (manual setup or guided Autoconnect) or "This server" (the installation server itself).
 
 ## Mental model
 
 ```
-Team or personal workspace
-  owns Hosts, Repositories, Specs, Agents, and Library records
+Personal workspace (Community & Enterprise) or Team (Enterprise)
+  owns Hosts, Repositories, Specs, Agents, and (Enterprise) Library records
 
-Repository + Compose definition + launch choices
+Repository + Compose definition + launch settings
   becomes a Spec
     starts a long-running Playground
 
-Repository + Task configuration
+Job-mode Spec + Task trigger, schedule, or VCS event (Enterprise)
   starts a Task run
 
 Agent
-  works with a user in a Playground or its own conversation
+  runs on its own Host runtime and communicates through Bridge conversations
 ```
 
-The selected owner scopes the resources and access. A Team is a shared owner; personal resources remain personal. A Repository holds connected source and can be used as input to a Spec. A Spec records the configured environment. A Playground is a long-running instance of that configuration. A Task is a bounded run intended to finish.
+The selected workspace scopes resources and permissions. In Enterprise, a Team is a shared workspace (created by installation administrators), while personal resources stay private to their owner. A Repository connects source code for a Spec. A Spec records the Compose definition and launch settings. A Playground is a long-running instance of a Spec on a Host. A Task (Enterprise) is a finite run that exits when its work finishes.
 
 ## Core resources
 
-| Resource | Meaning |
-| --- | --- |
-| Host | A Docker-capable machine configured for Fibe to run Playgrounds and Tasks. |
-| Repository | A connected source repository used to supply Compose files, application code, or other build inputs. |
-| Spec | A configured environment definition that can be inspected and used to start a Playground or Task. |
-| Playground | A long-running environment on a Host, with service state, logs, and any configured routes. |
-| Task | A run intended to complete, such as a test or scheduled operation. |
-| Team | A shared resource owner for members of the same workspace. |
-| Agent | An assistant configuration that can participate in work associated with a Playground or conversation. |
-| Library | A place for reusable Fibe records and configuration used by the workspace. |
-| Audit Logs | Read-only records of supported actions and changes. |
+| Resource | Edition | Meaning |
+| --- | --- | --- |
+| Host | Community & Enterprise | A Docker-capable machine (remote SSH or "This server") where Fibe runs Playgrounds, Agents, and Tasks. |
+| Repository | Community & Enterprise | A connected Git repository (GitHub in both editions; managed Gitea and mirroring in Enterprise) supplying Compose files, code, or build inputs. |
+| Spec | Community & Enterprise | A saved Compose environment definition and launch configuration used to start a Playground or Task. |
+| Playground | Community & Enterprise | A long-running environment deployed from a Spec on a Host, with service status, logs, and configured HTTPS routes. |
+| Agent | Community & Enterprise | An AI coding assistant running on its own Host runtime and driven from Bridge conversations, the iPhone/Mac app, CLI, or MCP. |
+| Task | Enterprise | A finite job-mode run for tests, migrations, backups, or scheduled and VCS-triggered automation. |
+| Team | Enterprise | A shared workspace owned and accessed by invited members; installation administrators create Teams. |
+| Library | Enterprise | Reusable workspace assets: Templates, Agent Presets, ENV packs, Artefacts, Mutters, Feedbacks, Conversations, and Memories. |
+| Audit Logs | Enterprise | Read-only history of actions and configuration changes across the workspace or installation. |
 
 ## Typical workflow
 
-1. Configure a Host that Fibe can reach and use.
-2. Connect a Repository or provide a Compose definition.
-3. Create or update a Spec from that source and its launch settings.
-4. Start a Playground for work that should remain available, or start a Task for work that should finish.
-5. Inspect the resulting resource, its services, logs, and status; update the Spec and apply changes through the available resource actions.
-6. Use an Agent where an assistant workflow is useful, and use Audit Logs to review recorded changes.
+1. Connect a Host via remote SSH, guided Autoconnect, or "This server" self-host.
+2. Connect a Repository or author a Docker Compose definition directly.
+3. Create a Spec from that Compose file and its launch settings.
+4. Deploy a Playground for long-running services, or trigger a Task (Enterprise) for finite work.
+5. Inspect status, service readiness, logs, and read-only debug diagnostics; update the Spec and roll out changes when ready.
+6. Run an Agent in Bridge for coding and operational tasks, and review Audit Logs (Enterprise) to track changes.
 
 ## Compose and service routing
 
-Fibe Specs use Compose-based service definitions with Fibe configuration layered onto the Compose document. Consult the current [Fibe Compose schema](https://whats.fibe.gg/reference/json-schema/) and [label reference](reference-fibe-labels.md) for supported fields. Keep service-to-service traffic on the Compose network. Configure user-facing routes with the supported Fibe labels rather than relying on host port bindings.
+Fibe Specs extend standard Docker Compose with `fibe.gg/*` service labels and an optional `x-fibe.gg` block. Consult the [Fibe Compose schema](https://whats.fibe.gg/reference/json-schema/) and [label reference](reference-fibe-labels.md) for all valid fields. Keep service-to-service traffic on the Compose network and configure HTTP ingress with `fibe.gg/port` and `fibe.gg/visibility` rather than host port bindings.
 
 ## Related skills
 
 - [glossary](glossary.md) for concise definitions.
-- [fibe-feature-surface](fibe-feature-surface.md) for the main feature areas.
+- [fibe-feature-surface](fibe-feature-surface.md) for choosing the right feature area.
 - [fibe-resource-lifecycles](fibe-resource-lifecycles.md) for resource transitions.
 - [convert-compose-to-fibe](convert-compose-to-fibe.md) for Compose authoring.

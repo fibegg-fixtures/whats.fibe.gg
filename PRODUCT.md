@@ -21,25 +21,25 @@ user guide in two sections, Community (everything both editions share) and Enter
 
 ## Positioning
 
-Fibe is a self-hosted workshop: a Docker Compose file becomes long-running Playgrounds on Hosts its users own, with
-AI Agents working beside them, driven from the web app, phones, a CLI, a Go SDK or MCP.
+Fibe is a self-hosted platform for running Docker Compose applications as long-running Playgrounds on Hosts operators
+control, alongside AI coding Agents, driven from the web app, iPhone, Mac, a CLI, a Go SDK or MCP.
 
 ## Capabilities and Constraints
 
-- Community: SQLite, one application image, Personal workspace, Hosts, Repositories, Specs, Fibe Templates,
-  Playgrounds, Agents, SDK, CLI and MCP.
-- Enterprise: everything in Community on PostgreSQL, Redis and S3, plus Teams, Library, Bazaar, Tasks with schedules
-  and triggers, ENV packs, Secret Vault, webhooks and Audit Logs.
+- Community: SQLite and built-in local storage, one application image, single-account Personal workspace, Hosts (remote
+  SSH or this server), Repositories, Specs, Fibe Templates, Playgrounds, Agents, automatic updates, SDK, CLI and MCP.
+- Enterprise: everything in Community on PostgreSQL, Redis and S3, plus Teams, Library, Bazaar, Agent Presets, Agent
+  Defaults, Tasks with schedules and triggers, ENV packs, Secret Vault, webhooks, quotas and Audit Logs.
 - Ecosystem: Fibe Hosts and Fibe Agents apps (TestFlight beta), fibe CLI and Go SDK, fibe-agent, fibe-oauth;
   Android, Windows and Linux apps are announced as coming soon.
-- fibe.gg is in closed beta; access opens in waves (newsletter or beta@fibe.gg). No pricing is set.
+- Hosted fibe.gg is in closed beta; access opens in waves (newsletter or beta@fibe.gg). No pricing is set.
 - Docusaurus 3 site, English only, deployed to GitHub Pages on every push to `main`.
 
 ## Brand Commitments
 
 - Product terms: Host, Spec, Repository, Team, Task, Agent, Library, Audit Logs, Playground.
 - All copy is third person: no "you", "your" or "we"; instructions stay imperative.
-- The FIBE mark: a white tilde-and-slash glyph on a near-black rounded square (`static/img/fibe.svg`).
+- The Fibe mark: a white tilde-and-slash glyph on a near-black rounded square (`static/img/fibe.svg`).
 - The footer keeps its Ukraine support note, social links and legal links.
 
 ## Evidence on Hand

@@ -1,50 +1,45 @@
 ---
 name: reference-runtime-implied-semantics
-description: Use for the behavior Fibe infers from Compose YAML/labels at runtime (forced lifecycle fields, hidden constraints, stripped keys, and required co-conditions).
+description: Use for the behavior Fibe infers from Compose YAML and labels at runtime (forced lifecycle fields, hidden constraints, stripped keys, variable precedence, and required co-conditions).
 ---
 
 # Reference: template signals that imply runtime behavior
 
-These behaviors are not full "syntax rules"; they are **platform inferences** derived from how the template is interpreted. They are stable in behavior even though they are not all visible as schema fields.
+Beyond JSON Schema syntax checks, Fibe infers runtime behavior from specific labels and Compose blocks. Review this checklist whenever lifecycle, routing, scaling, or source-backed blocks change.
 
-Use this as a preflight checklist whenever lifecycle, routing, scaling, or source-backed blocks change.
+## Job-mode Tasks (Enterprise)
 
-## One-off setup services (migrations/tests/maintenance)
+When a template declares `x-fibe.gg.metadata.job_mode: true`:
 
-When a template runs as a job (`x-fibe.gg.metadata.job_mode: true` and at least one `fibe.gg/job_watch: "true"` service), Fibe treats the run as one-shot and applies runtime overrides:
-
-- `restart: "no"` on every service
-- `deploy.replicas: 1` on every service
-- completion when all watched services exit `0`
-- teardown of all services once watched services finish
-
-If a setup service runs under a long-running command (`sleep`, dev server, watch mode), the job will never finish.
+- Validation requires at least one service with `fibe.gg/job_watch: "true"` and rejects any service with HTTP exposure (`fibe.gg/port`).
+- Fibe forces `restart: "no"` and `deploy.replicas: 1` on every service.
+- Any leftover routing labels are stripped before launch.
+- The Task completes when all watched services exit `0`, fails if any watched service exits non-zero, and tears down all services afterward.
+- Stateful Tasks (`persist_volumes: true`) queue overlapping runs one at a time; stateless Tasks (`persist_volumes: false`) may run concurrently.
 
 ```yaml
 services:
   migrate:
     image: myapp:latest
     command: bin/rails db:migrate
+    restart: "no"
     labels:
-      fibe.gg/job_watch: "true"   # watched service
-      fibe.gg/production: "false"
+      fibe.gg/job_watch: "true"
 
 x-fibe.gg:
   metadata:
     job_mode: true
 ```
 
-Keep `restart: "no"` on setup services for clarity, even if Fibe would force it in job mode anyway.
+Watched services must exit when finished; a long-running command or dev server prevents completion.
 
-## Zero-downtime service implies extra shape restrictions
+## Zero-downtime rollouts
 
-`fibe.gg/zerodowntime: "true"` is a strong signal:
+Setting `fibe.gg/zerodowntime: "true"` enforces extra constraints:
 
-- service must be exposed: `fibe.gg/port` required
-- `container_name:` must be absent
-- Compose `ports:` must be absent only when `x-fibe.gg.metadata.preserve_ports: true` is set
-
-Rolling updates with ports/explicit names create conflicts in replicas and are rejected.
+- `fibe.gg/port` is required on the service.
+- `container_name:` is rejected (fixed names prevent running multiple replicas).
+- Compose `ports:` is rejected when `x-fibe.gg.metadata.preserve_ports: true` is set (without `preserve_ports: true`, raw `ports:` are stripped automatically).
 
 ```yaml
 services:
@@ -63,44 +58,35 @@ services:
       fibe.gg/healthcheck_start_period: 30s
 ```
 
-## Dynamic source/build mode is inferred and validated
+## Dynamic source and build inference
 
-Compose `build:` requires `fibe.gg/repo_url`. A repository-backed service in
-turn requires an absolute Compose `working_dir`, which is both the container's
-working directory and Core's source-bind target. `working_dir` without a
-repository label remains ordinary Compose.
-
-Conversely, a `fibe.gg/repo_url` (or bare `repo_url`) label marks a service as dynamic even when it specifies an `image:` and has no `build:` context. It must still define `working_dir`.
+- Compose `build:` requires `fibe.gg/repo_url`.
+- `fibe.gg/source_mount` requires `fibe.gg/repo_url`.
+- `fibe.gg/create_branch: "true"` requires `fibe.gg/repo_url`, valid `fibe.gg/branch` and `fibe.gg/base_branch`, and `branch != base_branch`.
+- Any service carrying `fibe.gg/repo_url` is classified as **dynamic** even when it names an `image:` and omits `build:`.
+- For development source mounts (`fibe.gg/production: "false"`), Fibe resolves the mount target in order: `fibe.gg/source_mount` → Compose `working_dir` → `/app`. Setting an explicit absolute `working_dir` is recommended so local Compose and Fibe agree on the directory without masking image-installed files. `working_dir` alone does not make a service dynamic.
 
 ```yaml
 services:
   web:
     build: .
-    labels:
-    # invalid: needs fibe.gg/repo_url
+    # Invalid until fibe.gg/repo_url is added under labels:
 ```
 
-## Runtime-owned / stripped semantics
+## Keys stripped automatically at compile time
 
-- `hostname:` lines are removed from compiled output. Add them for local only if useful, but they will not survive runtime generation.
-- Service-level `ports:` lines are removed from compiled output by default. Add them for local `docker compose up` if useful; they survive only when `x-fibe.gg.metadata.preserve_ports: true`.
-- In job-mode templates, the routing labels (`fibe.gg/port`, `fibe.gg/visibility`, `fibe.gg/subdomain`) and any `traefik.*` labels are removed from the generated compose; other labels pass through unchanged.
-- Unknown `fibe.gg/*` keys fail early as hard errors.
+- **`hostname:`**: stripped from compiled YAML. Use Compose service names for internal DNS and `fibe.gg/subdomain` for public URLs.
+- **Service-level `ports:`**: stripped by default (with a warning) so local Compose bindings do not collide across Playgrounds. Only `x-fibe.gg.metadata.preserve_ports: true` (exact boolean `true`) keeps raw host bindings.
+- **Job-mode routing labels**: stripped on Task runs (`fibe.gg/port`, `fibe.gg/visibility`, `fibe.gg/subdomain`, and `traefik.*`).
+- **Unknown `fibe.gg/*` labels**: rejected as hard errors.
 
-## Path-rule and label constraints that affect behavior
+## Path-rule restrictions
 
-`fibe.gg/path_rule` is allowed, but host-level matcher families are blocked because routing host is controlled by Fibe:
+`fibe.gg/path_rule` accepts only path matchers (`Path`, `PathPrefix`, `PathRegexp`) and rejects matchers that control host or request routing (`Host`, `HostRegexp`, `HostSNI`, `HostSNIRegexp`, `Headers`, `HeadersRegexp`, `Method`, `Query`, `ClientIP`), because Fibe owns hostname routing.
 
-- Allowed: `Path`, `PathPrefix`, `PathRegexp`
-- Forbidden as primary constructs inside a path rule: `Host`, `HostRegexp`, `HostSNI`, `HostSNIRegexp`, `Headers`, `HeadersRegexp`, `Method`, `Query`, `ClientIP`
+## Boolean labels
 
-This prevents routes from bypassing the Host root-domain routing.
-
-## Boolean labels and implicit conversion
-
-Runtime boolean checks for these labels only treat exact logical values (`true`/`false`, including string form and equivalent YAML booleans) as expected. Use quoted `"true"`/`"false"` to avoid YAML ambiguity.
-
-Good:
+Boolean `fibe.gg/*` labels accept only `true` or `false` (string or YAML boolean). Avoid `yes`/`no`/`on`/`off`/`1`/`0`, and quote string values for clarity:
 
 ```yaml
 labels:
@@ -108,27 +94,24 @@ labels:
   fibe.gg/zerodowntime: "true"
 ```
 
-Avoid `yes/no` and integer-style booleans.
+## Fibe-managed environment variables
 
-## Variable binding precedence gotcha worth encoding
+Fibe injects reserved `FIBE_*` keys for Compose interpolation, builds, Enterprise Task runs, and Agent containers. Do not declare Spec variables or service `environment:` entries that shadow them. See [reference-fibe-managed-env](reference-fibe-managed-env.md) for the complete list.
 
-Template interpolation happens in order:
+## Variable binding precedence
 
-1. `$$var__` replacement on raw YAML text
-2. `path`/`paths` rewrite into parsed nodes
+Template compilation applies variable writes in two passes:
 
-## Fibe-managed env is platform-owned
+1. Inline `$$var__NAME` and `$$root_domain` text substitution on the raw YAML.
+2. Whole-node `path:` / `paths:` writes on the parsed YAML document.
 
-Some runtime and build context is provided through Fibe-managed env or build args. Do not create template variables that write known platform-owned `FIBE_*` keys into service `environment:`. Use [reference-fibe-managed-env](reference-fibe-managed-env.md) for the complete list and scopes.
-
-So if the same variable is declared both inline and with `path`, the path write is the last write.
+Because `path:` writes run second, mixing inline `$$var__NAME` and a `path:` pointing to the **same** node overwrites the entire node with the raw variable value:
 
 ```yaml
+# Pitfall — do not mix inline + path on the same node
 services:
   api:
     image: myapp:$$var__TAG
-    labels:
-      fibe.gg/subdomain: example
 
 x-fibe.gg:
   variables:
@@ -138,9 +121,9 @@ x-fibe.gg:
       path: services.api.image
 ```
 
-`x-fibe.gg.variables.TAG` above replaces the whole `services.api.image`, so image tag becomes `myapp:dev` only if there is no path rewrite from another mechanism.
+Here pass 1 turns `image:` into `myapp:dev`, and then pass 2 overwrites `services.api.image` with `"dev"` — discarding `"myapp:"`! Use inline `$$var__TAG` alone (without `path: services.api.image`) when replacing only the tag fragment, or use `path: services.api.image` alone when the variable supplies the full image reference.
 
-For one-shot job-mode behavior and zero-downtime behavior check details, see:
+## Related skills
 
 - [decide-job-mode](decide-job-mode.md)
 - [mode-job-task](mode-job-task.md)

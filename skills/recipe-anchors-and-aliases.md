@@ -5,24 +5,24 @@ description: Use YAML anchors (`&name`) and aliases (`*name`) to share `depends_
 
 # Recipe: YAML anchors and aliases for DRY templates
 
-Large templates often repeat the same `environment:`, `depends_on:`, `build:`, or label blocks across services. YAML anchors deduplicate that shared shape. Fibe permits aliases, so use them when they make the template easier to read.
+Large templates often repeat identical `environment:`, `depends_on:`, `build:`, or `labels:` blocks across services. Fibe supports standard YAML anchors and aliases so you can define shared blocks once and reuse them cleanly.
 
 ## Syntax recap
 
-- `&name`: declare an anchor on a YAML node.
-- `*name`: reference (alias) the anchor.
-- `<<: *name`: merge keys from the anchored mapping into the current mapping.
+- `&name`: declares an anchor on a YAML node.
+- `*name`: references (aliases) that anchor.
+- `<<: *name`: merges keys from an anchored mapping into the current mapping so you can add or override fields.
 
-## At the document level: `x-*` extension keys
+## Top-level `x-*` extension keys
 
-Compose ignores top-level `x-*` keys. Anchor them there:
+Compose ignores top-level `x-*` keys, making them the cleanest home for shared anchors:
 
 ```yaml
 x-app-environment: &app-environment
-  RAILS_ENV: ${RAILS_ENV:-beta}
+  RAILS_ENV: ${RAILS_ENV:-production}
   RAILS_MASTER_KEY: ${RAILS_MASTER_KEY}
-  FIBE_DB_PASS: ${FIBE_DB_PASS:-password}
-  FIBE_DB_HOST: pgbouncer
+  APP_DB_PASS: ${APP_DB_PASS:-password}
+  APP_DB_HOST: pgbouncer
   REDIS_URL: redis://redis:6379/1
 
 x-rails-deps: &rails-deps
@@ -43,11 +43,9 @@ services:
     environment: *app-environment
 ```
 
-Use this pattern for any shared dependency or environment block that appears in several services.
+## Extending or overriding with `<<:`
 
-## Merge with `<<:`
-
-To override or extend an anchored block:
+Use the merge key `<<:` to inherit an anchor and override specific keys:
 
 ```yaml
 x-base-env: &base-env
@@ -58,52 +56,52 @@ services:
   web:
     environment:
       <<: *base-env
-      LOG_LEVEL: info               # extra key
+      LOG_LEVEL: info               # added key
   jobs:
     environment:
       <<: *base-env
-      RAILS_ENV: development        # override
+      RAILS_ENV: development        # overridden key
 ```
 
-## Anchoring a full service definition
+## Anchoring a shared service template
 
 ```yaml
-x-slack-notify-environment: &slack-notify-environment
-  SLACK_WEBHOOK_URL: ${SLACK_WEBHOOK_URL:-}
+x-notify-environment: &notify-environment
+  WEBHOOK_URL: ${WEBHOOK_URL:-}
 
-x-slack-notify-awaken-dependency: &slack-notify-awaken-dependency
-  slack-notify-awaken:
+x-notify-start-dependency: &notify-start-dependency
+  notify-start:
     condition: service_completed_successfully
 
-x-slack-notify-service: &slack-notify-service
+x-notify-service: &notify-service
   image: node:24-slim
-  environment: *slack-notify-environment
+  environment: *notify-environment
   restart: 'no'
   command:
     - /bin/sh
     - -ec
     - |
-      # ... long script ...
+      # send deployment webhook notification
 
 services:
-  slack-notify-awaken:
-    <<: *slack-notify-service
+  notify-start:
+    <<: *notify-service
     environment:
-      <<: *slack-notify-environment
-      SLACK_STATUS: is awaken...
+      <<: *notify-environment
+      DEPLOY_STAGE: starting
 ```
 
-Useful for "near-identical services with one or two field overrides".
+This keeps near-identical helper services concise when only one or two fields differ.
 
 ## Anchoring `depends_on`
 
 ```yaml
-x-slack-notify-awaken-dependency: &slack-notify-awaken-dependency
-  slack-notify-awaken:
+x-notify-start-dependency: &notify-start-dependency
+  notify-start:
     condition: service_completed_successfully
 
 x-setup-dependencies: &setup-dependencies
-  <<: *slack-notify-awaken-dependency
+  <<: *notify-start-dependency
   postgres:
     condition: service_healthy
   pgbouncer:
@@ -121,9 +119,9 @@ services:
         condition: service_completed_successfully
 ```
 
-## Anchors and `$$var__`
+## Anchors and inline `$$var__` fragments
 
-`$$var__NAME` is string substitution, so it works inside anchored string fragments too:
+Because `$$var__NAME` runs as text substitution before YAML anchor expansion, inline string fragments inside an anchored block propagate to every service that references the anchor:
 
 ```yaml
 x-app-environment: &app-environment
@@ -137,13 +135,13 @@ services:
     environment: *app-environment
 ```
 
-When `$$var__APP_NAME` is substituted inside the fragment, both services get the same value.
+Use inline `$$var__NAME` only for fragments inside larger strings; whole-node `$$var__NAME` triggers a validation warning.
 
 ## Anchors and `path:` bindings
 
-`path:` writes to the **compiled** YAML structure. Aliases are resolved during YAML load; the editor walks the structure once. Writing to `services.web.environment.APP_NAME` does NOT propagate to the aliased other service: they were already separate nodes after the alias expansion.
+`path:` and `paths:` bindings run on the parsed YAML structure **after** aliases expand, so each service owns its own independent node. Writing to `services.web.environment.APP_NAME` does not update `services.worker.environment.APP_NAME`.
 
-To use the same value in two services via a path binding, list both paths:
+List every target service in `paths:` when binding whole nodes:
 
 ```yaml
 x-fibe.gg:
@@ -155,11 +153,7 @@ x-fibe.gg:
         - services.worker.environment.APP_NAME
 ```
 
-Or use inline `$$var__NAME` inside an anchored block: that propagates because substitution runs on the raw template text before aliases expand.
-
-## Anchors and label keys
-
-A labels block can be anchored too:
+## Anchoring `labels:`
 
 ```yaml
 x-fibe-app-labels: &fibe-app-labels
@@ -178,6 +172,7 @@ services:
     labels:
       <<: *fibe-app-labels
       fibe.gg/start_command: bin/jobs
+
 x-fibe.gg:
   variables:
     SUBDOMAIN:
@@ -186,20 +181,20 @@ x-fibe.gg:
       path: services.web.labels.fibe.gg/subdomain
 ```
 
-Use this when several roles build from the same repository but expose different commands or routes.
+This works well when multiple services build from the same Repository but run different commands or expose different routes.
 
 ## Limits
 
-- Anchors and aliases are **YAML-level**: they're expanded by the parser before any Fibe processing.
-- The schema validates the expanded form. If an anchor produces invalid labels, validation fails at that service after expansion.
-- Some YAML tools strip aliases on round-trip: after reformatting with a custom tool, verify aliases survive.
+- Anchors and aliases are expanded by the YAML parser before Fibe validation runs.
+- Schema and label validation inspect the expanded document, so an invalid key inside an anchor fails on each service that includes it.
+- Some external YAML formatters flatten aliases on save—check diffs if you run third-party formatters.
 
 ## Pitfalls
 
-- **Anchor used before declared**: YAML 1.2 requires the anchor to appear in document order before its alias. Place `x-*` blocks at the top of the file.
-- **Aliases inside `x-fibe.gg.variables` definitions**: works, but the runtime treats variable definitions as a flat hash. Anchors there are over-engineered.
-- **Cycles**: YAML aliases cannot loop. `<<: *foo` inside the `&foo`-anchored block is invalid.
-- **Stripping aliases for "readability"**: fine, but the template gets longer. Choose taste over DRY only when the duplication is small.
+- **Using an alias before its anchor**: YAML requires `&anchor` to appear earlier in the file than `*anchor`. Define `x-*` blocks at the top.
+- **Putting anchors inside `x-fibe.gg.variables`**: variable definitions are a flat mapping; anchors there add indirection without much payoff.
+- **Circular references**: YAML aliases cannot form cycles (`<<: *foo` inside `&foo` is invalid).
+- **Over-anchoring tiny files**: for two short services, writing keys directly is often clearer than introducing anchors.
 
 ## Related skills
 

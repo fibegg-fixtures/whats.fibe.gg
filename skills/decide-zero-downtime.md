@@ -5,35 +5,35 @@ description: Use to decide whether to enable `fibe.gg/zerodowntime` on a service
 
 # Decide: zero-downtime rollouts
 
-`fibe.gg/zerodowntime: "true"` switches a service to **rolling updates**: Fibe brings up new replicas, waits for them to pass an HTTP healthcheck, then takes old ones down. The trade-off: more constraints on how the service is built.
+`fibe.gg/zerodowntime: "true"` switches a service to rolling updates: Fibe starts new replicas, waits for them to pass an HTTP readiness check, shifts traffic, and stops old replicas.
 
 ## When to enable
 
-Enable **only when all of these are true**:
+Enable only when all of these hold:
 
-1. The service is **exposed via `fibe.gg/port`**.
-2. The service speaks **HTTP** (so a path-based healthcheck makes sense).
-3. The service can run with **multiple replicas concurrently**: stateless, or session-shared via external store.
-4. The service does **not** require a single fixed `container_name`.
-5. The template does **not** preserve raw Compose `ports:` for this service.
+1. The service is exposed via `fibe.gg/port`.
+2. The service speaks HTTP and serves a real readiness endpoint.
+3. Multiple replicas can run concurrently without data corruption (stateless or using shared external storage/sessions).
+4. The service does not define `container_name:`.
+5. The template does not preserve raw Compose `ports:` for this service (`x-fibe.gg.metadata.preserve_ports: true`).
 
-If any are false, leave `fibe.gg/zerodowntime` unset (default behavior is single-instance restart).
+If any condition is false, leave `fibe.gg/zerodowntime` unset (default single-instance restart).
 
 ## When NOT to enable
 
 | Service | Reason |
-|---|---|
-| Postgres / MySQL / SQLite | Stateful singleton; rolling updates corrupt or split writes. |
-| Redis / memcached (cache) | Cache is fine to restart; the operational gain is small. |
-| RabbitMQ / Kafka brokers | Stateful. |
-| Sidekiq / Celery worker (background queue) | Not HTTP: has no healthcheck path. Use Docker restart and a small replica count. |
-| Private RPC/backend service | Not user-facing; replicas may be useful, but zero-downtime routing usually is not. |
-| Any service with `ports:` host-binding and `x-fibe.gg.metadata.preserve_ports: true` | Validator rejects. Leave `preserve_ports` unset or remove the raw ports. |
-| Single-instance admin tools (Sidekiq Dashboard) | Marginal gain. |
+| --- | --- |
+| Postgres, MySQL, SQLite | Stateful singleton; overlapping replicas corrupt or split writes. |
+| Redis, memcached | Stateful or cache singleton; simple restart is safer. |
+| RabbitMQ, Kafka brokers | Stateful cluster nodes. |
+| Sidekiq, Celery, background workers | Not HTTP; no HTTP healthcheck path. |
+| Private internal RPC service | Not exposed over HTTP via `fibe.gg/port`. |
+| Service with `ports:` and `preserve_ports: true` | Validation rejects preserved host ports on zero-downtime services. |
+| Single-instance admin consoles (Sidekiq Dashboard) | Marginal benefit for added complexity. |
 
-## What to ADD when enabling
+## Required and optional labels
 
-Only these two labels are required for a routed zero-downtime service:
+Only `fibe.gg/port` and `fibe.gg/zerodowntime: "true"` are required (visibility defaults to `external`):
 
 ```yaml
 services:
@@ -45,30 +45,30 @@ services:
       fibe.gg/zerodowntime: "true"
 ```
 
-Add the `fibe.gg/healthcheck_*` labels when the defaults do not match the app's readiness endpoint or boot time. Current defaults are `/up`, `10s`, `5s`, `3`, and `30s`.
+Add `fibe.gg/healthcheck_*` labels only when the built-in defaults (`/up`, `10s` interval, `5s` timeout, `3` retries, `30s` start period) do not match the app's readiness endpoint or startup time:
 
 | Label | Value format | Notes |
-|---|---|---|
-| `fibe.gg/healthcheck_path` | HTTP path beginning with `/` | The endpoint must return 2xx when ready |
-| `fibe.gg/healthcheck_interval` | duration `Nms\|s\|m` | 10s is reasonable |
-| `fibe.gg/healthcheck_timeout` | duration | < interval |
-| `fibe.gg/healthcheck_retries` | positive integer | Fails after N consecutive failures |
-| `fibe.gg/healthcheck_start_period` | duration | Grace window during boot |
+| --- | --- | --- |
+| `fibe.gg/healthcheck_path` | HTTP path starting with `/` | Must return HTTP 2xx only when ready. |
+| `fibe.gg/healthcheck_interval` | Duration `Nms\|Ns\|Nm` | Default `10s`. |
+| `fibe.gg/healthcheck_timeout` | Duration `Nms\|Ns\|Nm` | Default `5s`; keep shorter than `interval` so probes do not overlap. |
+| `fibe.gg/healthcheck_retries` | Positive integer (`[1-9][0-9]*`) | Default `3`; marks unhealthy after N consecutive failures. |
+| `fibe.gg/healthcheck_start_period` | Duration `Nms\|Ns\|Nm` | Default `30s`; boot grace window before failures count. |
 
-Pick values that match the actual app boot time. A slow framework app may need `start_period: 120s`; a static nginx can use `start_period: 5s`.
+The label parser validates duration syntax (`Nms`, `Ns`, `Nm`) and positive integer retries. Choose values that fit actual boot time: a slow framework app may need `start_period: 120s`, while a static nginx container can use `start_period: 5s`.
 
-## What to REMOVE when enabling
+## What to remove
 
-- Raw Compose `ports:` block when `x-fibe.gg.metadata.preserve_ports: true` is set: Fibe rejects zero-downtime services with preserved host ports. With the default metadata, raw ports are stripped before launch.
-- `container_name:`: Fibe rejects zero-downtime services with fixed container names because they prevent scaling.
+- `container_name:`: rejected on zero-downtime services because fixed names block scaling.
+- `ports:` when `x-fibe.gg.metadata.preserve_ports: true`: rejected on zero-downtime services. Without `preserve_ports: true`, Fibe strips raw `ports:` automatically (with a warning).
 
 Keep:
-- Compose `healthcheck:` is OK (used by `depends_on` ordering). The Fibe `fibe.gg/healthcheck_*` labels are separate rollout-tuning inputs; if omitted, Fibe generates a rollout healthcheck from defaults.
-- `deploy.replicas:` is OK and recommended (otherwise rolling updates roll one instance against itself).
+- Compose `healthcheck:` (used by `depends_on` startup ordering). Fibe's `fibe.gg/healthcheck_*` labels tune rollout probes separately.
+- `deploy.replicas:`: recommended so multiple replicas serve traffic during rollouts.
 
 ## Scaling
 
-Set replicas via `deploy.replicas`. Either a literal integer or via a variable (`path: services.web.deploy.replicas`):
+Set `deploy.replicas` to a literal integer or bind it with a variable:
 
 ```yaml
 services:
@@ -77,7 +77,7 @@ services:
       replicas: 4
 ```
 
-Or parameterized:
+Or parameterize with `path:`:
 
 ```yaml
 x-fibe.gg:
@@ -89,14 +89,14 @@ x-fibe.gg:
       path: services.web.deploy.replicas
 ```
 
-
 ## Example
 
 ```yaml
 services:
   web:
+    image: ghcr.io/owner/app:latest
     deploy:
-      replicas: ${WEB_REPLICAS:-4}
+      replicas: 4
     labels:
       fibe.gg/port: 3000
       fibe.gg/visibility: external
@@ -104,19 +104,19 @@ services:
       fibe.gg/zerodowntime: "true"
       fibe.gg/healthcheck_path: /up
       fibe.gg/healthcheck_interval: 10s
-      fibe.gg/healthcheck_timeout: 10s
+      fibe.gg/healthcheck_timeout: 5s
       fibe.gg/healthcheck_retries: "12"
       fibe.gg/healthcheck_start_period: 120s
 ```
 
-Note: 12 retries × 10s interval = up to 2 minutes after the start period before a replica is marked unhealthy. Tune per app.
+Here, `12` retries at a `10s` interval gives up to 2 minutes after the `120s` start period before a replica is marked unhealthy, while the `5s` timeout stays safely below the `10s` interval.
 
 ## Common pitfalls
 
-- **Healthcheck path returns non-2xx during warmup**: old instances stay running; new ones never accept traffic. Verify locally before enabling.
-- **App writes to local filesystem** that is replica-local: replicas diverge. Move state to volumes (and share, e.g. named volume + read-after-write semantics) or external service.
-- **Session state stored in-memory**: rolling replicas → user logouts. Use Redis/cookie-signed sessions.
-- **Long-running per-request work**: old instances may be killed before requests finish. Add a `preStop` mechanism via the app's own shutdown hooks (Rails: `at_exit`, Node: `SIGTERM` handler).
+- **Healthcheck returns 200 before dependencies are ready**: old replicas terminate early and traffic fails. Verify database and cache connectivity in the readiness handler.
+- **Replica-local file writes**: files written inside a container diverge across replicas. Store shared files on external storage or a shared store.
+- **In-memory sessions**: rolling replacements log users out. Store sessions in Redis, Postgres, or signed cookies.
+- **Abrupt termination of in-flight requests**: handle `SIGTERM` cleanly in the application server to drain active requests before exit.
 
 ## Related skills
 

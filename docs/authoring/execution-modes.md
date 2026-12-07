@@ -7,42 +7,38 @@ image: /img/og/authoring-execution-modes.png
 keywords: [execution modes, job_mode, schedule, trigger, cron, push, pull_request]
 ---
 
-A template runs in one of four shapes. Decide first; everything else follows.
+A template runs in one of four shapes. Pick the shape first; labels, routing, and settings follow from it.
 
 ## Long-running HTTP
 
-The default. Just expose services with `fibe.gg/port` and they stay up until stopped. No special settings needed.
+The default in both Community and Enterprise. Add `fibe.gg/port` to services that should receive HTTPS traffic and leave them running until stopped. No execution-mode metadata is required.
+
+:::info[Enterprise]
+Tasks, scheduled Tasks, and triggered Tasks are Enterprise-only. Community installations run long-running Playgrounds.
+:::
 
 ## Task (one-shot)
 
-:::info[Enterprise]
-Tasks are Enterprise-only; Community installations do not have them.
-:::
+Use an Enterprise Task for work that finishes and exits, such as tests, backups, or migrations. Set `x-fibe.gg.metadata.job_mode: true`, mark at least one service whose exit code determines the outcome with `fibe.gg/job_watch: "true"`, and leave all services unexposed (no `fibe.gg/port`).
 
-Use an Enterprise Task for work that exits, such as tests or migrations. Enable
-`x-fibe.gg.metadata.job_mode` and explicitly select the services whose exit codes
-determine the result. [Watch selection and runtime rules](/operate/job-configuration/#required-settings) · [Minimal example](/operate/job-configuration/#minimal-example)
+See [Job configuration](/operate/job-configuration/#required-settings) and the [minimal Task example](/operate/job-configuration/#minimal-example).
 
 ## Scheduled (cron)
 
-:::info[Enterprise]
-Scheduled Tasks are Enterprise-only; Community installations do not have them.
-:::
+A Task that runs on a recurring schedule (Enterprise). Add `schedule_config` under `x-fibe.gg.metadata` with `enabled: true`, a `cron` expression, and the target `host_id`:
 
-A Task that fires on a recurring schedule. Add `schedule_config` with `enabled`, a cron expression, and the target Host.
-
-| Cron | Meaning |
+| Expression | Meaning |
 | --- | --- |
-| `0 3 * * *` | daily at 03:00 |
-| `*/5 * * * *` | every 5 minutes |
-| `0 */2 * * *` | every 2 hours |
-| `0 0 1 * *` | first of every month at midnight |
-| `30 6 * * 1-5` | 06:30, Mon-Fri |
+| `0 3 * * *` | Daily at 03:00 |
+| `*/5 * * * *` | Every 5 minutes |
+| `0 */2 * * *` | Every 2 hours |
+| `0 0 1 * *` | First of every month at midnight |
+| `30 6 * * 1-5` | 06:30, Monday through Friday |
 
-The `cron` field accepts standard five-field cron and plain-language schedules such as `every day at 9am` or `every 5 minutes`. Invalid expressions are rejected when the template is saved or imported. There is no minimum interval, so a schedule can run every minute.
+The `cron` field accepts standard five-field POSIX cron expressions, macros such as `@daily`, and plain-language schedules such as `every day at 9am`, `every 5 minutes`, or `every weekday at 17:30`. Invalid schedules are rejected when the template is saved or imported. There is no minimum interval.
 
 :::caution Overlap
-Jobs can overlap when they run longer than their period. **Stateful (Persist Volumes)** Tasks queue runs and execute them one at a time. Otherwise, use a period longer than the maximum job time or guard the job with a lock. The [Tasks](/concepts/tasks/) page covers runtime limits, result retention, and queueing.
+Stateless runs can overlap if a run takes longer than the schedule interval. **Stateful (Persist Volumes)** Tasks queue overlapping runs and execute them one at a time. For stateless Tasks, choose an interval longer than the maximum run time or guard shared state with a lock. See [Tasks](/concepts/tasks/) for runtime limits, retention, and queueing.
 :::
 
 ```yaml
@@ -59,15 +55,11 @@ x-fibe.gg:
 
 ## Triggered (push or pull request)
 
-:::info[Enterprise]
-Triggered Tasks are Enterprise-only; Community installations do not have them.
-:::
+A Task that runs in response to a Git event (Enterprise). Add `trigger_config` under `x-fibe.gg.metadata` with `enabled: true`, the `event_type` (`push` or `pull_request`), `repo_url`, `branch`, `repository_id`, and the target `host_id`:
 
-A Task that fires on a Git event. Add `trigger_config` with the event type (`push` or `pull_request`), the repo URL, branch, the Repository the source is connected through, and the target Host.
-
-- **push** fires when the named branch itself receives a commit.
-- **pull_request** fires when a PR is opened or updated whose source (head) branch matches `branch`; that head branch is also the code under test. Set `branch` to the branch PRs are made from: matching on the PR's target branch isn't supported.
-- Wildcards across many branches aren't supported: make a template per shape.
+- **`push`** fires when the named branch receives a commit.
+- **`pull_request`** fires when a pull request is opened, reopened, or updated whose source (head) branch matches `branch`; that head branch is also the code checked out for the run. Matching on a pull request's base (target) branch is not supported.
+- Branch wildcards such as `*` are not supported; create separate Specs when different branches need separate triggers.
 
 ```yaml
 x-fibe.gg:
@@ -86,13 +78,9 @@ x-fibe.gg:
 
 ## Schedules and triggers combine
 
-:::info[Enterprise]
-Schedules and triggers are Enterprise-only.
-:::
-
-A Task can be both scheduled (run every night) and triggered (run on every push). Each event fires its own run.
+An Enterprise Task can carry both `schedule_config` and `trigger_config` — for example, running nightly and on every push to `main`. Each trigger or schedule fires its own run (queued one at a time if the Spec is stateful).
 
 ## Related
 
-- [Tasks & automated jobs](/concepts/tasks/) (Enterprise): the concept page.
+- [Tasks & automated jobs](/concepts/tasks/) (Enterprise): Task lifecycle, retention, and monitoring.
 - Reference: [`mode-job-task`](/reference/mode-job-task/), [`mode-schedule-cron`](/reference/mode-schedule-cron/), [`mode-trigger-vcs`](/reference/mode-trigger-vcs/), [`decide-job-mode`](/reference/decide-job-mode/).

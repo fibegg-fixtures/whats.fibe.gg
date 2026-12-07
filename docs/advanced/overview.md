@@ -1,6 +1,6 @@
 ---
 title: Advanced Settings
-description: Everything under Profile → Advanced Settings. Security, limits, API keys, secrets, webhooks, GitHub apps, agent defaults, features, notifications, backup, setup guide.
+description: Everything under Profile → Advanced Settings, across Community and Enterprise editions.
 slug: /advanced/overview
 sidebar_position: 1
 sidebar_label: Overview
@@ -8,22 +8,36 @@ image: /img/og/advanced-overview.png
 keywords: [Advanced Settings, profile, account settings, configuration]
 ---
 
-Open **Profile → Advanced Settings** for account-level configuration. The current sections are:
+Open **Profile → Advanced Settings** for account-level configuration. The settings navigation sits in a vertical tab bar beside **Profile**, with each tab opening its section directly.
 
-| Section | What it does |
+## Available on Community and Enterprise
+
+| Section | What it covers |
 | --- | --- |
-| [Security & Sessions](/advanced/security/) | Two-factor, security keys, active sessions. |
-| [Limits & Quotas](/advanced/limits/) (Enterprise) | Resource usage, quotas, per-parent caps. |
-| [API Keys](/advanced/api-keys/) | Programmatic-access credentials. |
-| [Secret Vault](/advanced/secrets/) (Enterprise) | Encrypted credential storage reused across agents and integrations. |
-| [Webhooks](/advanced/webhooks/) (Enterprise) | HTTP notifications when events occur on the account. |
-| [GitHub Apps](/advanced/github-apps/) | GitHub App installations: private repo access, CI triggers, agent integration. |
-| [Agent Defaults](/advanced/agent-defaults/) | Account-wide defaults for new Agents. |
-| [Feature Preferences](/advanced/features/) | Account preferences and per-browser interface tuning. |
-| [Inbox Notifications](/advanced/notifications/) (Enterprise) | Which events trigger toast notifications. |
-| [Data Backup](/advanced/backup/) | Export/import selected owner resources and operator backup guidance. |
-| Setup guide | Lists the setup steps and starts the setup wizard (`/wizard`), which walks through Hosts, Specs, Playgrounds and Agents. |
+| [Security & Sessions](/advanced/security/) | Password changes, authenticator app (TOTP), security keys, workspace security policy, and active sessions. |
+| [API Keys](/advanced/api-keys/) | Owner-scoped bearer credentials for scripts, the CLI, and the SDK. |
+| [Git connections](/advanced/github-apps/) | GitHub App installations, connected GitHub accounts, personal access tokens, and (on Enterprise) the built-in Fibe Git service. |
+| [Feature Preferences](/advanced/features/) | Per-browser interface effects toggle. |
 
-Open Profile → Advanced Settings to land on the section card grid. Each card opens its dedicated page.
+## Additional sections on Enterprise
 
-[Audit Logs](/advanced/audit-log/) (Enterprise) is opened from the main navigation. Team settings (Enterprise) are not here either: select the Team in the Team pill and open its gear (see [Teams](/concepts/teams/)).
+:::info[Enterprise]
+These sections are available on Enterprise installations; Community installations show only the four tabs above.
+:::
+
+| Section | What it covers |
+| --- | --- |
+| [Limits & Quotas](/advanced/limits/) | Resource usage, owner limits, and per-parent caps. |
+| [Secret Vault](/advanced/secrets/) | Encrypted credential storage and Job ENV entries for Agents and Tasks. |
+| [Webhooks](/advanced/webhooks/) | Outbound HMAC-signed HTTP callbacks for workspace events. |
+| [Agent Defaults](/advanced/agent-defaults/) | Personal global and per-provider defaults for Agents. |
+| [Inbox Notifications](/advanced/notifications/) | Category switches and per-event toast notification toggles. |
+| [Data Backup](/advanced/backup/) | Owner-scoped JSONL export and import of selected resources (plus installation backup guidance for both editions). |
+| Setup guide | Step-by-step workspace checklist and entry point for the setup wizard (`/wizard`) covering Hosts, Repositories, Specs, Playgrounds, Tasks, and Agents. |
+
+## Other settings areas
+
+- **Installation settings** (**Admin → Settings**): installation-wide integrations, storage, networking, and runtime policy for administrators. See [Runtime configuration](/advanced/runtime-configuration/).
+- **Audit Logs** (Enterprise): opened from the main navigation, not from Profile. See [Audit Logs](/advanced/audit-log/).
+- **Team settings** (Enterprise): switch to the Team in the workspace switcher and open its settings gear. See [Teams](/concepts/teams/).
+- **Browser push notifications**: configured directly on the main **Profile** page.

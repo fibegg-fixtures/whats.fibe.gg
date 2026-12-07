@@ -1,4 +1,4 @@
-// Native public product scope is projected by scripts/import-native-contracts.mjs.
+// Public product scope is projected by scripts/import-native-contracts.mjs.
 import nativeSpec from '@site/static/native/openapi.json';
 
 const belongsTo = path => {
@@ -33,6 +33,6 @@ function section(name, title) {
   }];
 }
 
-export const platformSections = section('platform', 'Native platform API');
+export const platformSections = section('platform', 'Platform API');
 export const agentsSections = section('agents', 'Agents and Library API');
 export const integrationsSections = section('integrations', 'Integrations API');

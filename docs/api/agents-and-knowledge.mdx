@@ -1,9 +1,10 @@
 ---
 title: Agents and knowledge API
-description: Public /api endpoints for agents, conversations, artefacts, feedback, events, and memory.
+description: Public /api endpoints for Agents, Conversations, Library Artefacts, Feedback, Mutters, Memories, and Agent Presets.
 slug: /api/agents-and-knowledge
 sidebar_label: Agents and knowledge
-keywords: [Fibe API, agents, conversations, memory, artefacts]
+image: /img/og/api-agents-and-knowledge.png
+keywords: [Fibe API, Agents, Conversations, Memories, Artefacts, Library]
 hide_table_of_contents: true
 ---
 
@@ -13,9 +14,9 @@ import {agentsSections} from '@site/src/data/apiReference';
 # Agents and knowledge API
 
 :::info[Enterprise]
-Library and knowledge endpoints, artefacts, feedback and Agent presets are Enterprise-only; Community installations do not have them.
+Library endpoints (Artefacts, Feedback, Mutters), Memories, synced Conversations, Agent Defaults, and Agent Presets are Enterprise-only; Community installations expose core Agent management and runtime endpoints only.
 :::
 
-These endpoints describe the native Agent and Library API operations in the pinned OpenAPI contract. Each section renders the operation schema and an interactive reference UI.
+Interactive OpenAPI reference for Agent lifecycle, configuration, Conversations, and Library endpoints.
 
 <SwaggerApiReference sections={agentsSections} />

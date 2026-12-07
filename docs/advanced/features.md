@@ -1,37 +1,22 @@
 ---
 title: Feature Preferences
-description: Account-wide preferences and per-browser interface tuning.
+description: Per-browser interface preference for enabling or disabling visual effects in Fibe.
 slug: /advanced/features
-sidebar_position: 9
-keywords: [feature preferences, settings, animations, teams, interface]
+sidebar_position: 12
+image: /img/og/advanced-features.png
+keywords: [feature preferences, settings, animations, interface effects, browser]
 ---
 
-Account-wide preferences and per-browser interface tuning.
+Open **Profile → Advanced Settings → Feature Preferences** to adjust browser-local interface behavior.
 
-## Account-wide preferences
+## Enable interface effects
 
-### Teams (Collaboration)
+A single toggle, **Enable interface effects**, controls decorative animations, smooth scrolling, blur, and glow effects in the Fibe web app:
 
-:::info[Enterprise]
-Teams are Enterprise-only; Community installations do not have them.
-:::
-
-Team creation and access are controlled by the installation’s membership and operator settings. Ask an installation administrator if the Teams actions are unavailable.
-
-
-## Per-browser preferences
-
-Stored on this browser only. Don't affect other devices.
-
-### Animations and visual effects
-
-Turn off on slow devices. Disables decorative motion, smooth scrolling, blur, and glow effects. UI remains functional.
-
-Two states surfaced:
-
-- **Full visual effects enabled**: default.
-- **Reduced effects active on this device**: set when off.
+- **Applies only in this browser**: the preference is saved in browser storage on the current device and synchronized across open tabs in the same browser without affecting other devices.
+- **When turned off**: decorative motion and visual effects are disabled while keeping all layouts, controls, and functionality intact—useful on slower machines or when reduced motion is preferred.
 
 ## Related
 
-- [Inbox Notifications](/advanced/notifications/) (Enterprise): separate per-event control.
+- [Inbox Notifications](/advanced/notifications/) (Enterprise): category switches and per-event toast preferences.
+- [Advanced Settings](/advanced/overview/): overview of all Profile settings tabs.

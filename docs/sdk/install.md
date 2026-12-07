@@ -1,6 +1,6 @@
 ---
 title: Install the fibe CLI
-description: Homebrew, Go install, or prebuilt release binaries. Whatever fits the environment. First run is fibe doctor.
+description: Homebrew, Go install, or prebuilt release binaries. First verification step is fibe doctor.
 slug: /sdk/install
 sidebar_position: 2
 sidebar_label: Install
@@ -8,43 +8,39 @@ image: /img/og/sdk-install.png
 keywords: [fibe install, brew, go install, release binaries, fibe doctor, shell completion]
 ---
 
-The `fibe` executable runs as a CLI or an MCP server. To use Fibe in Go code, see the [Go library](/sdk/go-library/).
+The `fibe` executable runs as both the CLI and the MCP server. To embed Fibe in Go code instead, see the [Go library](/sdk/go-library/).
 
 ## Homebrew (macOS, Linux)
-
-The easiest path for individual machines:
 
 ```sh
 brew install --cask fibegg/sdk/fibe
 
-# or, two-step if preferred:
+# or, in two steps:
 brew tap fibegg/sdk
 brew install --cask fibe
 ```
 
-This installs the latest release and keeps it up to date with `brew upgrade --cask fibe`.
+Upgrade later with `brew upgrade --cask fibe`.
 
 ## `go install`
 
-With a Go toolchain at hand:
+With a Go toolchain installed:
 
 ```sh
 go install github.com/fibegg/sdk/cmd/fibe@latest
 ```
 
-This installs into `$(go env GOBIN)` (typically `~/go/bin`). Make sure that's on the `PATH`.
-
-`@latest` always installs the newest release.
+This installs `fibe` into `$(go env GOBIN)` (typically `~/go/bin`); ensure that directory is on `PATH`. `@latest` always installs the newest release.
 
 ## Prebuilt release binaries
 
-For systems without Homebrew or Go, download a binary from the project's [releases page](https://github.com/fibegg/sdk/releases). Builds are published for:
+On machines without Homebrew or Go, download a binary from the [releases page](https://github.com/fibegg/sdk/releases). Archives are published for:
 
-- macOS: amd64, arm64
-- Linux: amd64, arm64
-- Windows: amd64, arm64
+- macOS: `amd64`, `arm64`
+- Linux: `amd64`, `arm64`
+- Windows: `amd64`, `arm64`
 
-Asset names include the version, such as `fibe_<version>_linux_amd64.tar.gz`; Windows uses `.zip`. On macOS or Linux, this finds the newest release by itself, downloads the archive for the current computer and puts `fibe` in `~/.local/bin`:
+Asset names follow `fibe_<version>_linux_amd64.tar.gz` (Windows uses `.zip`). On macOS or Linux, this snippet downloads the latest release for the current architecture and installs `fibe` into `~/.local/bin`:
 
 ```sh
 v=$(curl -fsSIL -o /dev/null -w '%{url_effective}' https://github.com/fibegg/sdk/releases/latest); v=${v##*/v}
@@ -53,9 +49,9 @@ curl -fsSL "https://github.com/fibegg/sdk/releases/download/v${v}/fibe_${v}_${os
 mkdir -p ~/.local/bin && mv fibe ~/.local/bin/ && ~/.local/bin/fibe version
 ```
 
-Add `~/.local/bin` to the `PATH` if it isn't there yet, or move `fibe` to another directory on the `PATH`. With the GitHub CLI, `gh release download --repo fibegg/sdk --pattern '*_linux_amd64.tar.gz'` also fetches the newest release.
+Add `~/.local/bin` to `PATH` if needed, or move `fibe` to a directory already on `PATH`. With the GitHub CLI, `gh release download --repo fibegg/sdk --pattern '*_linux_amd64.tar.gz'` also fetches the latest release.
 
-On Windows, this PowerShell snippet installs the newest release into the user folder:
+On Windows, this PowerShell snippet installs the latest release into `%LOCALAPPDATA%\fibe`:
 
 ```powershell
 $v = (Invoke-RestMethod https://api.github.com/repos/fibegg/sdk/releases/latest).tag_name.TrimStart('v')
@@ -65,21 +61,21 @@ Invoke-WebRequest "https://github.com/fibegg/sdk/releases/download/v$v/fibe_${v}
 Expand-Archive "$env:TEMP\fibe.zip" -DestinationPath $dir -Force; & "$dir\fibe.exe" version
 ```
 
-Add `%LOCALAPPDATA%\fibe` to the `PATH`, or download the `windows_amd64` or `windows_arm64` zip from the [latest release](https://github.com/fibegg/sdk/releases/latest) manually and put `fibe.exe` on the `PATH`.
+Add `%LOCALAPPDATA%\fibe` to `PATH`, or download the `windows_amd64` or `windows_arm64` archive from the [latest release](https://github.com/fibegg/sdk/releases/latest) manually and place `fibe.exe` on `PATH`.
 
 ## Install the MCP integration
 
-After installing the CLI, use its MCP helper to configure the client.
+After installing `fibe`, register the MCP server in an AI client:
 
 ```sh
 fibe mcp install --client codex --profile default
 ```
 
-A stdio client starts the local executable. For a client that connects over Streamable HTTP, use the URL of the separately managed MCP server. See [Install into a client](/sdk/mcp-server/#install-into-a-client) for the transport and edition options.
+A stdio client spawns the local executable directly. For a client connecting over Streamable HTTP, point it at the running HTTP MCP server URL. See [Install into a client](/sdk/mcp-server/#install-into-a-client) for transport and edition options.
 
-## Docker
+## Containers
 
-A public Docker image isn't offered yet. In containers, use Homebrew, `go install`, or drop in a release binary as part of an image build.
+No standalone CLI Docker image is published. Inside a container image build, install `fibe` with `go install` or download the release archive for the target architecture.
 
 ## Verify the install
 
@@ -88,11 +84,11 @@ fibe version
 fibe doctor
 ```
 
-`fibe doctor` runs a self-check: connectivity to the Fibe API, validity of any cached credentials, basic environment sanity. If it's green, setup is ready. If it's red, the output points at the problem (no API key, wrong domain, network, expired token).
+`fibe doctor` checks the active profile and credential source, target domain, CLI version, API connectivity and latency, and authenticated account (`/api/me`). If anything is misconfigured (missing key, wrong domain, expired credential, or unreachable server), the output identifies the cause.
 
 ## Shell completion
 
-Tab-completion makes a noticeable difference for a tree this wide. Generate completion scripts:
+Generate completion scripts for subcommands and flags:
 
 ```sh
 # Bash (current shell)
@@ -111,16 +107,14 @@ fibe completion fish | source
 fibe completion powershell | Out-String | Invoke-Expression
 ```
 
-After this, `fibe pl<Tab>` completes to `fibe playgrounds`, and so on through every subcommand and flag.
+Once loaded, `fibe pl<Tab>` expands to `fibe playgrounds`, and subcommands and flags complete automatically.
 
 ## Upgrading
 
 - **Homebrew**: `brew upgrade --cask fibe`
 - **Go install**: `go install github.com/fibegg/sdk/cmd/fibe@latest`
-- **Release binary**: download the new tarball and overwrite the existing binary.
-
-The CLI is backward-compatible across patch versions; minor versions occasionally add new commands and tools. Major versions only happen with notable API changes: they're called out in the changelog.
+- **Release binary**: download the latest archive and overwrite the existing binary.
 
 ## Next step
 
-With the binary installed, [authenticate](/sdk/authentication/) it so it can talk to Fibe.
+With `fibe` installed, [authenticate](/sdk/authentication/) it against a Fibe installation.

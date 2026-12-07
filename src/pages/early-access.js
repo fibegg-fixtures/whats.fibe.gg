@@ -58,7 +58,7 @@ export default function EarlyAccess() {
               <h2 id="request-heading" className={styles.pathTitle}>
                 Request early access
               </h2>
-              <p>Tell the Fibe team what Fibe will be used for. Every request gets read.</p>
+              <p>Include a short note on the project or team use case. Every request is read.</p>
               <a className="fx-more" href="mailto:beta@fibe.gg?subject=Beta%20access%20request">
                 Email beta@fibe.gg
                 <Chevron />
@@ -66,7 +66,7 @@ export default function EarlyAccess() {
             </div>
             <div className={styles.path}>
               <h2 className={styles.pathTitle}>Prefer self-hosting?</h2>
-              <p>Self-hosting starts with the guide for each edition.</p>
+              <p>Run Fibe Community or Enterprise on owned servers with the deployment guides.</p>
               <div className={styles.pathLinks}>
                 <MoreLink to="/community/">Community guide</MoreLink>
                 <MoreLink to="/enterprise/">Enterprise guide</MoreLink>

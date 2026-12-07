@@ -1,13 +1,11 @@
 ---
 name: reference-x-fibe-gg-namespace
-description: Use as the definitive reference for the `x-fibe.gg` template namespace - variables, metadata, job mode, schedule config, and trigger config blocks.
+description: Use as the definitive reference for the `x-fibe.gg` template namespace - variables, metadata, and Enterprise job_mode, schedule_config, and trigger_config blocks.
 ---
 
 # Reference: `x-fibe.gg` top-level namespace
 
-`x-fibe.gg` is an **optional** root key on a Fibe Compose template. The Compose root still requires `services:`. The namespace key is the Compose convention for vendor extensions: Docker Compose silently ignores it, so the document remains valid for `docker compose up` testing.
-
-The namespace value is an object with these recognized keys. Unknown keys are not part of the public contract; avoid them unless another Fibe feature explicitly documents them.
+`x-fibe.gg` is an optional root key on a Fibe Compose template (`services:` remains required). Because Docker Compose ignores `x-*` extension fields, the document remains runnable with `docker compose up`.
 
 ```yaml
 x-fibe.gg:
@@ -15,103 +13,101 @@ x-fibe.gg:
   metadata: { ... }        # template metadata and execution settings
 ```
 
-Schema accepts `job_mode`, `schedule_config`, and `trigger_config` both at `x-fibe.gg.<key>` and under `x-fibe.gg.metadata.<key>`. For current launch/import behavior, put execution settings under `metadata`; a root-level copy can be kept as a compatibility mirror, but do not rely on root-only execution settings.
+The schema accepts `job_mode`, `schedule_config`, and `trigger_config` both under `x-fibe.gg.metadata.<key>` and at `x-fibe.gg.<key>`, but always put them under `x-fibe.gg.metadata` for launch and import behavior. Avoid undocumented keys under `x-fibe.gg`.
 
 ## `variables`
 
-Map of launch-time inputs. Keys must match `^[A-Za-z0-9_]+$`. Each value is an object:
+Map of launch-time inputs. Keys must match `^[A-Za-z0-9_]+$`.
 
 ```yaml
 variables:
   SUBDOMAIN:
-    name: "Subdomain"           # required (string, non-empty)
+    name: "Subdomain"           # required (non-empty string)
     required: true              # boolean
-    random: false               # boolean — Fibe generates 32-char hex if true
+    random: false               # boolean — generates 32-char lowercase hex if true
     default: "demo"             # string | number | integer | boolean | null
     validation: "/^[a-z]+$/"    # empty string or `/.../`-wrapped regex
     path: services.web.labels.fibe.gg/subdomain
-    paths:                      # OR an array form
+    paths:                      # OR a single path or array of paths
       - services.web.environment.A
       - services.worker.environment.A
 ```
 
-Fields:
-
 | Field | Type | Notes |
-|---|---|---|
-| `name` | non-empty string | Display name shown in Spec form. Missing or empty → `missing_name` error. |
-| `required` | bool | Required at launch (unless default or random) |
-| `random` | bool | Fibe generates a fresh 32-character lowercase hex value when no value is supplied. Spec workflows store it encrypted with the Spec; direct compiler calls do not retain it across compiles. |
-| `default` | string/number/integer/boolean/null | Used when no launch value. |
-| `validation` | empty string or `/regex/` | Slash-wrapped validation pattern. Not wrapping in `/.../` → `invalid_regex_format` error. |
-| `path` | template path | Whole-node replacement. See [reference-yaml-paths](reference-yaml-paths.md). |
-| `paths` | single path or array | Same as `path` but writes multiple nodes. |
+| --- | --- | --- |
+| `name` | non-empty string | Display label shown in launch forms (`missing_name` if omitted or blank). |
+| `required` | boolean | Fails compilation if omitted and neither `default` nor `random: true` supplies a value. |
+| `random` | boolean | Generates a 32-character lowercase hex value when missing; saved Spec workflows persist it encrypted with the Spec for reuse across compiles. |
+| `default` | scalar or `null` | Literal fallback value (template tokens like `$$var__*` or `$$root_domain` are rejected). |
+| `validation` | `""` or `/regex/` | Slash-wrapped regex (`invalid_regex_format` if delimiters are missing). |
+| `path` | template path | Whole-node YAML replacement. See [reference-yaml-paths](reference-yaml-paths.md). |
+| `paths` | single path or array | Writes the same value to one or more YAML nodes. |
 
-Some Spec forms understand optional UI hints such as `secret: true` and `sensitive: true`. Treat those as UI hints, not storage security.
+Optional form UI hints such as `secret: true` and `sensitive: true` mask values in supported forms; they do not replace encrypted Secret Vault storage (Enterprise).
 
-**Variable usage rule:** a declared variable must either be referenced via `$$var__NAME` somewhere in the template OR define a `path`/`paths`. Otherwise the runtime emits `unused_var`.
-
-**Reference rule:** every `$$var__NAME` reference must have a declared variable. Otherwise `undeclared_var`.
+- **Unused check (`unused_var`)**: every declared variable must have a `path`/`paths` binding or an inline `$$var__NAME` reference.
+- **Undeclared check (`undeclared_var`)**: every `$$var__NAME` reference must be declared under `variables`.
 
 ## `metadata`
 
-Public template description and category. Strongly recommended before publishing: they appear on the template's public Bazaar card (a missing category shows as Uncategorized).
+Template description, category, and runtime options. `description` and `category` appear on public Bazaar cards (Enterprise; omitted category displays as Uncategorized).
 
 ```yaml
 metadata:
-  description: "Production-ready Wiki.js with Postgres"   # free-form string
-  category: "Productivity"                                # free-form string
-  source_defaults: true                                   # boolean
-  preserve_ports: false                                   # boolean
-  job_mode: false                                         # boolean
-  schedule_config: { ... }                                # cron-driven launches
-  trigger_config: { ... }                                 # VCS-triggered launches
+  description: "Production-ready Wiki.js with Postgres"
+  category: "Productivity"
+  source_defaults: true
+  preserve_ports: false
+  job_mode: false               # Enterprise
+  schedule_config: { ... }      # Enterprise
+  trigger_config: { ... }       # Enterprise
 ```
 
-`source_defaults: true` tells the runtime: when this template is imported from a source Repository, auto-fill `fibe.gg/repo_url`/`fibe.gg/branch` on dynamic services that lack them, and seed `trigger_config.repo_url`/`branch` when triggers are enabled.
+- **`source_defaults: true`**: on source-backed imports, auto-fills missing `fibe.gg/repo_url` and `fibe.gg/branch` on dynamic services (those with `build:`, `working_dir`, or source labels) and seeds `trigger_config.repo_url` and `branch`.
+- **`preserve_ports: true`**: keeps raw Compose `ports:` bindings instead of stripping them. Only exact YAML boolean `true` enables this (the string `"true"` does not). Leave unset or `false` unless raw host bindings are explicitly needed.
 
-`preserve_ports: true` tells Fibe to keep raw Docker Compose `ports:` bindings in generated playground Compose. Missing, `false`, or invalid values mean Fibe strips service-level `ports:` before launch, which lets one Compose file run locally and across many Playgrounds without host-port conflicts. Only the exact boolean `true` preserves ports; string values like `"true"` do not.
+## `job_mode` (Enterprise)
 
-## `job_mode`
+Boolean. `true` marks the Spec as an Enterprise Task (one-shot run). Validation requires at least one service with `fibe.gg/job_watch: "true"` and rejects any service with HTTP exposure (`fibe.gg/port`).
 
-Boolean. `true` marks the template as job-mode (one-shot). At least one service must have `fibe.gg/job_watch: "true"`. Job-mode templates:
-
-- Routing labels such as `fibe.gg/port`, `fibe.gg/visibility`, `fibe.gg/subdomain`, and `traefik.*` are stripped before launch, so job-mode services are not exposed publicly.
-- Get `restart: "no"` forced and `deploy.replicas: 1` forced on every service at runtime.
-- Complete when all watched services exit. Non-zero exit on any watched service fails the run.
+Job-mode runs:
+- Force `restart: "no"` and `deploy.replicas: 1` on every service.
+- Strip any leftover routing labels before launch.
+- Complete when all watched services exit `0`, fail if any watched service exits non-zero, and tear down afterward.
+- Queue overlapping runs one at a time when `persist_volumes: true` (stateless runs may execute concurrently).
 
 See [mode-job-task](mode-job-task.md).
 
-## `schedule_config`
+## `schedule_config` (Enterprise)
 
 ```yaml
 schedule_config:
-  enabled: true            # boolean
-  cron: "0 * * * *"        # cron expression string (5-field POSIX)
-  host_id: 1            # positive integer or its string form (`^[1-9][0-9]*$`)
+  enabled: true
+  cron: "0 3 * * *"        # 5-field POSIX cron, macro (@daily), or plain language ("every day at 9am")
+  host_id: 1               # positive integer or numeric string ("1")
 ```
 
-Used in combination with `job_mode: true` for scheduled jobs. Fibe resolves `host_id` to a Host with the same owner as the Spec (Personal, or the same Team); validation first checks shape.
+Used with `job_mode: true` for scheduled Tasks. Accepts 5-field POSIX cron, macros (`@daily`, `@hourly`), and plain-language schedules (`every day at 9am`, `every 5 minutes`, `every weekday at 17:30`), defaulting to UTC or honoring an optional timezone suffix. `host_id` must reference an active Host owned by the same workspace (Personal or the same Team).
 
 See [mode-schedule-cron](mode-schedule-cron.md).
 
-## `trigger_config`
+## `trigger_config` (Enterprise)
 
 ```yaml
 trigger_config:
   enabled: true
-  event_type: push          # enum: "push" | "pull_request"
+  event_type: push                        # "push" or "pull_request" (defaults to "push")
   repo_url: "https://github.com/owner/repo"
   branch: "main"
-  repository_id: 1                # positive integer or string form
-  host_id: 1             # positive integer or string form
+  repository_id: 1                        # positive integer or numeric string
+  host_id: 1                              # positive integer or numeric string
 ```
 
-Used with `job_mode: true` to fire the job on VCS events. With `source_defaults: true` and a source-backed import, `repo_url`/`branch` auto-fill from the source Repository.
+Used with `job_mode: true` to start Tasks on GitHub or Gitea push and pull-request events (PR triggers match the pull request's head branch; wildcards like `"*"` are not supported). With `source_defaults: true`, missing `repo_url` and `branch` values auto-fill from the source Repository.
 
 See [mode-trigger-vcs](mode-trigger-vcs.md).
 
-## Putting it together
+## Complete example
 
 ```yaml
 x-fibe.gg:
@@ -138,9 +134,7 @@ x-fibe.gg:
 
 ## Validation summary
 
-Validation catches: shape, key names, regex-wrapped validations, types, declared-vs-referenced variables, required-but-missing values, resource ID existence, repo URL provider validity, and trigger permissions.
-
-Both layers run; both must pass. See [reference-validation-pipeline](reference-validation-pipeline.md).
+Schema and server validation check key names, regex-wrapped validations, types, declared-vs-referenced variables, literal defaults, required values, Task rules, resource ownership, Repository URLs, schedules, and trigger permissions. See [reference-validation-pipeline](reference-validation-pipeline.md).
 
 ## Related skills
 

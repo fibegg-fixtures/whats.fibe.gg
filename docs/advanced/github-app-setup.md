@@ -1,51 +1,51 @@
 ---
 title: Set up the GitHub App
-description: "For installation owners: register a GitHub App for a self-hosted Fibe, enter it in Installation settings, and let members install it. Step by step, with every URL and permission."
+description: "For installation administrators: register a GitHub App for a self-hosted Fibe installation, save it in Admin Settings, and link it to accounts and organizations."
 slug: /advanced/github-app-setup
-sidebar_position: 8
+sidebar_position: 10
 sidebar_label: GitHub App setup
 image: /img/og/advanced-github-app-setup.png
 keywords: [GitHub App, register GitHub App, GitHub setup, callback URL, setup URL, webhook secret, private key, Fibe Community, self-hosted]
 ---
 
-A self-hosted Fibe installation, Community or Enterprise, has no GitHub App until an administrator registers one. Until then, members see "The GitHub App is not set up on this installation" under **Profile → Git connections**, and private GitHub repositories need a [personal access token](#without-a-github-app) instead.
+A self-hosted Fibe installation (Community or Enterprise) has no GitHub App until an administrator registers one. Until then, **Profile → Advanced Settings → Git connections** displays "The GitHub App is not set up on this installation", and private GitHub repositories require a [personal access token](#without-a-github-app).
 
-This page is for the installation's owner or another administrator. It takes about ten minutes:
+This walkthrough is for installation administrators and takes about ten minutes:
 
-1. [Check the prerequisites](#before-you-start).
-2. Register the App on GitHub, [with one tap from the iPhone app](#option-a-register-from-the-fibe-iphone-app) or [by hand](#option-b-register-the-app-on-github).
-3. [Enter it in Installation settings](#enter-the-app-in-fibe) (by-hand registration only).
-4. [Install it](#install-the-app) on the GitHub accounts and organizations whose repositories Fibe should use.
+1. [Check the prerequisites](#prerequisites).
+2. Register the App on GitHub, either [with one tap from the Fibe app (iPhone and Mac)](#option-a-register-from-the-fibe-app-iphone-and-mac) or [manually on GitHub](#option-b-register-the-app-on-github).
+3. [Enter the App credentials in Fibe](#enter-the-app-in-fibe) (manual registration only).
+4. [Install the App](#install-the-app) on the GitHub accounts and organizations whose repositories Fibe should access.
 
-In the examples, the installation's address is `https://fibe.example.com`. Replace it with the real address everywhere.
+The examples below use `https://fibe.example.com`. Replace it with the installation's actual address everywhere.
 
-## Before you start
+## Prerequisites
 
-- **A public HTTPS address.** GitHub sends people back to Fibe and delivers webhooks there, so it must reach the installation over HTTPS on a public host name. Set it in **Installation settings → Domains & network → Public URL**. `localhost`, plain HTTP and private network addresses do not work with github.com.
-- **An administrator account** on the installation.
-- **A GitHub account that will own the App**: a personal account, or an organization where the person registering is an owner.
+- **A public HTTPS address**: GitHub redirects browsers back to Fibe and delivers webhooks over HTTPS, so the installation must be reachable at a public HTTPS hostname configured under **Admin → Settings → Domains & network → Public URL**. `localhost`, plain HTTP, and private-network addresses do not work with `github.com`.
+- **An installation administrator account**.
+- **A GitHub account that will own the App**: either a personal GitHub account or an organization owned by the administrator.
 
 ### Choose the App's owner
 
-A GitHub App is private by default, and a private App can only be installed on the account that owns it. Pick the owner from where the repositories live:
+A GitHub App is private by default and can only be installed on its owning account:
 
 | Repositories live in | Register the App on |
 | --- | --- |
 | One organization | That organization |
 | One personal account | That personal account |
-| Several accounts or organizations | Any of them, then make the App public (below) |
+| Multiple accounts or organizations | Any of them, then make the App public (below) |
 
-To use the App on several accounts, open the App's settings on GitHub after registering it, go to **Advanced → Make public**. Anyone on GitHub can then install it on their own account, and that account's repository events are sent to the installation. Keep it private when one account is enough.
+To install the App across multiple accounts or organizations, open the App's settings on GitHub after creation and choose **Advanced → Make public**. Anyone on GitHub can then install it on their account, and events for those installations flow to the Fibe installation. Keep the App private when one account or organization is enough.
 
-## Option A: register from the Fibe iPhone app
+## Option A: register from the Fibe app (iPhone and Mac)
 
-Administrators who use Fibe for iPhone can let Fibe fill in GitHub's form:
+Administrators using the Fibe app on iPhone or Mac can let Fibe pre-fill GitHub's manifest form automatically:
 
-1. In the app, open the installation's settings and choose **GitHub App**.
-2. To register the App for an organization, enter its login under **Organization**. Leave it empty for a personal account.
-3. Tap **Register on GitHub**, check the details GitHub shows, and create the App.
+1. Open the installation's settings in the app and choose **GitHub App**.
+2. To register the App under a GitHub organization, enter its login under **Organization**; leave it blank for a personal account.
+3. Choose **Register on GitHub**, review the details on GitHub, and confirm creation.
 
-GitHub sends Fibe the App ID, keys and secrets, and Fibe tests and saves them. Nothing needs copying. Continue with [Install the App](#install-the-app). The start link expires after 10 minutes. Registration is refused when the installation already has an App; replace an App by hand instead.
+GitHub returns the App ID, client credentials, private key, and webhook secret directly to Fibe, which validates and saves them automatically. Continue with [Install the App](#install-the-app). The registration link expires after 10 minutes. Manifest registration is refused if the installation already has a GitHub App configured; replace an existing App manually instead.
 
 ## Option B: register the App on GitHub
 
@@ -58,115 +58,116 @@ GitHub sends Fibe the App ID, keys and secrets, and Fibe tests and saves them. N
 
 | GitHub field | Value |
 | --- | --- |
-| GitHub App name | Any unique name of up to 34 characters, for example `Fibe fibe.example.com` |
+| GitHub App name | Any unique name up to 34 characters, e.g. `Fibe fibe.example.com` |
 | Homepage URL | `https://fibe.example.com` |
 | Callback URL | `https://fibe.example.com/auth/github/callback` |
-| Expire user authorization tokens | Leave on |
-| Request user authorization (OAuth) during installation | Leave off |
-| Enable Device Flow | Leave off |
+| Expire user authorization tokens | Enabled |
+| Request user authorization (OAuth) during installation | Disabled |
+| Enable Device Flow | Disabled |
 | Setup URL | `https://fibe.example.com/git_connections/github/install` |
-| Redirect on update | On |
-| Webhook: Active | On |
+| Redirect on update | Enabled |
+| Webhook: Active | Enabled |
 | Webhook URL | `https://fibe.example.com/webhooks/github` |
-| Webhook secret | A long random value. Generate one with `openssl rand -hex 32` and keep it for [Enter the App in Fibe](#enter-the-app-in-fibe) |
+| Webhook secret | A long random hex string (for example `openssl rand -hex 32`); keep it for [Enter the App in Fibe](#enter-the-app-in-fibe) |
 | SSL verification | Enabled |
 | Where can this GitHub App be installed? | **Only on this account**, unless the App must be [public](#choose-the-apps-owner) |
 
-**Permissions.** These are the permissions Fibe requests when it registers the App itself:
+**Permissions** requested by Fibe:
 
 | Group | Permission | Access |
 | --- | --- | --- |
 | Repository | Administration | Read and write |
 | Repository | Contents | Read and write |
-| Repository | Metadata | Read-only (GitHub requires it) |
+| Repository | Metadata | Read-only (required by GitHub) |
 | Organization | Administration | Read and write |
 | Account | Email addresses | Read-only |
 
-Fibe Enterprise also requests **Organization → Members: Read-only**, which lets a Team prove it owns a GitHub organization.
+Fibe Enterprise also requests **Organization → Members: Read-only** so a Team can verify ownership of a GitHub organization when linking it.
 
-Smaller sets work for fewer features: cloning and reading needs only Contents read and Metadata, pushing from Playgrounds and Agents needs Contents write, and creating repositories needs Administration write.
+Smaller permission sets work for narrower use cases: cloning and reading requires only **Contents: Read-only** and **Metadata**, pushing from Playgrounds and Agents requires **Contents: Read and write**, and creating repositories requires **Administration: Read and write**.
 
-**Subscribe to events:** Create, Delete, Fork, Public, Push and Repository. GitHub sends installation events to every App without a subscription.
+**Subscribe to events**: Create, Delete, Fork, Public, Push, and Repository. GitHub sends installation lifecycle events to every App automatically.
 
 Click **Create GitHub App**.
 
-### 3. Collect the App's values
+### 3. Collect the App's credentials
 
-GitHub opens the new App's settings page (**General**). Gather six values:
+On the new App's **General** page on GitHub, collect six values:
 
-| Value | Where it is on GitHub |
+| Value | Where to find it on GitHub |
 | --- | --- |
-| App ID | Top of the page, under **About** |
+| App ID | Top of **General**, under **About** |
 | Client ID | Under **About** |
-| Client secret | **Generate a new client secret**. GitHub shows it once: copy it now |
-| Private key | **Private keys → Generate a private key**. A `.pem` file downloads |
-| App slug | The last part of the App's public link `https://github.com/apps/<slug>` |
-| Webhook secret | The value generated in step 2 |
+| Client secret | Click **Generate a new client secret** (shown once; copy immediately) |
+| Private key | Under **Private keys**, click **Generate a private key** (downloads a `.pem` file) |
+| App slug | Last path segment of the App's public link `https://github.com/apps/<slug>` |
+| Webhook secret | The random secret generated in step 2 |
 
-The client secret, private key and webhook secret are secrets: paste them only into Fibe and keep the `.pem` file safe, or delete it after saving.
+Treat the client secret, private key, and webhook secret as secrets: paste them only into Fibe and delete or securely store the `.pem` file afterward.
 
 ## Enter the App in Fibe
 
-1. Open **Installation settings → Source control** (`https://fibe.example.com/admin/settings/source_control`) and find **GitHub App**.
-2. Fill in **App slug**, **App ID**, **Client ID**, **Client secret** and **Webhook secret**.
-3. Open the `.pem` file in a text editor and paste all of it into **Private key**, including the `-----BEGIN` and `-----END` lines. Where a multi-line value is awkward, paste the file as one Base64 line into **Private key (Base64)** under the advanced fields instead (`base64 < key.pem | tr -d '\n'`); it takes precedence over **Private key**.
-4. Leave **GitHub App connection** at its default.
-5. Click **Test connection**. Fibe signs in to GitHub as the App and checks that the App ID, private key and Client ID belong together. It does not check the client secret or the webhook secret.
-6. Click **Review & save**, check the changes, then click **Save**.
+1. Open **Admin → Settings → Source control** (`https://fibe.example.com/admin/settings/source_control`) and locate **GitHub App**.
+2. Enter **App slug**, **App ID**, **Client ID**, **Client secret**, and **Webhook secret**.
+3. Open the downloaded `.pem` file in a text editor and paste the full PEM block—including the `-----BEGIN` and `-----END` lines—into **Private key**. If single-line input is easier, encode it with `base64 < key.pem | tr -d '\n'` and paste into **Private key (Base64)** under the advanced fields instead; Base64 takes precedence over **Private key**.
+4. Leave **GitHub App connection** at its default mode.
+5. Click **Test connection**. Fibe authenticates to GitHub as the App and verifies that the App ID, private key, and Client ID match. (This probe does not check the client secret or webhook secret.)
+6. Click **Review & save**, review the diff, and click **Save**.
 
-For GitHub Enterprise Server, also set **API base URL** (for example `https://github.example.com/api/v3`) and **Web base URL** (`https://github.example.com`) under the advanced fields. Turn on **Allow private network GitHub** only when that server has a private address.
+For GitHub Enterprise Server, expand the advanced fields and set **API base URL** (for example `https://github.example.com/api/v3`) and **Web base URL** (`https://github.example.com`). Enable **Allow private network GitHub** only when that server runs on a private network.
 
 ## Install the App
 
-Each member installs the App on the GitHub accounts and organizations whose repositories they use. The owner does this too.
+Each user (including the installation owner) installs the App on the GitHub accounts and organizations whose repositories they need:
 
-1. Open **Profile → Git connections** (`https://fibe.example.com/git_connections`).
-2. Click **Install GitHub App**. GitHub asks where to install it and which repositories to grant.
-3. Choose the account or organization and the repositories, then click **Install**.
-4. GitHub sends the browser back to Fibe, which shows "GitHub App installation linked." and lists the installation under **App installations**.
+1. Open **Profile → Advanced Settings → Git connections** (`https://fibe.example.com/git_connections`).
+2. Click **Install GitHub App**.
+3. Select the GitHub account or organization and the repositories to grant, then click **Install**.
+4. GitHub returns the browser to Fibe, which confirms "GitHub App installation linked." and lists the installation under **App installations**.
 
-If an organization owner installed the App earlier, or the installation was made from GitHub, click **Connect GitHub account** to find it and link it. Installing on an organization needs an owner of that organization, or their approval. More about installations, permissions and removal: [GitHub Apps](/advanced/github-apps/).
+If an organization owner already installed the App or installed it directly from GitHub, click **Connect GitHub account** to discover and link it. Organization installations require an owner of that organization (or owner approval). For details on permissions, unlinking, and Enterprise Team organization linking, see [Git connections](/advanced/github-apps/).
 
-From the CLI, `fibe github apps connect` prints the install link.
+From the CLI, `fibe github apps connect` prints the installation link.
 
-## Check that it works
+## Verify the setup
 
-- **Repositories:** add a [Repository](/concepts/repositories/) for a private repository the installation covers. Fibe saves it and can clone it.
-- **Webhooks:** on GitHub, open the App's settings, then **Advanced → Recent Deliveries**. Deliveries to `/webhooks/github` should show a green check. A push to a covered repository adds one.
+- **Repositories**: add a private [Repository](/concepts/repositories/) covered by the installation and confirm Fibe saves and clones it.
+- **Webhooks**: open the App's settings on GitHub, go to **Advanced → Recent Deliveries**, and push a commit to a covered repository; deliveries to `/webhooks/github` should return HTTP 2xx.
 
 ## Troubleshooting
 
 | Symptom | Cause and fix |
 | --- | --- |
-| "GitHub must reach this installation at a public HTTPS address" | Set **Domains & network → Public URL** to the public `https://` address. |
-| **Test connection** fails | The App ID and private key do not belong together, or the Client ID belongs to another App. Copy the values again from the App's General page, or generate a new private key. For GitHub Enterprise Server, check both base URLs. |
-| Members see "The GitHub App is not set up on this installation" | App ID or App slug is missing, the settings were not saved, or **Source control → GitHub → GitHub access** is Off. |
-| GitHub says the redirect URI is not associated with the App | The Callback URL on GitHub does not match `https://fibe.example.com/auth/github/callback` exactly. |
-| After installing, GitHub does not return to Fibe | The Setup URL is missing or wrong. Fix it on GitHub, then use **Connect GitHub account** under Git connections to link the installation. |
-| Fibe cannot verify an installation | Connect the GitHub account that has access to it; see [GitHub Apps](/advanced/github-apps/#install). |
-| Webhook deliveries fail with 401 or 403 | The webhook secret on GitHub and in Fibe differ. Set the same value in both places. |
-| The App cannot be installed on an organization | The App is private and owned by another account. Make it [public](#choose-the-apps-owner) or register a new App on that organization. |
-| The App ID was replaced | Fibe now uses a different App. Installations of the old App stop working: members install the new App. |
+| "GitHub must reach this installation at a public HTTPS address" | Set **Admin → Settings → Domains & network → Public URL** to the public `https://` address. |
+| **Test connection** fails | The App ID and private key do not match, or the Client ID belongs to a different App. Re-copy values from the App's **General** page or generate a fresh private key. For GitHub Enterprise Server, verify both base URLs. |
+| Members see "The GitHub App is not set up on this installation" | App ID or App slug is missing, the draft was not saved, or **Source control → GitHub → GitHub access** is turned off. |
+| GitHub reports the redirect URI is not associated with the App | Verify the Callback URL on GitHub matches `https://fibe.example.com/auth/github/callback` exactly. |
+| GitHub does not redirect back to Fibe after installing | Verify the Setup URL on GitHub, then click **Connect GitHub account** under **Git connections** to link the installation. |
+| Fibe cannot verify an installation | Connect the GitHub account with access to that installation; see [Git connections → Install](/advanced/github-apps/#install). |
+| Webhook deliveries fail with 401 or 403 | The webhook secret in GitHub and Fibe do not match; update both to the same value. |
+| The App cannot be installed on an organization | The App is private and owned by another account. Make it [public](#choose-the-apps-owner) or register a dedicated App on that organization. |
+| The App ID was replaced | Fibe now targets a different GitHub App; installations of the old App stop working and members must install the new App. |
 
 ### Rotate the webhook secret
 
-Generate a new secret and set it on GitHub. In Fibe, set it as **Webhook secret** and put the old one in **Previous webhook secret**, with **Previous secret valid until** a short time ahead (both under the advanced fields). Fibe accepts both until then, so no deliveries are lost.
+Generate a new secret and update it on GitHub. In Fibe's **Source control → GitHub App** settings, set the new value as **Webhook secret**, move the old value into **Previous webhook secret**, and set **Previous secret valid until** to a short future window (both under advanced fields). Fibe accepts both secrets until that timestamp so in-flight deliveries succeed without interruption.
 
 ## Without a GitHub App
 
-Public repositories clone without any GitHub setup. For private repositories without an App:
+Public repositories clone without any GitHub App setup. For private repositories without a GitHub App:
 
-- paste a [personal access token on each Repository](/concepts/repositories/#3-paste-a-personal-access-token-per-repository), or
-- set one shared token for the installation in **Source control → GitHub → Personal access token**.
+- paste a [personal access token on each Repository](/concepts/repositories/#3-paste-a-personal-access-token-per-repository),
+- add a personal access token under **Profile → Advanced Settings → Git connections**, or
+- configure one shared token for the installation under **Admin → Settings → Source control → GitHub → Personal access token**.
 
-Tokens do not deliver webhooks, so push events do not reach Fibe.
+Personal access tokens do not receive GitHub webhooks, so push and pull-request events do not trigger automatically.
 
 ## Guide an owner through this (AI assistants)
 
-An owner may ask an assistant "how do I configure GitHub?" with a link to this page. The browser steps are theirs. Assistants can guide them like this:
+When an administrator shares this page and asks how to configure GitHub, the browser interactions belong to the administrator. Guide them in order:
 
-1. Get the installation's address, as in [step 1 of the start instructions](https://whats.fibe.gg/llms.txt), and confirm it answers `https://<address>/up.json` with `"status":"ok"`. Use that address in every URL above.
-2. Confirm they are an administrator: they can open `https://<address>/admin/settings`.
-3. Ask whether they use Fibe for iPhone. If yes, Option A is quickest. Otherwise help them [choose the App's owner](#choose-the-apps-owner) and fill in Option B, giving them each field value with their real address filled in.
-4. Never ask them to paste the client secret, private key or webhook secret into the chat. To make a webhook secret, run `openssl rand -hex 32` on their computer only if the output goes straight to their clipboard (macOS: `openssl rand -hex 32 | pbcopy`), or let them run it.
-5. Walk them through [Enter the App in Fibe](#enter-the-app-in-fibe), **Test connection** and [Install the App](#install-the-app), then [check that it works](#check-that-it-works). Use [Troubleshooting](#troubleshooting) for any message they report.
+1. Obtain the installation's public address (as in [step 1 of the quickstart](https://whats.fibe.gg/llms.txt)) and confirm `https://<address>/up.json` returns `"status":"ok"`. Substitute that address into every URL above.
+2. Confirm administrator access: the user can open `https://<address>/admin/settings`.
+3. Ask whether they use the Fibe app on iPhone or Mac. If yes, Option A is fastest. Otherwise help choose the App's owner and provide every Option B field pre-filled with their real installation address.
+4. Never ask the administrator to paste the client secret, private key, or webhook secret into chat. To generate a webhook secret locally without echoing it, copy directly to the clipboard (for example `openssl rand -hex 32 | pbcopy` on macOS) or let the administrator run `openssl rand -hex 32` themselves.
+5. Walk through [Enter the App in Fibe](#enter-the-app-in-fibe), **Test connection**, [Install the App](#install-the-app), and [Verify the setup](#verify-the-setup), using [Troubleshooting](#troubleshooting) for any error reported.

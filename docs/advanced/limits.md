@@ -1,29 +1,49 @@
 ---
 title: Limits & Quotas
-description: Inspect owner-scoped resource limits and the installation administrator quota controls.
+description: Inspect Personal and Team resource quotas and manage owner overrides on Enterprise installations.
 slug: /advanced/limits
-sidebar_position: 3
-keywords: [limits, quotas, usage, caps, self-hosted]
+sidebar_position: 5
+image: /img/og/advanced-limits.png
+keywords: [limits, quotas, usage, caps, self-hosted, Enterprise]
 ---
 
-Fibe applies resource limits at supported admission points in a self-hosted installation.
+:::info[Enterprise]
+Owner quotas and per-parent caps are Enterprise-only; Community installations do not apply quota limits.
+:::
 
-## Inspecting limits
+Fibe Enterprise enforces configurable resource limits per workspace (Personal or Team) and per-parent caps on nested records.
 
-Open **Profile → Advanced Settings → Limits & Quotas** to inspect the selected owner's usage. Installation administrators manage policy in **Admin → Users → select an account → Resource Quotas**. The API exposes owner-scoped quota reads at `/ui-api/v1/quotas`; authorized installation administrators can also inspect or change supported policy through `/admin-api/v1/quotas` and the operator quota page at `/quotas`.
+## Inspecting and managing limits
 
-Personal and Team ownership are evaluated independently. A Team resource uses that Team's capacity policy, not the creator's Personal quota. Existing resources are retained when a limit is lowered; the lower limit applies to later admissions.
+- **Workspace members**: open **Profile → Advanced Settings → Limits & Quotas** to inspect the selected workspace's **Resource Quotas** (current usage, effective limit, progress meter, and `OK` / `Near limit` / `Exceeded` status) and **Per-Parent Caps**.
+- **Installation administrators**: open **Admin → Users** (`/admin/players`, titled **All Users**), select an account, and edit its **Resource Quotas**.
+- **API**: owner-scoped quota reads are available at `/ui-api/v1/quotas`, and administrator reads and overrides are exposed at `/admin-api/v1/quotas`.
+
+Personal and Team ownership are evaluated independently. Creating a resource in a Team workspace counts against that Team's quota, not the creator's Personal quota. Lowering a limit leaves existing resources intact and applies to subsequent creations.
 
 ## What is enforced
 
-Quota support is attached to individual creation or allocation workflows, not inferred from a row in a usage table. Current native admission covers API-key limits and selected resource paths including Host and Repository capacity; some other resource and per-parent adapters remain incomplete. The response reports current usage, effective limit, source, and policy revision where available. A missing or unavailable usage adapter is not a zero-use guarantee.
+Enterprise enforces quotas across all owned resource kinds and key workspace items:
 
-Installation administrators can configure supported owner limits. For count quotas, values are non-negative integers; size quotas use decimal MB values where the key is a size limit. An override of zero denies new allocation. Removing an override restores the configured default. Changing policy requires current administrator authority and recent authentication; stale policy revisions are rejected so an operator can review the current value before saving.
+- **Workspace resource quotas**: Hosts, Repositories, Specs, Playgrounds, Agents, Secrets, Job ENV entries, Webhook endpoints, Templates, and ENV packs, plus Personal API Keys, Agent Presets, Agent Schedules, and Library Artefacts per User.
+- **Per-parent caps**: nested limits such as mounted files per Agent, mounted file size (MB), Artefacts per Agent, build records per Repository, webhook deliveries per endpoint, Template versions per Template, Template body length, and Agent Preset revisions per Preset.
 
-Defaults can be configured by the installation. Do not rely on a fixed quota number across installations; inspect this page for usage or the current quota API response.
+Each quota entry reports current usage, effective limit, limit source (installation default or owner override), and policy revision.
+
+## Configuring overrides
+
+Installation administrators can override individual limits per owner:
+
+- **Count quotas** accept non-negative integers. Setting an override to `0` blocks new creation of that resource.
+- **Size quotas** accept decimal megabyte (MB) values.
+- **Restoring defaults**: removing an override falls back to the installation's configured default.
+- **Safety checks**: updating quota policy requires active administrator authority and recent authentication. Policy writes check the current revision so stale edits are rejected rather than overwriting concurrent changes.
+
+Default values can be customized per installation. Check **Limits & Quotas** or the quota API for the active limits on a given installation instead of assuming fixed numbers.
 
 ## Related
 
-- [Self-hosted operation](/concepts/self-hosted/): compute, backup, and ownership model.
-- [Teams](/concepts/teams/): independent Personal and Team ownership.
+- [Self-hosted operation](/concepts/self-hosted/): installation topology, backup, and ownership model.
+- [Teams](/concepts/teams/) (Enterprise): independent Personal and Team workspaces.
+- [API Keys](/advanced/api-keys/): Personal API key limits and management.
 - [API reference](/api/): quota endpoints and schemas.

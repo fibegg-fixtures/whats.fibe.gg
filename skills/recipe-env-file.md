@@ -1,24 +1,24 @@
 ---
 name: recipe-env-file
-description: Use to set `fibe.gg/env_file` for dynamic services so Fibe knows which example env file in the repo to read defaults from. Covers the difference between Compose `env_file:` and Fibe `fibe.gg/env_file`.
+description: Use to set `fibe.gg/env_file` on dynamic services so Fibe reads default environment values from a Repository's example env file, and understand how it differs from Compose `env_file:`.
 ---
 
 # Recipe: `fibe.gg/env_file`
 
-`fibe.gg/env_file` tells Fibe where to find an **example** env file in the cloned repo. Fibe reads it during build/setup to seed unset env variables with safe defaults. Default: `.env.example`.
+`fibe.gg/env_file` tells Fibe which **example** environment file inside the cloned Repository supplies lowest-precedence default environment values. When omitted on a dynamic service, Fibe looks for `.env.example`.
 
-## Confusing twin: Compose `env_file:`
+## Difference from Compose `env_file:`
 
-Compose `env_file:` loads a file into the container's environment at runtime:
+Compose `env_file:` loads a file directly into the container environment at container startup:
 
 ```yaml
 services:
   web:
     env_file:
-      - .env                # loaded into container env at start
+      - .env                # loaded by Compose at container start
 ```
 
-`fibe.gg/env_file:` points to an **example template** Fibe inspects:
+`fibe.gg/env_file` points Fibe to an example file in the Repository whose `KEY=value` pairs seed unset defaults during deployment:
 
 ```yaml
 services:
@@ -27,19 +27,19 @@ services:
       fibe.gg/env_file: env.example
 ```
 
-The two are independent. A template can use either, both, or neither.
+The two settings are independent; a service can use either, both, or neither.
 
 ## When to set `fibe.gg/env_file`
 
-- The repo has a non-default example file path (`env-beta.example`, `.env.dist`, `config/env.example`).
+- The Repository uses a different filename such as `env-beta.example`, `.env.dist`, or `config/env.example`.
 - The example file lives in a subdirectory.
-- A *different* example file is explicitly wanted per template (e.g. one template for dev, one for production, each pointing to a different example).
+- Different templates for the same Repository should read defaults from different example files (for example development vs production).
 
-Default fallback `.env.example` is fine for most projects.
+If the Repository uses `.env.example` at the root, you can omit `fibe.gg/env_file`.
 
 ## Schema
 
-Value must match `^[A-Za-z0-9_./-]+$`: path-like. Empty value is also valid.
+Values must match `^[A-Za-z0-9_./-]+$` (or be empty).
 
 ## Examples
 
@@ -49,40 +49,40 @@ labels:
 ```
 
 ```yaml
-# example file in a subdir
+# example file in a subdirectory
 labels:
   fibe.gg/env_file: deploy/env.example
 ```
 
 ```yaml
-# variable-driven
-labels:
-  fibe.gg/env_file: .env.example
+# variable-driven example file path
+services:
+  web:
+    labels:
+      fibe.gg/env_file: .env.example
 
 x-fibe.gg:
   variables:
     ENV_FILE:
-      name: "Env example file"
+      name: "Example env file"
       default: ".env.example"
-      path: labels.fibe.gg/env_file
+      path: services.web.labels.fibe.gg/env_file
 ```
 
-## What Fibe does with the file
+## How Fibe uses the file
 
-The runtime parses the file as KEY=value lines, then uses the values as defaults for the corresponding `environment:` keys when launching. The file is **NOT** copied into the running container: only the values are read at setup time.
+When preparing a deployment, Fibe reads `KEY=value` entries from the example file at the service's selected branch and applies them as lowest-precedence defaults for unset keys. The example file itself is **not** injected as a Compose `env_file:` mount—higher-precedence values come from the template's `environment:`, Spec overrides, `x-fibe.gg.variables` bindings, and (in Enterprise) ENV packs or Job ENV.
 
-This is why the file is called "example": it's a template the repo author maintains, not the actual env. Real env values come from the template's `environment:` + `x-fibe.gg.variables` bindings.
+## Static services and `fibe.gg/env_file`
 
-## Static services + `fibe.gg/env_file`
-
-Doesn't make sense: static services don't clone a repo, so there's no file to read. Setting `fibe.gg/env_file` on a static service is silently ignored.
+Static services (services without `fibe.gg/repo_url`) do not clone a Repository, so `fibe.gg/env_file` has no effect on them.
 
 ## Pitfalls
 
-- **Pointing at a path outside the repo root**: the file is interpreted relative to the cloned repo root. No `../` traversal.
-- **Confusing with Compose `env_file:`**: read this skill again. They're different.
-- **Expecting the file to be live-reloaded**: it isn't. Env values are baked at launch.
-- **Putting real secrets in the example file**: example files are committed to the Repository. Supply sensitive values through the Native installation's configured credential mechanism.
+- **Traversing outside the Repository root**: `fibe.gg/env_file` is resolved relative to the cloned Repository root; do not use `../`.
+- **Confusing `fibe.gg/env_file` with Compose `env_file:`**: Compose `env_file:` loads a runtime file from disk, whereas `fibe.gg/env_file` reads default `KEY=value` pairs from Git at deploy time.
+- **Expecting live reload**: edits to the example file take effect on the next deploy, not while containers are running.
+- **Committing secrets to the example file**: example files live in Git. Supply real credentials through Spec variables, Playground overrides, or (in Enterprise) Secret Vault and Job ENV.
 
 ## Related skills
 

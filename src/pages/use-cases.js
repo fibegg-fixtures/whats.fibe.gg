@@ -127,7 +127,7 @@ export default function UseCases() {
   return (
     <Layout
       title="Use cases"
-      description="From people who have never written code to research labs and startup founders, Fibe is the missing workshop. Pick a path."
+      description="From solo builders and small businesses to engineering teams and research labs, see how Fibe runs Docker Compose Playgrounds and coding Agents across seven workflows."
     >
       <header className={`fx-band ${styles.hero}`}>
         <div className="fx-wrap fx-center">
@@ -136,8 +136,8 @@ export default function UseCases() {
             <span className="fx-quiet"> For every kind of builder.</span>
           </h1>
           <p className="fx-lede">
-            Everyone depends on software. The internet created apps, smartphones put them in every pocket, and Fibe
-            tailors them to exactly what is needed.
+            Turn a Docker Compose file into isolated Playgrounds on owned Hosts, and pair them with AI coding Agents to
+            build, test and operate software without cloud lock-in.
           </p>
           <div className="fx-actions">
             <a className="button button--primary button--lg" href="#reasons">
@@ -153,7 +153,7 @@ export default function UseCases() {
           <div className="fx-wrap fx-center">
             <h2 id="way-heading" className="fx-headline">
               The Fibe way.
-              <span className="fx-quiet"> Three steps to any idea.</span>
+              <span className="fx-quiet"> Three steps from idea to Playground.</span>
             </h2>
             <ol className={styles.steps}>
               {WAY.map(({step, note}, index) => (

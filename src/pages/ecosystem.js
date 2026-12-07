@@ -32,7 +32,7 @@ const EXTRA_ICONS = {
 const EDITIONS = [
   {
     name: 'Community',
-    blurb: 'For one person or a small group sharing an installation.',
+    blurb: 'Single-account self-hosted edition with a Personal workspace.',
     to: '/community/',
     cta: 'Read the Community guide',
   },

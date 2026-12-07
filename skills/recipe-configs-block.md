@@ -1,23 +1,23 @@
 ---
 name: recipe-configs-block
-description: Use Docker Compose top-level `configs:` to inline small config files (init scripts, conf templates) without bind-mounting from the host. Distinct from Fibe Mounted Files.
+description: Use Docker Compose top-level `configs:` to embed small configuration files (init scripts, nginx or Postgres configs) directly inside a Fibe template instead of bind-mounting local host files.
 ---
 
 # Recipe: Compose `configs:` for inline content
 
-Compose's `configs:` top-level key holds **inline content** that Compose mounts into containers as files. Unlike host bind mounts, the content lives in the template itself, so it's portable across Hosts and survives clean checkout.
+Docker Compose's top-level `configs:` block embeds small text files directly inside the template and mounts them into containers at runtime. Because the content travels with the template, it works identically on every Host without relying on pre-existing local host files.
 
-## Why use `configs:`
+## When to use `configs:`
 
-- Small config snippets (5-50 lines): nginx conf, postgresql.conf, init.sh.
-- Content that should ship with the template, not the app repo.
-- Avoiding bind mounts from host paths that don't exist on Hosts.
+- Small text snippets (roughly 5–50 lines): `nginx.conf`, `postgresql.conf`, `init.sh`.
+- Configuration that belongs with the deployment template rather than the application Repository.
+- Avoiding local bind mounts whose files do not exist on remote Hosts.
 
-For larger/binary files use **Fibe Mounted Files** (Spec/Agent files via `fibe_artefact_upload`), not Compose `configs`. See platform skill `fibe-mounted-files`.
+For larger files, binary assets, or files you want to manage outside the Compose YAML, attach **Mounted Files** directly to the Spec or Agent in the Fibe UI or CLI (note: `fibe_artefact_upload` uploads Enterprise Library Artefacts, not Spec/Agent Mounted Files).
 
 ## Pattern
 
-Declare at the root `configs:` block, reference from a service:
+Define the file under top-level `configs:` and reference it from a service:
 
 ```yaml
 services:
@@ -36,8 +36,6 @@ configs:
       effective_cache_size = 3GB
       max_connections = 200
 ```
-
-Use this pattern for small database config files, init scripts, proxy snippets, or other text files that should travel with the template.
 
 ## Inline shell script via `configs:`
 
@@ -61,32 +59,32 @@ configs:
 ```
 
 Notes:
-- Use `$$` for a literal `$` in the script content for a shell-style env var reference inside the container (e.g. `$$ADMIN_PWD` becomes `$ADMIN_PWD` after Compose escapes the double-dollar).
-- For Fibe template variables to substitute at compile time, use `$$var__NAME` (one `$$`).
+- Double the dollar sign (`$$ADMIN_PWD`) for runtime shell variables so Docker Compose writes a literal `$ADMIN_PWD` into the file instead of interpolating it from the Compose host environment.
+- Use `$$var__NAME` for Fibe template variables substituted at compile time.
 
 ## `configs:` vs `secrets:`
 
-Compose's `secrets:` is intended for sensitive content and mounts it as a file. Use `configs:` for plain configuration and `secrets:` where the application expects a secret file. This Compose feature is distinct from a Secret Vault entry and an ENV pack in the Native Library. Do not commit secret content with the Spec.
+Compose's `secrets:` mounts sensitive files into containers, whereas `configs:` is for non-sensitive configuration. Both are standard Compose features and are separate from Enterprise Secret Vault entries and Library ENV packs. Never commit real credentials inside a Spec's `configs:` or `secrets:` inline content.
 
-## Targets
+## Target paths
 
-The `target:` field is the absolute path inside the container. The container must be willing to read from that path. If the container's image expects the config at a specific path, set `target:` to match.
+Set `target:` to the exact absolute path inside the container where the application expects the file.
 
-## File mode
+## File permissions (`mode`)
 
-Set `mode: 0o400` (or other octal) on the config to control permissions:
+Specify an explicit octal file mode so permissions do not depend on Docker version defaults:
 
 ```yaml
 configs:
   pg_conf:
     content: |
-      ...
+      listen_addresses = '*'
     mode: 0o644
 ```
 
-Default mode varies by Docker version: explicit is safer.
-
 ## Variable-driven content
+
+Fibe substitutes inline `$$var__NAME` markers inside `configs:` content at compile time:
 
 ```yaml
 configs:
@@ -105,22 +103,20 @@ x-fibe.gg:
       default: "3000"
 ```
 
-The Fibe compiler substitutes `$$var__NAME` inside `configs:` content too: it's text-level substitution.
+## When not to use `configs:`
 
-## When NOT to use
-
-- File is larger than ~10 KB. Move to a Mounted File or include in the Dockerfile.
-- File is binary. Use Mounted File.
-- File needs to change without redeploying the template: Mounted File can be re-uploaded.
-- File is the app's source code: it belongs in the repo (use source mount).
+- The file is larger than ~10 KB: use a Spec Mounted File or bake it into the image.
+- The file is binary: use a Spec Mounted File.
+- You want to update the file without editing the Compose YAML: use a Spec Mounted File.
+- The file is application source code: keep it in the Repository and use a source mount or image build.
 
 ## Pitfalls
 
-- **Forgetting the leading pipe `|`**: drops the newlines and YAML may misparse.
-- **YAML treating shell `$VAR` as an alias**: quote or escape. Use `$$VAR` for literal `$VAR`.
-- **Inline content larger than YAML reasonably handles**: splitting a 200-line config across YAML indentation is fragile. Prefer Mounted Files or include in the image.
-- **Forgetting the `target:` path**: without it, Compose mounts at `/<config_name>`, which is rarely intended.
+- **Omitting the block scalar pipe `|`**: newlines collapse and YAML or config syntax breaks.
+- **Unescaped `$VAR` in shell scripts**: Docker Compose interpolates `$VAR` from its startup environment before mounting the config, producing empty strings for unset variables. Escape runtime shell variables as `$$VAR`.
+- **Huge inline blocks**: maintaining hundreds of lines inside indented YAML is error-prone. Move large configs to Mounted Files or the Dockerfile.
+- **Omitting `target:`**: Compose defaults to `/<config_name>`, which rarely matches where the application looks.
 
 ## Related skills
 
-[recipe-anchors-and-aliases](recipe-anchors-and-aliases.md), [recipe-inline-variables](recipe-inline-variables.md), [playbook-rails-app](playbook-rails-app.md), [playbook-postgres-app](playbook-postgres-app.md). Platform skill `fibe-mounted-files` for large/binary files.
+[recipe-anchors-and-aliases](recipe-anchors-and-aliases.md), [recipe-inline-variables](recipe-inline-variables.md), [playbook-rails-app](playbook-rails-app.md), [playbook-postgres-app](playbook-postgres-app.md).

@@ -1,96 +1,94 @@
 ---
 title: Bazaar
-description: The public Template marketplace. Browse, fork, launch Templates other users have published.
+description: The installation's public catalog of Templates and Agent Presets. Browse, fork, and launch published versions.
 slug: /concepts/bazaar
-sidebar_position: 2
+sidebar_position: 10
 image: /img/og/concepts-bazaar.png
-keywords: [Bazaar, marketplace, public templates, discovery, fork, launch]
+keywords: [Bazaar, catalog, public templates, Agent Presets, discovery, fork, launch]
 ---
 
-The **Bazaar** is the public catalog for [Templates](/concepts/specs/#templates) exposed by the installation. Browse, fork, or launch a published version.
+:::info[Enterprise]
+The Bazaar is Enterprise-only; Community installations do not have it.
+:::
 
-## What's in the Bazaar
+The **Bazaar** is the installation's public catalog for published [Templates](/concepts/specs/#templates) and [Agent Presets](/concepts/agent-presets/). Switch between the **Templates** and **Agent Presets** tabs to browse, fork, or launch published versions.
 
-A Template version is listed when it is public and has the metadata required by the catalog. The Bazaar listing is the view filter: Templates aren't a separate codebase, the same Templates power private launches and the public marketplace.
+## What appears in the Bazaar
+
+A Template version appears in the Bazaar when it is marked public and includes the metadata required by the catalog. Bazaar listings are a view over the same Templates stored in [Library](/concepts/library/), not a separate system. Published [Agent Presets](/concepts/agent-presets/) appear under the **Agent Presets** tab with a shortcut back to personal presets in Library.
 
 ## Browse
 
-The Bazaar page lets users:
+From the Bazaar page:
 
 - Search by name, description, or keyword.
-- Filter by category (CI, web app, database, dev environment, etc.).
-- Listings are ordered by last update; searching ranks by match (closest name first) and returns at most 10 results. No match? Up to 5 Fibe-maintained Templates instead of an empty page.
-- Open a Template's detail page for the description, cover image, and version history with changelogs. The variables it asks for appear at launch.
+- Filter Templates by category (CI, web app, database, dev environment, and more).
+- Listings sort by last update by default; searching ranks by name match first and returns up to 10 results. When a search returns no match, the catalog shows up to 5 installation-maintained Templates instead of an empty state.
+- Open any Template detail page to read its description, cover image, and version history with changelogs. Declared variables are prompted at launch time.
 
 ## Launch from the Bazaar
 
-Pick a Template, click Launch:
+Pick a Template and click **Launch**:
 
-1. Fibe creates a fresh Spec bound to the Template's latest version.
-2. Fill in variables the Template asks for.
-3. Pick a target Host.
+1. Fibe creates a fresh [Spec](/concepts/specs/) bound to the Template's latest published version.
+2. Fill in the variables the Template requests.
+3. Choose a target [Host](/concepts/hosts/).
 4. Launch.
 
-The result is a normal [Playground](/concepts/playgrounds/) the user fully owns. The original Template stays where it was: the user's Spec carries a reference to the version launched.
+The result is a normal [Playground](/concepts/playgrounds/) owned by the active workspace. The original Template stays untouched; the new Spec keeps a reference to the launched version.
 
 ## Fork from the Bazaar
 
-Forking makes a private copy of the Template in the user's account. The fork is independent: future updates to the original don't flow into the fork.
+Forking copies a published Template into the active workspace as a private Template. The fork is independent: later updates to the original do not affect it.
 
 Use forking to:
 
-- Customize a published Template without publishing a separate version.
-- Hold a known-good snapshot even if the publisher updates theirs.
-- Modify a Template to point at its own [Repository](/concepts/repositories/) instead of the publisher's.
+- Customize a published Template without publishing a public version.
+- Pin a known-good snapshot even if the original publisher changes theirs.
+- Point the Template at a different [Repository](/concepts/repositories/).
 
 ## Publish to the Bazaar
 
-From a Template the user owns:
+From a Template owned by the active workspace:
 
-1. Fill in publish-ready metadata: description, category, default values that work without a specific environment.
-2. Walk the [publishing checklist](/operate/publishing/).
-3. Mark a version public (the **Make public** action on the version).
+1. Fill in publish-ready metadata: a clear description, an appropriate category, and safe defaults that work on a clean Host.
+2. Walk through [Before publishing](/operate/publishing/).
+3. Mark a version public using **Make public** on that version.
 
-That version becomes public immediately. Anyone can find it in search, open its direct link, and fork or launch it; there is no review queue. Publishing applies per version, so private drafts and published versions can share one Template. A version can be unpublished without affecting the others, and existing forks keep working.
+That version appears in the Bazaar immediately with no review queue; anyone on the installation can search for it, open its link, fork it, or launch it. Visibility is per version, so private drafts and published versions can coexist on one Template. Unpublishing a version leaves other versions and existing forks intact.
 
-## Quality bar
+## Quality expectations
 
-The Bazaar is a public surface. Before publishing:
-
-- Real test launch from a fresh setup. No leftover state.
-- Variables are honest about what launchers must provide. No hidden hardcoded values.
-- Screenshots in the launch's mutters so future launchers see success.
-- Description states the Template's purpose and contents.
-
-See [Before publishing](/operate/publishing/) for the full checklist.
+Because public versions go live immediately, test every Template from a clean setup with no hardcoded secrets or leftover state, ensure required variables are declared honestly, and verify the description matches what the Template launches. Walk the complete [Before publishing](/operate/publishing/) checklist before clicking **Make public**.
 
 ## Public profile
 
-Public Template versions may appear on the publisher's profile and in the installation’s Bazaar. Visibility follows the Template version’s public setting.
+Public Template versions can appear on the publisher's public profile as well as in the installation's Bazaar, following each version's visibility setting.
 
 ## FAQ
 
 <details>
-<summary>Is the Bazaar moderated?</summary>
+<summary>How is the Bazaar moderated?</summary>
 
-Fibe staff can take down Templates that are malicious, broken, or misleading. Anyone who finds one can report it to support: there's no in-product report button yet.
+Installation administrators moderate the Bazaar from **Admin → Templates**. Administrators can review Template versions, approve or unpublish catalog listings, and designate system Templates.
 </details>
 
 <details>
-<summary>How many Templates can a user publish?</summary>
+<summary>How many Templates can an owner publish?</summary>
 
-Template and version admission is governed by the installation’s quota policy where implemented. See [Limits & Quotas](/advanced/limits/).
+Template and version creation are governed by the installation's quota policy (defaults: 20 Templates per owner and 100 versions per Template). See [Limits & Quotas](/advanced/limits/).
 </details>
 
 <details>
-<summary>What happens to running Playgrounds if the publisher unpublishes?</summary>
+<summary>What happens to running Playgrounds if a publisher unpublishes a Template?</summary>
 
-Nothing. Running Playgrounds keep running. The Template version is already cloned into the Spec. It just can't pull future versions from a Template that's no longer public.
+Nothing. Running Playgrounds keep running because the Template version was already copied into each Spec. Those Specs simply cannot switch to future versions from a Template that is no longer public.
 </details>
 
 ## Related
 
-- [Specs & Templates](/concepts/specs/): Template authoring lifecycle, and what a Bazaar launch produces.
-- [Library](/concepts/library/): manage templates and choose which versions to publish.
-- [Before publishing](/operate/publishing/): publishing checklist.
-- **[Fibe Templates](/authoring/overview/)**: full authoring guide.
+- [Specs & Templates](/concepts/specs/): Template authoring lifecycle and what a Bazaar launch produces.
+- [Agent Presets](/concepts/agent-presets/): reusable Agent starter configurations published in Bazaar.
+- [Library](/concepts/library/): manage Templates and choose which versions to publish.
+- [Before publishing](/operate/publishing/): full pre-publication checklist.
+- **[Fibe Templates](/authoring/overview/)**: complete authoring guide.

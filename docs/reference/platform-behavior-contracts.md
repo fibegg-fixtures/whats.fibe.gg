@@ -1,71 +1,88 @@
 ---
-title: Native behavior reference
-description: Source-pinned Native Fibe Compose, resource, and API reference with links to the authoritative contracts.
+title: Platform behavior reference
+description: Reference summary of Fibe resources, Compose rules, Tasks, credentials, runtime environment variables, Hosts, and authorization.
 slug: /reference/platform-behavior-contracts
 sidebar_position: 7
-keywords: [Fibe, Native, API, Compose, contracts, reference]
+image: /img/og/reference-platform-behavior-contracts.png
+keywords: [Fibe, API, Compose, contracts, reference, behavior]
 ---
 
-# Native behavior reference
+# Platform behavior reference
 
-This page summarizes behavior visible in the Native API and Compose implementation. The published [OpenAPI contract](https://whats.fibe.gg/native/openapi.json), [route manifest](https://whats.fibe.gg/native/route-manifest.json), and [Compose schema](https://whats.fibe.gg/schemas/fibe-compose.v1.schema.json) carry the precise operation and field shapes. The website source manifest records the reviewed source revisions. A source review describes those commits; it does not qualify an installed runtime or a released consumer.
+This page summarizes core Fibe platform behavior across resources, Compose compilation, runtime environment variables, and authorization. For exact endpoint payloads and field types, consult the [OpenAPI specification](https://whats.fibe.gg/native/openapi.json), [route manifest](https://whats.fibe.gg/native/route-manifest.json), and [Compose JSON Schema](https://whats.fibe.gg/schemas/fibe-compose.v1.schema.json).
 
 ## Product resources
 
-The Native application exposes resources using the terms Host, Spec, Repository, Team, Task, Agent, Library, Audit Logs, and Playground (Team, Task, Library and Audit Logs are Enterprise). A Host provides the runtime context for workloads. A Spec describes configuration. A Playground is a long-running environment; a Task is work intended to complete. Repositories supply connected source. Team ownership scopes shared resources and is enforced by API authorization.
+Fibe organizes workloads around canonical resources:
 
-The API contract includes resource routes for Hosts, Repositories, Specs, Playgrounds, Tasks, Agents, Teams, Library records, and Audit Logs. Use the OpenAPI document to inspect each operation's parameters, request body, and response schema.
+- **Community and Enterprise**: **Host** (Docker machine executing workloads), **Repository** (connected Git source), **Spec** (Compose definition and configuration), **Playground** (long-running environment), and **Agent** (AI coding agent runtime).
+- **Enterprise additions**: **Team** (shared workspace ownership), **Task** (finite job-mode workload), **Library** (Templates, ENV packs, Artefacts, Feedback, Mutters, Agent Presets), and **Audit Logs** (read-only workspace history).
 
-## Compose and Spec configuration
+All API operations enforce resource ownership and scope checks against the active Personal or Team workspace.
 
-Fibe validates `fibe.gg/` labels and cross-field rules before generating
-runtime Compose. Unknown labels in this namespace fail parsing.
-[Supported labels and schema](/reference/json-schema/#supported-label-set)
+## Compose and Spec rules
 
-Compose variables are declared under `x-fibe.gg.variables` and can bind values to YAML paths. Native validation checks variable names, references, defaults, and target service paths. See [template variables](/reference/reference-template-variables) and the [validation pipeline](/reference/reference-validation-pipeline).
+Fibe parses and validates `fibe.gg/` labels and cross-field rules before compiling runtime Compose:
+
+- Unknown labels in the `fibe.gg/` namespace fail parsing. See [Supported labels and schema](/reference/json-schema/#supported-label-set).
+- `fibe.gg/repo_url` accepts HTTPS GitHub URLs and configured Gitea host URLs; `ssh://` and SCP-style Git URLs are rejected.
+- `fibe.gg/source_mount` sets the container mount target for cloned source and defaults to `working_dir`, falling back to `/app`.
+- `fibe.gg/create_branch` and `fibe.gg/base_branch` support creating a new branch from a distinct base branch when launching a source-backed service.
+- Relative host bind mounts under the Playground directory are supported and pre-created automatically; named volumes preserve declared driver options and `external: true` references.
+- Variables declared under `x-fibe.gg.variables` bind values to YAML paths; path-write errors fail compilation. See [`reference-template-variables`](/reference/reference-template-variables/) and [`reference-validation-pipeline`](/reference/reference-validation-pipeline/).
 
 ## Tasks and automation
 
 :::info[Enterprise]
-Tasks, schedules and triggers are Enterprise-only; Community installations do not have them.
+Tasks, schedules, and Repository triggers are Enterprise-only; Community installations do not include them.
 :::
 
-The Native API represents finite work as Tasks and exposes operations to list, retrieve, trigger, rerun, and cancel Task runs. Spec configuration also includes schedule and repository-trigger operations. Exact request fields and authorization requirements are in the [OpenAPI contract](https://whats.fibe.gg/native/openapi.json).
+Fibe Enterprise models finite runs as **Tasks** with operations to list, inspect, trigger, rerun, and cancel runs, plus schedule and Repository-trigger configuration on job-mode Specs:
 
-Compose's `fibe.gg/job_watch` label identifies services whose exit is used to determine a Task outcome. Configure the command to finish when its work is done. Keep long-running application services in a Playground workload.
+- Enabling `job_mode: true` requires at least one service with `fibe.gg/job_watch: true` and zero exposed services. Watched service exit codes determine the Task outcome.
+- Schedules accept both 5-field POSIX cron expressions and plain-language schedules (such as `every day at 9am` or `every 5 minutes`).
+- Overlapping runs of a stateful (`persist_volumes`) Task queue sequentially rather than executing concurrently.
+- Pull-request triggers check out and run against the pull request head branch.
 
-## Vault Secrets, Job ENV, and ENV packs
+## Secret Vault, Job ENV, and ENV packs
 
 :::info[Enterprise]
-The Secret Vault, Job ENV and ENV packs are Enterprise-only; Community installations do not have them.
+Secret Vault, Job ENV, and ENV packs are Enterprise-only; Community installations do not include them.
 :::
 
-The Secret Vault stores owner-bound values encrypted at rest. Ordinary Secret reads expose metadata without the plaintext. A Job ENV entry can hold a value directly or reference a Vault Secret; it may be scoped to a Repository. Task admission captures eligible entries for that run, and secret entries are withheld from pull-request-triggered runs. Job ENV keys cannot begin with `FIBE_`.
+- **Secret Vault** stores owner-bound values encrypted at rest; ordinary metadata reads stay masked and values are released only through audited, recently authenticated reveals or explicit supported references.
+- **Job ENV** injects owner-wide or Repository-scoped environment variables into Task runs, either stored directly (encrypted) or referencing a same-owner Vault Secret. Secret entries are withheld from pull-request-triggered runs, and keys starting with `FIBE_` are reserved.
+- **ENV packs** store reusable encrypted environment variable sets in the Library that can be attached to Specs or Playgrounds (globally or per service).
 
-ENV packs are reusable environment maps in the Library. Their values are encrypted at rest and can be attached to a Spec or Playground, optionally targeting selected service names. Use Vault Secrets for credentials and ENV packs for reusable settings.
+## Runtime environment variables
 
-## Native runtime environment
+Fibe injects platform-managed environment variables into workloads and Agents:
 
-The API supplies run context to Task services, including Repository URL, Repository ID/name/owner, Spec ID, Playground ID, branch, commit when available, and trigger event. Source-backed Compose interpolation can use `FIBE_SERVICES_<SERVICE_TOKEN>_PATH`. Image builds can receive `FIBE_BUILD_TIME` and `FIBE_BUILD_GIT_COMMIT_SHA`.
+- **Task runs (Enterprise)** receive run metadata including Repository URL, Repository ID/name/owner, Spec ID, Playground ID, branch, commit SHA (when available), and trigger event.
+- **Source-backed Compose interpolation** exposes `FIBE_SERVICES_<SERVICE_TOKEN>_PATH` for dynamic service checkout paths.
+- **Image builds** receive `FIBE_BUILD_TIME` and `FIBE_BUILD_GIT_COMMIT_SHA` build arguments when derived from source build context.
+- **Agent containers** receive `FIBE_DOMAIN`, `FIBE_AGENT_ID`, and `FIBE_HOST_ID`, plus `FIBE_API_KEY` when an Agent-accessible API key is linked. Custom Agent environment entries cannot override reserved identity variables.
 
-Agent container identity includes `FIBE_DOMAIN`, `FIBE_AGENT_ID`, and `FIBE_HOST_ID`. `FIBE_API_KEY` is supplied when the Agent has its linked API key. The Native API rejects attempts by custom Agent environment to override reserved identity values. See [Fibe-managed environment variables](/reference/reference-fibe-managed-env) for the practical reference.
+See [`reference-fibe-managed-env`](/reference/reference-fibe-managed-env/) for the complete variable reference.
 
-## Hosts and data
+## Hosts, updates, and persistent data
 
-Hosts are configured by the installation operator. The API provides Host connection testing and runtime operations, while the Docker runtime executes Playgrounds and Tasks. Compose named volumes and external storage have different lifecycles from containers; include persistent data in the operator's backup and recovery plan.
+Hosts can be added as remote SSH machines (manually or through **Hosts → Automatic connection**) or configured on the server running Fibe itself using the **This server** switch. Official Compose installations can enroll the Fibe updater to receive signed updates automatically and track rollout status under **Admin → Updates**.
 
-## Audit and authorization
+Docker named volumes on Hosts and external object storage have lifecycles independent of individual containers—include them alongside control-plane backups in the operator recovery plan. See [Data Backup](/advanced/backup/).
+
+## Audit Logs and authorization
 
 :::info[Enterprise]
-Audit Logs and Team ownership are Enterprise-only; Community installations have a Personal workspace.
+Audit Logs and Team workspaces are Enterprise-only; Community installations operate with a single Personal workspace.
 :::
 
-Enterprise exposes read operations for Audit Logs. Access to resources follows
-their Personal or Team ownership. Use credentials authorized for the owner and
-operation.
+Enterprise records workspace mutations and security events in [Audit Logs](/advanced/audit-log/) and exposes paginated read access through `/api/audit_logs`. Access to every resource follows its Personal or Team owner boundary and credential scopes.
 
-## Contract pins and evidence
+## Related contracts and tools
 
-The source manifest records the reviewed API and UI revisions and the SDK
-release used by the tool guides. Consumer runtime results are verified
-separately. [Source manifest](https://whats.fibe.gg/content-sources.json) · [SDK tool catalog](/sdk/tools-catalog/)
+- [OpenAPI specification](https://whats.fibe.gg/native/openapi.json)
+- [Route manifest](https://whats.fibe.gg/native/route-manifest.json)
+- [Compose JSON Schema](https://whats.fibe.gg/schemas/fibe-compose.v1.schema.json)
+- [Source manifest](https://whats.fibe.gg/content-sources.json)
+- [SDK tool catalog](/sdk/tools-catalog/)

@@ -6,7 +6,7 @@ import {Chevron} from './site/MoreLink';
 const FEATURES = [
   {
     title: 'Hosts',
-    blurb: 'Register SSH Hosts and prepare them for workloads.',
+    blurb: 'Connect remote SSH Hosts or this server and prepare them for workloads.',
     href: '/concepts/hosts/',
   },
   {
@@ -26,7 +26,7 @@ const FEATURES = [
   },
   {
     title: 'Agents',
-    blurb: 'AI assistants configured for the product and the work.',
+    blurb: 'AI coding assistants running in isolated container runtimes on owned Hosts.',
     href: '/concepts/agents/',
   },
   {
@@ -42,12 +42,12 @@ const FEATURES = [
   },
   {
     title: 'Fibe SDK / CLI / MCP',
-    blurb: 'Use Fibe from code, a terminal, or an AI agent.',
+    blurb: 'Use Fibe from Go code, a terminal, or an AI assistant via MCP.',
     href: '/sdk/intro/',
   },
   {
     title: 'Teams & Quotas',
-    blurb: 'Share resources under Team roles and nonfinancial quotas.',
+    blurb: 'Share resources under Team roles and configurable resource quotas.',
     href: '/concepts/teams/',
     enterprise: true,
   },

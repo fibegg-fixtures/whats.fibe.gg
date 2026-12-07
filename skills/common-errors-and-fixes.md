@@ -1,315 +1,303 @@
 ---
 name: common-errors-and-fixes
-description: Use as a diagnostic table for typical errors when converting docker-compose to Fibe templates - unknown labels, bad regex matches, missing repo_url, zerodowntime conflicts, undeclared/unused variables, and trigger/schedule issues.
+description: Use as a diagnostic table for typical errors when converting docker-compose to Fibe templates - unknown labels, invalid repo_url, zerodowntime conflicts, undeclared or unused variables, path-write failures, and Task or runtime issues.
 ---
 
 # Common errors and fixes
 
-A short lookup of frequent validation and launch errors with the exact fix. The error text below is the substring Fibe usually returns through public validation, preview, launch, CLI, or MCP flows.
+A diagnostic lookup for validation, compile, and runtime errors with exact fixes. Error strings match what Fibe returns across validation, preview, launch, CLI, and MCP flows.
 
-## Hidden runtime inference (no hard error, but behavior changes)
+## Implicit runtime behavior (no hard error, but behavior changes)
 
-Some signals change behavior even when no explicit error is raised:
+- **Job-mode lifecycle (Enterprise)**: when `x-fibe.gg.metadata.job_mode: true` is enabled, Fibe forces `restart: "no"` and `deploy.replicas: 1` on every service and tears down all services once watched services exit. Remove `job_mode: true` for long-running Playgrounds.
+- **`hostname:` is stripped**: the compiler strips `hostname:` lines automatically. Use Compose service names for internal DNS and `fibe.gg/subdomain` for public URLs.
+- **Raw Compose `ports:` are stripped by default**: local `ports:` emit a warning and are stripped before launch unless `x-fibe.gg.metadata.preserve_ports: true`. Use `fibe.gg/port` for HTTPS routing.
+- **Source mount fallback**: for dynamic services (`fibe.gg/repo_url`), Fibe resolves the mount target as `fibe.gg/source_mount` → Compose `working_dir` → `/app`. Set an explicit absolute `working_dir` so `/app` fallback does not mask image-installed files.
+- **Variable write order**: inline `$$var__` substitution runs first, then `path:`/`paths:` writes overwrite whole nodes. Never mix both on the same YAML node.
+- **Labels are read before container start**: launch-time label changes must come from template variables, not container-internal environment files.
 
-- **Job-mode lifecycle is enforced**
-  If `x-fibe.gg.metadata.job_mode: true` is enabled, Fibe applies:
-  - `restart: "no"` on all services
-  - `deploy.replicas: 1` on all services
-  If a long-running app was intended, remove job-mode.
-
-- **`hostname:` is removed from compiled compose**
-  Hostnames are stripped at compile time by platform-level routing rules.
-
-- **Raw Compose `ports:` are removed from compiled compose by default**
-  Local `ports:` can remain for `docker compose up`, but Fibe strips them before launch unless `x-fibe.gg.metadata.preserve_ports: true`.
-
-- **Variable precedence is deterministic**
-  Inline interpolation applies first, then `path`/`paths` rewrites. If both target the same value, path rewrite wins.
-
-- **Source mode is inferred from structure**
-  `build:` requires `fibe.gg/repo_url`; a repository-backed service requires an absolute Compose `working_dir`.
-
-- **Fibe reads labels before the service starts**
-  Use template inputs for label values that vary by launch. Environment values
-  that exist only inside the running container cannot configure these labels.
-
-## Schema and label-parser errors
+## Schema, label-parser, and Task validation errors
 
 ### `Service '<n>': unknown label '<key>'`
 
-Look up supported labels in [reference-fibe-labels](reference-fibe-labels.md).
+An unrecognized `fibe.gg/*` label key was used.
 
-**Fix:** Remove the unknown label, or rename to a supported one. Non-`fibe.gg/` labels (`traefik.enable: "true"`, `com.example.owner`) pass through.
+**Fix:** Remove the unknown label or rename it to a supported label in [reference-fibe-labels](reference-fibe-labels.md). Non-`fibe.gg/` Docker labels pass through untouched.
 
 ### `Service '<n>' has a build directive but lacks a fibe.gg/repo_url label`
 
 Compose `build:` requires `fibe.gg/repo_url`.
 
-**Fix:** Add `fibe.gg/repo_url: <repo>` to the service's `labels`. See [recipe-build-to-repo-url](recipe-build-to-repo-url.md).
+**Fix:** Add `fibe.gg/repo_url: https://github.com/owner/repo` (or a configured Gitea host URL) under `labels:`. See [recipe-build-to-repo-url](recipe-build-to-repo-url.md).
 
-### `Service '<n>' must define an absolute working_dir for repository-backed source`
+### `Service '<n>' has source_mount but no repo_url`
 
-The service declares `fibe.gg/repo_url` but has no absolute Compose `working_dir`.
+`fibe.gg/source_mount` only applies to source-backed services.
 
-**Fix:** Add an absolute service-level `working_dir` such as `/app`. See [recipe-source-mount](recipe-source-mount.md).
+**Fix:** Add `fibe.gg/repo_url` or remove `fibe.gg/source_mount`. See [recipe-source-mount](recipe-source-mount.md).
+
+### `Service '<n>': create_branch requires repo_url` / `fibe.gg/branch must be a valid branch when create_branch is true` / `branch must differ from base_branch`
+
+`fibe.gg/create_branch: "true"` requires a Repository URL and two distinct valid Git branch names.
+
+**Fix:** Set `fibe.gg/repo_url`, a valid `fibe.gg/branch` (the new branch name), and a different valid `fibe.gg/base_branch` (the branch to fork from).
+
+### `Service '<n>': invalid repo_url '<v>': must be a valid GitHub or Gitea repository URL`
+
+`fibe.gg/repo_url` accepts only `https://github.com/...` or URLs prefixed with a configured Gitea host (Enterprise). `ssh://`, SCP-style `git@host:owner/repo.git`, and plain `http://github.com/...` URLs are rejected.
+
+**Fix:** Use an HTTPS GitHub URL (`https://github.com/owner/repo`) or a configured Gitea host URL, and configure private access via Git connections rather than embedding tokens in the URL. See [recipe-build-to-repo-url](recipe-build-to-repo-url.md).
 
 ### `Service '<n>': zerodowntime services must have 'fibe.gg/port' set`
 
-Zero-downtime requires an exposed HTTP service.
+Zero-downtime rollouts require an exposed HTTP service.
 
-**Fix:** Add `fibe.gg/port: PORT`. Add `fibe.gg/visibility: internal` only for Basic Auth protected routes. See [decide-zero-downtime](decide-zero-downtime.md).
+**Fix:** Add `fibe.gg/port: PORT` (and optional `fibe.gg/visibility: internal` for Basic Auth), or remove `fibe.gg/zerodowntime`. See [decide-zero-downtime](decide-zero-downtime.md).
 
 ### `Service '<n>': zerodowntime services cannot have 'ports'`
 
-This appears only when raw Compose ports are being preserved. Host-port pinning is incompatible with rolling updates.
+Occurs when `x-fibe.gg.metadata.preserve_ports: true` is set alongside `ports:` on a zero-downtime service.
 
-**Fix:** Remove `ports:` or leave `x-fibe.gg.metadata.preserve_ports` unset/false. The service is reachable via `fibe.gg/port`. See [recipe-ports-to-expose](recipe-ports-to-expose.md), [recipe-strip-incompatible-keys](recipe-strip-incompatible-keys.md).
+**Fix:** Remove `ports:` or leave `preserve_ports` unset/`false`, and route HTTP via `fibe.gg/port`. See [recipe-ports-to-expose](recipe-ports-to-expose.md) and [recipe-strip-incompatible-keys](recipe-strip-incompatible-keys.md).
 
 ### `Service '<n>': zerodowntime services cannot have 'container_name'`
 
-Container names must be unique; replicas duplicate them.
+Fixed container names prevent running multiple replicas during rollouts.
 
 **Fix:** Remove `container_name:`. See [recipe-strip-incompatible-keys](recipe-strip-incompatible-keys.md).
 
-### `Service '<n>': repo_url must be an HTTP(S) or SSH repository URL`
-
-The URL isn't HTTPS / isn't a supported provider.
-
-**Fix:** Prefer a valid HTTPS, full `ssh://`, or SCP-style SSH URL such as `git@host:owner/repo.git`. Plain HTTP is accepted for private development networks but produces an insecure-transport warning. See [recipe-build-to-repo-url](recipe-build-to-repo-url.md).
-
 ### `Service '<n>': invalid exposure visibility '<v>': must be 'internal' or 'external'`
 
-Only lowercase `internal` or `external`.
+Visibility values are lowercase only.
 
-**Fix:** Use lowercase `internal` or `external`. `External` fails: case-sensitive. See [recipe-ports-to-expose](recipe-ports-to-expose.md).
+**Fix:** Use `internal` or `external` (`External` is rejected). See [recipe-ports-to-expose](recipe-ports-to-expose.md).
 
 ### `Service '<n>': fibe.gg/visibility requires fibe.gg/port`
 
-`fibe.gg/visibility` is set on a service that has no `fibe.gg/port`.
+`fibe.gg/visibility` cannot be set without `fibe.gg/port`.
 
-**Fix:** Add the port label, or remove the visibility label.
+**Fix:** Add `fibe.gg/port: PORT` or remove `fibe.gg/visibility`.
 
 ### `Service '<n>': invalid exposure port '<v>': must be a number between 1 and 65535`
 
-Port out of range.
+Port is out of range or non-numeric.
 
-**Fix:** Use a real port number.
+**Fix:** Use a valid container port between `1` and `65535`.
 
 ### `Service '<n>': invalid subdomain '<v>'`
 
-Subdomain regex: `^[a-z0-9]([a-z0-9-]*[a-z0-9])?$`, or `@`, or empty.
+Subdomain must be `@`, empty, or match `^[a-z0-9]([a-z0-9-]*[a-z0-9])?$`.
 
-**Fix:** Lowercase, no leading/trailing hyphen, no underscore. See [recipe-add-subdomain](recipe-add-subdomain.md).
+**Fix:** Use lowercase alphanumeric characters and interior hyphens only (no underscores or leading/trailing hyphens). See [recipe-add-subdomain](recipe-add-subdomain.md).
 
 ### `Service '<n>': invalid path_rule '<v>': must contain a valid Traefik path matcher`
 
-`path_rule` must contain at least one of `Path(`, `PathPrefix(`, `PathRegexp(`.
+`fibe.gg/path_rule` must include at least one `Path(...)`, `PathPrefix(...)`, or `PathRegexp(...)` matcher.
 
-**Fix:** Add a path matcher. See [recipe-add-path-rule](recipe-add-path-rule.md).
+**Fix:** Add a valid path matcher. See [recipe-add-path-rule](recipe-add-path-rule.md).
 
 ### `Service '<n>': invalid path_rule '<v>': must only contain path matchers, not Host/Headers/Method/Query/ClientIP`
 
-Forbidden matchers (Host/HostRegexp/HostSNI/HostSNIRegexp/Headers/HeadersRegexp/Method/Query/ClientIP) appear. Fibe owns Host rules.
+Forbidden Traefik matchers (`Host`, `HostRegexp`, `HostSNI`, `HostSNIRegexp`, `Headers`, `HeadersRegexp`, `Method`, `Query`, `ClientIP`) are reserved for Fibe.
 
-**Fix:** Remove the forbidden matchers. See [recipe-add-path-rule](recipe-add-path-rule.md).
+**Fix:** Keep only `Path`, `PathPrefix`, and `PathRegexp` matchers. See [recipe-add-path-rule](recipe-add-path-rule.md).
 
 ### `Service '<n>': invalid healthcheck_interval '<v>': must be a duration`
 
-Duration must match `^[0-9]+(ms|s|m)$`. Not `h`, not `d`.
+Durations must match `^[0-9]+(ms|s|m)$` (`h` and `d` are not accepted).
 
-**Fix:** Use `30s`, `1m`, `500ms`. Convert larger units (`60s` not `1m` is also valid).
+**Fix:** Use `ms`, `s`, or `m` — for example `500ms`, `10s`, or `2m` (convert hours into minutes or seconds, such as `120m` instead of `2h`).
 
 ### `Service '<n>': invalid healthcheck_retries '<v>': must be a positive integer`
 
-Healthcheck retries: `^[1-9][0-9]*$`. Not `0`. Not `-1`.
+Retries must match `^[1-9][0-9]*$` (`0` and negative numbers are rejected).
 
-**Fix:** `"3"`, `"12"`, etc.
+**Fix:** Use a positive integer such as `"3"` or `"12"`.
 
 ### `Service '<n>': invalid <label> value '<v>': must be true or false`
 
-Boolean labels accept only `true`/`false` (string or YAML bool).
+Boolean labels accept only `true` or `false` (string or YAML boolean).
 
-**Fix:** Quote the value: `fibe.gg/zerodowntime: "true"`. Not `yes`/`no`/`on`/`off`/`1`/`0`.
+**Fix:** Quote the boolean string: `fibe.gg/zerodowntime: "true"`. Avoid `yes`/`no`/`on`/`off`/`1`/`0`.
 
-### JSON Schema: unknown property under `x-fibe.gg.variables.X`
+### `can only be enabled if at least one service is configured to be 'watched'` / `cannot be enabled if any service has exposure enabled` *(Enterprise)*
 
-A variable definition has a non-standard field. The schema allows `additionalProperties: true`, so this is rare. If it appears, a strict validator is probably in use.
+Job-mode Tasks require at least one `fibe.gg/job_watch: "true"` service and reject any service with `fibe.gg/port` enabled.
 
-**Fix:** Remove the unknown field, or accept it (pass-through fields like `secret`/`sensitive` are common).
+**Fix:** Mark the service(s) whose exit code determines Task success with `fibe.gg/job_watch: "true"`, and remove `fibe.gg/port` and `fibe.gg/visibility` from all services. See [mode-job-task](mode-job-task.md).
 
-## Template-variables errors
+## Template-variable and compile errors
 
 ### `Variable '<name>' is referenced but not declared` (`undeclared_var`)
 
-A `$$var__NAME` reference has no matching declaration.
+A `$$var__NAME` reference has no matching entry under `x-fibe.gg.variables`.
 
-**Fix:** Declare under `x-fibe.gg.variables.<NAME>`, OR remove the reference.
+**Fix:** Declare `NAME` under `x-fibe.gg.variables` or remove the reference.
 
 ### `Variable '<name>' is declared but never used` (`unused_var`)
 
-The variable has no `path`/`paths` AND no inline reference.
+The declared variable has neither a `path:`/`paths:` binding nor an inline `$$var__NAME` reference.
 
-**Fix:** Add a `path:` binding, add an inline `$$var__NAME` use, or remove the declaration.
+**Fix:** Bind it with `path:`/`paths:`, reference it inline inside a string fragment, or remove the unused declaration.
 
 ### `Variable '<name>' must define a display 'name'` (`missing_name`)
 
-The variable has no `name:` field or it's empty.
+The variable definition lacks a non-empty `name:` field.
 
 **Fix:** Add `name: "Display label"`.
 
 ### `Variable '<name>' has validation not wrapped in /.../` (`invalid_regex_format`)
 
-Validation must be empty string OR `/.../`-wrapped.
+`validation:` must be empty (`""`) or delimited with `/.../`.
 
-**Fix:** Wrap: `validation: "/^[a-z]+$/"`. Or remove the field.
+**Fix:** Wrap the regex (`validation: "/^[a-z]+$/"`) or remove the field.
 
 ### `Variable '<name>' regex is invalid: ...` (`invalid_regex`)
 
-Inner regex doesn't parse.
+The regex inside `/.../` failed to compile.
 
-**Fix:** Fix the regex and keep it wrapped in `/.../`.
+**Fix:** Repair the regex pattern while keeping the `/.../` delimiters.
 
 ### `Variable '<name>' is required`
 
-Required variable was not supplied at launch AND has no default AND is not random.
+No launch value was supplied for a `required: true` variable with no `default` and no `random: true`.
 
-**Fix:** Supply the value, add a `default:`, or add `random: true`.
+**Fix:** Supply the value at launch, add a literal `default:`, or set `random: true`.
 
 ### `Variable '<name>' fails validation pattern <pattern>`
 
-The supplied value doesn't match the variable's regex.
+The resolved value does not match the variable's `validation` regex.
 
-**Fix:** Either correct the value, loosen the regex, or remove the regex.
+**Fix:** Supply a matching value or adjust the regex.
 
-### `Variable '<name>' default must be a literal`
+### `Variable '<name>' default contains Fibe template syntax` (`template_token_in_default`)
 
-The variable default contains a nested Fibe template token such as `$$var__OTHER`, `$$random__OTHER`, or `$$root_domain`. Defaults are not recursively expanded.
+Defaults cannot contain `$$var__*`, `$$random__*`, or `$$root_domain`; defaults are never recursively expanded.
 
-**Fix:** Create an explicit variable with a literal default and bind it with `path:` / `paths:`. For derived public URLs, use a separate URL variable instead of composing one default from another variable.
+**Fix:** Use a literal default value and declare separate path-bound variables for derived values.
 
-### Whole-node inline variable warning
+### `Variable '<name>' path '<path>' targets missing service '<svc>'` (`invalid_path_service`)
 
-Validation warns when a value is only `$$var__NAME`, for example `fibe.gg/subdomain: $$var__SUBDOMAIN` or `MY_ENV: $$var__VALUE`.
+A `path:`/`paths:` binding starts with `services.<svc>...` where `<svc>` is not defined under `services:`.
 
-**Fix:** Keep a concrete local placeholder in the Compose file and bind the variable with `path:` / `paths:`. Inline `$$var__NAME` is for fragments inside a larger string.
+**Fix:** Correct the service name typo.
 
-### Path target under a missing service root
+### `Variable '<key>' path '<path>' could not be written: ...`
 
-Validation rejects `path:` / `paths:` entries that target `services.<name>...` when `<name>` is not a service in the Compose file.
+Compile error when a `path:`/`paths:` binding cannot traverse or write its destination (for example, descending through a scalar, passing a backslash such as `fibe\.gg/subdomain`, indexing a non-array, or exceeding 64 segments).
 
-**Fix:** Correct the service name. Missing leaf nodes under an existing service can still be created, but missing service roots are almost always typos.
+**Fix:** Remove any `\.` escaping (predeclare dotted keys such as `fibe.gg/subdomain: demo` so longest-key matching resolves them) and verify every parent node along the path is a mapping or array matching the path shape. See [reference-yaml-paths](reference-yaml-paths.md).
+
+### Warning `whole_node_inline_var`
+
+A whole YAML value is set directly to `$$var__NAME` (for example `fibe.gg/subdomain: $$var__SUBDOMAIN`).
+
+**Fix:** Replace the inline token with a concrete local placeholder (`fibe.gg/subdomain: demo`) and bind the variable using `x-fibe.gg.variables.SUBDOMAIN.path: services.<svc>.labels.fibe.gg/subdomain`. Reserve `$$var__NAME` for fragments inside larger strings.
 
 ## Runtime errors
 
-### GitHub App installed, but repository attach says `GITHUB_NOT_CONNECTED`
+### GitHub App installed, but Repository attach says `GITHUB_NOT_CONNECTED`
 
-Check the repository owner, selected repositories, environment, and OAuth identity. A personal-account installation does not cover an organization's repositories; production and staging use different Apps. An expired GitHub user token can prevent linking an otherwise successful installation. Reconnect GitHub with the identity that can access it and retry linking; reinstalling the App is unnecessary.
+Check the account vs organization ownership, selected repositories in the GitHub App installation, and OAuth token status. A personal-account installation does not cover organization repositories, and an expired GitHub user token prevents linking.
 
-### Gitea destination exists after provisioning failed
+**Fix:** Reconnect GitHub under **Profile → Advanced Settings → Git connections** with an account that can access the target Repository, then retry linking.
 
-Use the same repository name to recover an authenticated, matching Fibe creation receipt or attached Repository. Fibe checks local name conflicts before remote creation, does not overwrite unrelated repositories, and does not reseed nonempty destinations during recovery. `fibe repositories sync <id>` reconciles its webhook as well as repository metadata when its Gitea credential has repository administration permission. Readable public or shared repositories can be indexed without that permission; push-triggered updates require a hook managed by the repository administrator. A failed webhook list on an administered repository is an error, so retries do not create blind duplicates.
+### Gitea destination exists after provisioning failed *(Enterprise)*
 
-### Mirror accepted, but source is not available yet
+Reusing the same repository name recovers a matching Fibe creation record or attached Repository without overwriting unrelated repositories or reseeding nonempty destinations. `fibe repositories sync <id>` reconciles metadata and webhooks when the Gitea credential has repository administration permission.
 
-The accepted response starts asynchronous work. Read `mirror_status` and `mirror_error` with `fibe repositories get <id>`, or use `fibe wait repository <id> --status completed`. A final failure persists its reason. Retrying the mirror request for that source reuses the mapped Repository and safely retries its known destination.
+### Mirror accepted, but source is not available yet *(Enterprise)*
 
-### Running playground still has a failed requested deployment
+Mirroring runs asynchronously. Inspect `mirror_status` and `mirror_error` with `fibe repositories get <id>`, or wait with `fibe wait repository <id> --status completed`. Retrying the mirror reuses the mapped Repository safely.
 
-Lifecycle status describes the retained runtime. Service readiness additionally checks `needs_recreation`, build warnings, running services, and successful completion of one-shot dependencies. Use `fibe wait playground <id> --readiness services`; `--readiness lifecycle` deliberately waits only for the lifecycle state. Inspect retained build logs with `fibe playgrounds debug <id> --build-logs --output json`. Old build logs may be marked truncated; newly completed builds retain their entire log. Debug output requires access to the playground and can contain application output.
+### Running Playground still has a failed deployment
 
-Slow startup uses the Compose healthcheck `start_period`, `interval`, `timeout`, and `retries` to derive a readiness budget, capped at 30 minutes. Configure those per service. `state_reasons` explains a retained previous runtime and automatic rollout cooldowns; `runtime_operation` identifies the latest action, trigger, request time, and generation. A later runtime action supersedes older queued actions. In-flight external work cannot be instantly canceled.
+Lifecycle status reflects the retained runtime, while service readiness also checks `needs_recreation`, build warnings, running services, and one-shot dependencies.
 
-### `trigger_config.repository_id <N> not found`
+**Fix:** Wait on service readiness with `fibe wait playground <id> --readiness services` (`--readiness lifecycle` checks lifecycle state only). Inspect retained build logs and read-only diagnostics with `fibe playgrounds debug <id> --build-logs --output json` (`fibe_playgrounds_debug` is read-only and does not exec inside containers). Tune slow-booting services via Compose `healthcheck` (`start_period`, `interval`, `timeout`, `retries`; readiness budget caps at 30 minutes).
 
-The Repository ID doesn't exist or the user lacks access.
+### `trigger_config.repository_id <N> not found` / `schedule_config.host_id <N> not found` *(Enterprise)*
 
-**Fix:** Verify with `fibe_resource_get(resource: "repository", id: N)`. Re-set the trigger to a valid Repository the user owns.
+The referenced Repository or Host does not exist or belongs to a different workspace owner.
 
-### `schedule_config.host_id <N> not found`
+**Fix:** Verify ownership and IDs with `fibe_resource_get(resource: "repository", id: N)` or `fibe_resource_get(resource: "host", id: N)`.
 
-Same as above but for Host.
+### Trigger does not fire *(Enterprise)*
 
-**Fix:** Verify with `fibe_resource_get(resource: "host", id: N)`.
+Common causes:
+- `enabled: false` in `trigger_config`.
+- Repository lacks a working GitHub App or Gitea webhook.
+- Event type or branch mismatch (`pull_request` triggers match the PR's source/head branch, not its target branch; wildcards like `"*"` are not supported).
+- Target Host was inactive when an event arrived, causing Fibe to disable the trigger.
 
-### Trigger doesn't fire
+**Fix:** Confirm `enabled: true`, verify webhooks and branch matching, and re-enable the trigger after restoring the Host.
 
-Possible causes:
-- `enabled: false`: set to `true`.
-- The Repository doesn't have a webhook installed (GitHub app missing / Gitea token missing).
-- The event type doesn't match (PR event when the push goes directly to the branch).
-- A matching event arrived while the target Host was inactive. Fibe disables
-  the trigger in this case. Re-enable it after the Host recovers.
+### Scheduled Task does not fire *(Enterprise)*
 
-**Fix:** Inspect Repository webhooks via Fibe MCP; check the event type spelling.
+Invalid cron or plain-language expressions are rejected on save (`invalid schedule format`), so an existing saved schedule has valid syntax.
 
-### Scheduled job doesn't fire
-
-An invalid cron expression is rejected when the schedule is saved or imported (error: `invalid schedule format`), so a stored schedule's cron is already valid.
-
-Possible causes:
-- `enabled: false`.
-- Host is paused/down.
-
-**Fix:** Set `enabled: true`; confirm the target Host is active, reachable, and available for the Spec's owner.
+**Fix:** Confirm `enabled: true` and verify the target Host is active, reachable, and owned by the Spec's workspace.
 
 ### Runtime environment drift repeats for Compose `${VAR}` references
 
-Compose expands environment references before creating containers. Raw generated YAML can contain `${VAR}` even when the container holds the correct expanded value. Fibe compares running values against Docker-rendered configuration to avoid repeated rollouts for this case. A genuinely changed expanded value still reports drift.
+Docker Compose expands `${VAR}` before starting containers, so raw YAML can still display `${VAR}` while the container holds the expanded value. Fibe compares running containers against rendered Docker configuration to avoid false rollouts; genuine expanded-value changes still report drift.
 
-**Fix:** Inspect the supplied playground environment and service status. Use `$$var__VAR` with a declared Fibe variable for values chosen at template launch, or supply the environment expected by Compose. Do not remove valid Compose references solely because they appear in raw YAML.
+**Fix:** Do not strip valid Compose `${VAR}` references solely because they appear in raw YAML. Use declared Fibe variables (`path:`/`paths:` or inline `$$var__`) for launch-time Spec choices.
 
-### Job-mode template runs forever
+### Job-mode Task runs forever *(Enterprise)*
 
-The watched service isn't exiting (started a dev server, sleep loop, etc.).
+A watched service started a long-running process (dev server or sleep loop) instead of exiting.
 
-**Fix:** Use a command that exits when work is done. Mark it with
-`fibe.gg/job_watch: "true"`. See [job configuration](/operate/job-configuration/)
-for completion timeouts.
+**Fix:** Ensure every service marked `fibe.gg/job_watch: "true"` exits when its work finishes. See [Job configuration](/operate/job-configuration/).
 
-### Build timed out in the building state
+### Build timed out in the `building` state
 
-Fibe marks source builds stuck in the building state for more than 45 minutes
-as timed out. Check the retained build log for a slow image pull or a large
-build context. Reduce the image or context when the log identifies it as the
-cause, then retry.
+Source builds stuck in `building` for more than 45 minutes time out automatically.
 
-### Container image upgrade broke its volume
+**Fix:** Inspect build logs with `fibe playgrounds debug <id> --build-logs` for slow image pulls or oversized build contexts, trim the context or base image, and retry.
 
-Check the old and new image versions for a storage format change. Restore the
-matching pre-upgrade data and image if needed. Pin a compatible image version
-and follow the application's data migration procedure before upgrading again.
+### Container image upgrade broke a persistent volume
 
-### Long-running template gets `restart: "no"` and `replicas: 1`
+Check release notes for storage-format incompatibilities between image versions, restore pre-upgrade backup data with the previous pinned image tag, and follow the application's migration path before upgrading.
 
-`job_mode: true` was accidentally set on a long-running template. The runtime forces these on job-mode.
+### Long-running Playground gets `restart: "no"` and `replicas: 1`
 
-**Fix:** Remove `job_mode: true` from `x-fibe.gg.metadata`, and from any root-level mirror if present.
+`job_mode: true` was set unintentionally on a long-running Spec.
 
-## Compose-level pitfalls
+**Fix:** Remove `job_mode: true` from `x-fibe.gg.metadata` (and from any root-level `x-fibe.gg.job_mode` mirror).
 
-### App returns 502 from public URL but works inside container
+## Compose-level runtime pitfalls
 
-Container binds `localhost:PORT`, not `0.0.0.0:PORT`.
+### App returns 502 from public URL but works inside the container
 
-**Fix:** App must bind 0.0.0.0. See [decide-exposure-strategy](decide-exposure-strategy.md).
+The process binds `localhost` or `127.0.0.1` instead of `0.0.0.0`.
+
+**Fix:** Bind `0.0.0.0:<PORT>`. See [decide-exposure-strategy](decide-exposure-strategy.md).
 
 ### Vite returns `Invalid Host header`
 
-Add the Playground's hostname to `server.allowedHosts` in `vite.config.js`.
-See the [Vite example](playbook-nodejs-dev.md#vite-specific-essential-for-vite-6).
+Add the Playground hostname to `server.allowedHosts` in `vite.config.js`. See the [Vite 6+ allowed hosts section](playbook-nodejs-dev.md#vite-6-allowed-hosts).
 
-### Healthcheck endpoint returns 200 too early
+### Healthcheck returns 200 too early
 
-App accepts the request before DB/cache/external deps are ready. Rolling updates kill old replicas; users see errors.
+The readiness endpoint responds `200 OK` before database or dependency initialization completes, causing rolling updates to terminate healthy old replicas prematurely.
 
-**Fix:** Tighten the healthcheck (check actual readiness).
+**Fix:** Check actual application and dependency readiness inside the healthcheck handler.
 
-### Schema passes but runtime fails
+### Schema passes but preview or launch fails
 
-The schema is a first pass. Compile and runtime layers catch additional issues. Preview compilation with `fibe_templates_change(mode: "preview", ...)` (or validate with the schema validate call) before launching for real with `fibe_launch`.
+JSON Schema checks syntax and shape only; compilation and runtime layers catch missing required values, unwritable paths, ownership mismatches, and Host conflicts.
 
-See [reference-validation-pipeline](reference-validation-pipeline.md).
+**Fix:** Run `fibe_schema(resource: "compose", operation: "validate", payload: {"compose_yaml": "..."})`, preview with `fibe_templates_change(mode: "preview", ...)` (Enterprise) where applicable, and test on a disposable Host with `fibe_launch`. See [reference-validation-pipeline](reference-validation-pipeline.md).
 
 ## Related skills
 
-[reference-validation-pipeline](reference-validation-pipeline.md), [templates-publish-checklist](templates-publish-checklist.md), [reference-fibe-labels](reference-fibe-labels.md), [reference-template-variables](reference-template-variables.md), [reference-fibe-managed-env](reference-fibe-managed-env.md), [decide-zero-downtime](decide-zero-downtime.md). Platform skills `fibe-debug`, `fibe-traefik`, `fibe-live-reload` for runtime debugging.
+- [reference-validation-pipeline](reference-validation-pipeline.md)
+- [templates-publish-checklist](templates-publish-checklist.md)
+- [reference-fibe-labels](reference-fibe-labels.md)
+- [reference-template-variables](reference-template-variables.md)
+- [reference-fibe-managed-env](reference-fibe-managed-env.md)
+- [decide-exposure-strategy](decide-exposure-strategy.md)
+- [decide-zero-downtime](decide-zero-downtime.md)
+- [recipe-source-mount](recipe-source-mount.md)
+- [`fibe_playgrounds_debug` tool reference](/reference/tools/playgrounds-debug/)

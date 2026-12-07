@@ -10,8 +10,7 @@ keywords: [fibe CLI, command help, profiles, JSON output, schema]
 
 ## Command help
 
-Use the installed CLI to find command names, aliases and flags. `fibe docs`
-prints its full command reference.
+Use the installed `fibe` binary to inspect available commands, aliases, and flags. `fibe docs` prints the complete command reference.
 
 ```sh
 fibe --version
@@ -21,41 +20,34 @@ fibe playgrounds create --help
 fibe docs
 ```
 
-Installation edition and release determine which operations the server exposes.
-Check its `/route-manifest.json` and `/openapi.json` when an operation is
-unavailable. [API reference](/api/) · [Common workflows](/sdk/workflows/)
+Which server operations succeed depends on the target installation's edition (Community vs Enterprise) and the API key's scopes. Inspect the server's `/route-manifest.json` or `/openapi.json` to confirm available routes. See the [API reference](/api/) and [Common workflows](/sdk/workflows/).
 
 ## Global flags
 
 | Purpose | Flags |
 | --- | --- |
-| Select credentials and endpoint | `--profile`, `--domain`, `--api-key` |
-| Format and select output fields | `--output table`, `--output json`, `--output yaml`, `--only` |
-| Page through list results | `--page`, `--per-page` |
-| Load command inputs | `--from-file` or `-f` |
-| Inspect a failure | `--explain-errors`, `--debug` |
+| Select credentials and target installation | `--profile`, `--domain`, `--api-key` |
+| Format and filter output fields | `--output table`, `--output json`, `--output yaml`, `--only` |
+| Paginate list results | `--page`, `--per-page` |
+| Load structured command payloads | `--from-file` or `-f` |
+| Diagnose failures | `--explain-errors`, `--debug` |
 
-Flags such as pagination and file input apply to commands that take those
-inputs. Use `--explain-errors` when a script needs to handle a specific failure.
-[Install and authenticate](/sdk/install/)
+Pagination and file-input flags apply to commands that accept them. Pass `--explain-errors` in scripts to get structured JSON error details. See [Install](/sdk/install/) and [Authentication](/sdk/authentication/) for initial setup.
 
 ## Output formats
 
-Use `--output json` for scripts, then read list items from `Data` and pagination
-from `Meta`. `--only` selects fields within JSON and YAML responses.
+Use `--output json` in scripts, then read list items from `Data` and pagination details from `Meta`. Pass `--only` to select specific fields in JSON and YAML output.
 
 ```sh
 fibe playgrounds list --output json | jq '.Data[].id'
 fibe playgrounds list --output json --only id,name,status
 ```
 
-Set `FIBE_OUTPUT` to choose a default format for the current shell.
+Set `FIBE_OUTPUT` to choose a default output format for the current shell.
 
-## Reading commands from a file
+## Reading inputs from a file
 
-Pass a JSON or YAML payload with `--from-file <path>`. Use `--from-file -` to
-read the payload from standard input. Check the command's help for flags
-that accept whole-file values such as `--compose @compose.yaml`.
+Pass a JSON or YAML payload with `--from-file <path>`, or `--from-file -` to read from standard input. Many commands also accept `@path` file syntax on text flags such as `--compose @compose.yaml`; check the command's `--help` for details.
 
 ```sh
 fibe playgrounds create --from-file payload.json
@@ -70,7 +62,7 @@ fibe schema playground
 fibe schema playground create
 ```
 
-Use `schema` to inspect the installed client's resource and operation shapes.
+`fibe schema` reads the installed CLI's built-in resource and operation schema registry locally without making a network request.
 
 ## Local Playground inspection
 
@@ -80,10 +72,10 @@ fibe local playgrounds info --view details --playground 42
 fibe local playgrounds link --help
 ```
 
-These commands inspect and link a locally mounted Playground. Use the name or
-ID from the `names` view. The `details`, `urls` and `mounts` views accept
-`--playground` to select one workload.
+These commands inspect and link a locally mounted Playground checkout. Pass a name or ID from the `names` view to `--playground` when using `details`, `urls`, or `mounts`.
 
 ## Other clients
 
-Check each client's own operation set. [Go library](/sdk/go-library/) · [MCP server and edition selection](/sdk/mcp-server/) · [MCP tool catalog](/sdk/tools-catalog/)
+- [Go library](/sdk/go-library/): embed Fibe directly in Go programs.
+- [MCP server](/sdk/mcp-server/): run `fibe mcp serve` for AI assistants.
+- [Tools catalog](/sdk/tools-catalog/): inspect MCP tools and parameter guides.

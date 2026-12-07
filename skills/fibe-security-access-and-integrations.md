@@ -1,45 +1,56 @@
 ---
 name: fibe-security-access-and-integrations
-description: Use for Native Fibe resource ownership, Vault Secrets, ENV packs, Job ENV entries, and safe handling of application credentials.
+description: Use for Fibe resource ownership, API access, Secret Vault, ENV packs, Job ENV entries, and safe credential handling across Community and Enterprise.
 ---
 
 # Fibe security, access, and integrations
 
-Use this guide when a workflow depends on who owns a resource, how an API request is authorized, or where a credential should be stored. Native Fibe binds resources and credentials to a personal or Team owner. API access is checked against the selected owner and the requested operation.
+Use this guide when a workflow depends on resource ownership, API authorization, or where credentials should live.
 
 ## Personal and Team ownership
 
-Resources belong to a personal workspace or a Team. Team ownership provides a shared workspace; it does not make a resource public. References from a Spec, Repository, Task, Vault Secret, or ENV pack must remain within the applicable owner and authorization rules. Check both the resource owner and the current API permission before using an identifier.
+- **Community** runs a single Personal workspace created during initial `/setup`, with API keys, session management, and Git connections.
+- **Enterprise** supports multiple user accounts and **Teams**. Installation administrators create Teams to provide shared workspaces; Team ownership shares resources only with Team members and never makes them public.
 
-## Secret Vault
+Every Host, Repository, Spec, Playground, Agent, Task, Vault Secret, and ENV pack belongs to one owner (a Personal workspace or a Team). Cross-owner references are rejected; verify both the workspace owner and API key scopes before referencing an ID.
 
-The Secret Vault stores owner-bound credentials encrypted at rest. A Secret has a key and optional description; its value is not returned by ordinary resource reads. Use the Vault for long-lived credentials used by Tasks or integrations, and use a Secret ID where a Native feature explicitly supports a Vault reference.
+## Secret Vault (Enterprise)
 
-Vault Secrets may be referenced by Job ENV entries. The Job ENV entry must be marked secret and the caller must have the required `secrets:read` authority for the referenced Secret. Keep the raw value out of the Compose definition, source Repository, and logs.
+The Secret Vault stores owner-bound credentials encrypted at rest. Each Secret has a key and optional description; ordinary reads return metadata without exposing the plaintext value.
 
-## Job ENV
+Use the Secret Vault for long-lived credentials needed by Tasks or integrations. Secret Job ENV entries can reference a Vault Secret by ID when the caller holds the `secrets:read` scope. Keep raw credentials out of Compose files, source Repositories, and logs.
 
-Job ENV entries provide named values to Task runs. An entry can apply to an owner generally or to a specific Repository. The entry may hold an encrypted value directly or reference a Vault Secret. Secret entries override plain entries. Within the same secrecy class, Repository-specific entries override owner-wide values for that Repository. Secret entries are withheld from pull-request-triggered runs; push, scheduled, and manual Task runs follow the configured entry rules.
+## Job ENV (Enterprise)
 
-The Native API rejects Job ENV keys beginning with `FIBE_`. Fibe captures the eligible values when a Task is admitted, so edits to an entry affect future Task runs rather than changing a run that has already captured its inputs. Use the current API contract for exact fields and permission scopes.
+Job ENV entries supply named environment variables to Task runs. An entry can apply across an owner or be scoped to a single Repository, and can hold either a direct encrypted value or a Vault Secret reference.
 
-## ENV packs
+Precedence and safety rules:
+- Secret entries override plain entries with the same key.
+- Within the same secrecy level, Repository-scoped entries override owner-wide entries.
+- Secret entries are withheld from pull-request-triggered runs; push, scheduled, and manual runs receive configured secret entries.
+- Keys beginning with `FIBE_` are rejected because that prefix is reserved for Fibe run context.
+- Values are captured when a Task is created, so later edits apply to subsequent runs.
 
-ENV packs are reusable environment-variable maps stored in the Library. Their values are encrypted at rest and scoped to their owner. Attach a pack to a Spec or Playground where those values are needed; an attachment can limit which service names receive it. ENV packs are configuration maps, not a place to put a credential unless the intended consumers and access rules are appropriate.
+## ENV packs (Enterprise)
 
-Use a Job ENV entry for Task-specific or Repository-scoped values. Use an ENV pack when the same environment values should be attached to a Spec or Playground. Use a Vault Secret for an owner-bound credential that a supported feature can reference.
+ENV packs are reusable environment-variable maps stored encrypted at rest in the Library and scoped to their owner. Attach an ENV pack to a Spec or Playground and optionally restrict which service names receive it.
 
-## Compose variables and external credentials
+Choose the right storage mechanism:
+- **Job ENV**: Task-specific or Repository-scoped values and credentials.
+- **ENV pack**: reusable configuration attached to Specs or Playgrounds.
+- **Secret Vault**: long-lived owner-bound credentials referenced by ID.
 
-Compose variables configure a Spec and can be bound to YAML paths. Flags such as `secret: true` and `sensitive: true` describe handling in supported forms; they do not replace encrypted Vault storage. See [template variables](reference-template-variables.md) and [random values and secrets](recipe-random-and-secrets.md).
+## Compose variables and form hints
 
-## Audit Logs
+Template variables under `x-fibe.gg.variables` parameterize Specs and bind to YAML paths. Flags such as `secret: true` and `sensitive: true` control form masking; they do not encrypt literals written in a Compose document or replace Vault storage. See [reference-template-variables](reference-template-variables.md) and [recipe-random-and-secrets](recipe-random-and-secrets.md).
 
-Use Audit Logs to review actions recorded by the installation. A Secret value is not ordinary audit metadata. Audit history is separate from an authorization grant or a live event stream.
+## Audit Logs (Enterprise)
+
+Audit Logs provide a read-only history of actions across the workspace or installation. Secret values are excluded from audit metadata.
 
 ## Related skills
 
-- [fibe-feature-surface](fibe-feature-surface.md) for Native product areas.
-- [fibe-resource-lifecycles](fibe-resource-lifecycles.md) for resource changes.
-- [decide-secrets-and-randoms](decide-secrets-and-randoms.md) for choosing storage.
-- [recipe-random-and-secrets](recipe-random-and-secrets.md) for Compose variables.
+- [fibe-feature-surface](fibe-feature-surface.md) for Community and Enterprise feature areas.
+- [fibe-resource-lifecycles](fibe-resource-lifecycles.md) for resource lifecycle rules.
+- [decide-secrets-and-randoms](decide-secrets-and-randoms.md) for choosing credential storage.
+- [recipe-random-and-secrets](recipe-random-and-secrets.md) for Compose variable examples.

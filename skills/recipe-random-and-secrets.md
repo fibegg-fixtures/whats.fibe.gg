@@ -1,20 +1,20 @@
 ---
 name: recipe-random-and-secrets
-description: "Use to generate random values during Compose compilation, bind Vault Secrets into Tasks with Job ENV, and handle credentials safely."
+description: "Use to generate random values during Compose compilation (`random: true`), bind Enterprise Vault Secrets into Tasks with Job ENV, and handle credentials safely."
 ---
 
 # Recipe: random values and sensitive configuration
 
-Fibe variables can declare `random: true` to generate a value during Compose compilation. Spec workflows generate missing values once and store them encrypted with the Spec, then reuse them on later compiles and template-version switches. A direct lower-level compiler call does not retain the generated value across calls, so supply it explicitly when using that path.
+Fibe template variables can set `random: true` to generate a value during Compose compilation. Spec workflows generate missing random values once, store them encrypted with the Spec, and reuse them across later compiles and template-version switches. When compiling a template standalone outside a saved Spec, generated values are not persisted between calls, so pass the chosen value explicitly if you need stability.
 
 ## `random: true` semantics
 
-When a variable has `random: true`:
+When a variable declares `random: true`:
 
-1. Saved Spec imports, launches and template-version switches reuse a supplied or stored value. If the random variable is absent, null or an empty string, they generate 32 lowercase hexadecimal characters before the compiler considers its declared `default`, then store the generated value encrypted with the Spec.
-2. A direct lower-level compiler call tries the supplied value, then a non-empty `default`, then random generation. It does not retain a generated value for another call.
-3. The same variable's inline references and `path`/`paths` bindings receive one resolved value within that compile pass.
-4. Combined with `required: true`, random generation runs **before** the required check, so compilation has a value to validate. Supply the selected value again when using direct compiler calls that must remain stable.
+1. Saved Spec imports, launches, and template-version switches reuse any supplied or stored value. If the value is absent, null, or empty, Fibe generates 32 lowercase hexadecimal characters before consulting `default:` and stores that value encrypted with the Spec.
+2. Standalone template compilation tries the supplied value, then any non-empty `default:`, and then random generation without persisting the output across separate calls.
+3. All inline references (`$$var__NAME`) and `path:`/`paths:` bindings for that variable receive the exact same value within a single compile pass.
+4. Combined with `required: true`, random generation runs **before** the required check so compilation succeeds automatically.
 
 ```yaml
 DB_PASSWORD:
@@ -24,7 +24,7 @@ DB_PASSWORD:
   path: services.db.environment.POSTGRES_PASSWORD
 ```
 
-## Sharing one random across multiple services
+## Sharing one generated value across services
 
 ```yaml
 x-fibe.gg:
@@ -41,11 +41,11 @@ x-fibe.gg:
         - services.jobs.environment.DB_PASSWORD
 ```
 
-Same hex value lands in every listed path. Use this pattern whenever one generated secret must be shared by multiple services.
+Every listed path receives the same generated hex string.
 
-## Inline random
+## Combining `random: true` with inline fragments
 
-Same variable can be referenced inline anywhere:
+A random variable can also appear inline inside composite strings such as `DATABASE_URL`:
 
 ```yaml
 services:
@@ -64,56 +64,56 @@ x-fibe.gg:
         - services.pgbouncer.environment.DB_PASSWORD
 ```
 
-The inline reference and the `paths:` writes all receive the same 32-hex value within one compile pass.
+Both the inline reference and every listed path resolve to the same 32-character hex value within the compile pass.
 
-## Display hints
+## Display hints (`secret` and `sensitive`)
 
-Some configuration forms interpret these optional flags:
+Configuration forms recognize these optional metadata hints:
 
-- `secret: true`: request that the form mask the value.
-- `sensitive: true`: mark the value as sensitive for supported handling.
+- `secret: true`: asks the UI form to mask the input field.
+- `sensitive: true`: marks the variable as sensitive for display and handling.
 
-These are metadata hints, not encryption or access control. Never commit a credential to the Compose document just because the variable is marked secret.
+These are form hints rather than access controls. Never hardcode real credentials into a Compose file just because the variable sets `secret: true`.
 
 Example:
 
 ```yaml
-slack_webhook_url:
+SLACK_WEBHOOK_URL:
   name: "Slack Incoming Webhook URL"
   required: false
   secret: true
   sensitive: true
   default: ""
   paths:
-    - services.slack-notify-awaken.environment.SLACK_WEBHOOK_URL
-    - services.slack-notify-coming.environment.SLACK_WEBHOOK_URL
-    - services.slack-notify.environment.SLACK_WEBHOOK_URL
+    - services.notify-start.environment.SLACK_WEBHOOK_URL
+    - services.notify-finish.environment.SLACK_WEBHOOK_URL
+    - services.notify.environment.SLACK_WEBHOOK_URL
 ```
 
-The default empty string + `required: false` + `secret: true` makes this an optional masked configuration value.
+Combining `required: false`, `default: ""`, and `secret: true` makes an optional masked input.
 
-## Random value, Secret Vault, ENV pack, and Job ENV
+## Choosing between random values, Secret Vault, ENV packs, and Job ENV
 
-| Need | Native Fibe feature |
-|---|---|
-| New generated configuration value | `random: true` variable; saved Spec workflows retain it, while direct compiler calls require the selected value again |
-| Long-lived owner-bound credential | Secret Vault; encrypted at rest and returned as metadata in ordinary reads |
-| Credential for Task runs | Job ENV entry, optionally referring to a Vault Secret; Secret entries override plain entries; within that class, Repository-specific entries override owner-wide entries |
-| Reusable non-secret environment map for a Spec or Playground | ENV pack attached from the Library |
+| Need | Fibe feature | Edition |
+|---|---|---|
+| Per-Spec generated password or token | `random: true` template variable (stored encrypted with the Spec) | Community & Enterprise |
+| Long-lived owner-scoped credential | Secret Vault (encrypted at rest; ordinary reads return metadata only) | Enterprise |
+| Credential injected into Task runs | Job ENV entry, optionally backed by a Vault Secret (secret entries override plain entries; Repository-scoped entries override owner-wide entries) | Enterprise |
+| Reusable non-secret environment map for Specs or Playgrounds | Library ENV pack | Enterprise |
 
-Secret Job ENV entries are withheld from pull-request-triggered Task runs. The Native API rejects Job ENV keys beginning with `FIBE_`.
+In Enterprise, secret Job ENV entries are automatically withheld from pull-request-triggered Task runs, and Fibe rejects Job ENV keys beginning with `FIBE_`.
 
-## Rotating a random value
+## Rotating a generated password
 
-To rotate a password, choose and save a replacement value in the Spec, then coordinate the change with the database and every service that connects to it. Changing a database password without updating both sides may make the stored data inaccessible.
+To rotate a stored random password, save a replacement value on the Spec and coordinate the credential update with the database and every dependent service. Changing a database password in Compose without updating an already-initialized database volume breaks connections.
 
-## When NOT to use `random: true`
+## When not to use `random: true`
 
-- **Already-shared values**: if a Postgres password is also needed elsewhere, store it in the Secret Vault and use an explicit supported reference for each consumer.
-- **Truly sensitive long-lived credentials**: store them in the Secret Vault, then supply them through a supported Secret Vault reference or Job ENV entry.
-- **Values the user wants to choose**: declare a regular variable and bind it with `path` or `paths`; do not expect `random: true` to create a user-chosen value.
+- **Credentials shared outside the Spec**: store them in the Enterprise Secret Vault (or supply them explicitly via Spec configuration) so every consumer uses the same value.
+- **Long-lived third-party API keys**: never generate these randomly; supply them through Secret Vault, Job ENV (Enterprise), or masked Spec inputs.
+- **User-chosen values**: declare a normal variable with `path:`/`paths:` without `random: true`.
 
-## Patterns for common secrets
+## Common credential patterns
 
 ### Database password
 
@@ -129,7 +129,7 @@ DB_PASSWORD:
     - services.app.environment.DATABASE_PASSWORD
 ```
 
-### Framework/application master key (long-lived, should not be generated)
+### Application master key (existing secret, not generated)
 
 ```yaml
 RAILS_MASTER_KEY:
@@ -143,9 +143,9 @@ RAILS_MASTER_KEY:
     - services.jobs.environment.RAILS_MASTER_KEY
 ```
 
-(No `random: true`: this must match the value the application already uses to decrypt credentials. Supply it through the installation's supported configuration mechanism.)
+Omit `random: true` so the user provides the key that decrypts existing application credentials.
 
-### Webhook URL (optional, sensitive, no default)
+### Optional webhook URL
 
 ```yaml
 SLACK_WEBHOOK_URL:
@@ -158,7 +158,7 @@ SLACK_WEBHOOK_URL:
     - services.notify.environment.SLACK_WEBHOOK_URL
 ```
 
-### Generated signing secret used by app only
+### Generated app-only signing secret
 
 ```yaml
 JWT_SECRET:
@@ -173,10 +173,10 @@ JWT_SECRET:
 
 ## Pitfalls
 
-- **Regenerating a stored random value during a template switch**: the switch operation can explicitly regenerate selected random variables. Do that only when the dependent application data is ready for the credential change; otherwise retain the stored value.
-- **Using `random` for values the app can't accept**: e.g. an app expects a 64-char Base64 secret, but `random` gives 32 hex chars. Either change the app's spec to accept hex, or supply manually.
-- **Treating `secret: true` as encryption**: it is a display hint, not at-rest encryption. Use the Secret Vault for owner-bound credentials.
-- **Not listing the variable in `paths:`**: if the variable is used only as `$$var__NAME` inline AND `paths:` is not declared `paths:`, the variable is "used" by inline reference; that's fine. But if there is NO inline use AND no path, it's `unused_var`.
+- **Regenerating a random value during a template-version switch**: template switches allow regenerating selected random variables. Only opt into regeneration when the database or application is ready for the password change.
+- **Format mismatch**: `random: true` always produces 32 lowercase hex characters. If an app requires a specific format (such as 64-byte Base64 or an asymmetric key), supply the value explicitly instead.
+- **Treating `secret: true` as vault storage**: `secret: true` is a form display hint. Store reusable owner-scoped credentials in the Enterprise Secret Vault.
+- **Omitting `paths:` when a variable is only used inline**: if a variable appears inline as `$$var__NAME`, omitting `path:`/`paths:` is valid. Validation only flags `unused_var` when a declared variable has neither an inline reference nor a `path:`/`paths:` binding.
 
 ## Related skills
 

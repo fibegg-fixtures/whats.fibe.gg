@@ -1,63 +1,73 @@
 ---
-title: GitHub Apps
-description: Install GitHub Apps for private repo access, CI triggers, and Agent integration.
+title: Git connections
+description: Connect GitHub App installations, GitHub accounts, personal access tokens, and (on Enterprise) Team GitHub organizations and the built-in Git service.
 slug: /advanced/github-apps
-sidebar_position: 7
-keywords: [GitHub, GitHub Apps, integration, private repos, CI, webhooks]
+sidebar_position: 9
+sidebar_label: Git connections
+image: /img/og/advanced-github-apps.png
+keywords: [Git connections, GitHub, GitHub Apps, integration, private repos, CI, webhooks, Gitea]
 ---
 
-GitHub App installations. Used for private repo access, CI triggers, and direct Agent integration.
+Open **Profile → Advanced Settings → Git connections** (`/git_connections`) to manage how Fibe accesses private Git repositories, receives repository webhooks, and authenticates runtime Git operations.
 
-## What an installation grants
+## What a GitHub App installation grants
 
-- **Repo cloning**: Repositories use the installation to clone private repositories. Fibe mints a short-lived installation token at clone time, reuses it for up to 50 minutes, then refreshes it automatically: nothing to rotate.
-- **Webhooks**: push and pull-request events flow into Fibe to fire Tasks (Enterprise), refresh Template versions (Enterprise), and post [commit notifications](/advanced/notifications/) (Enterprise).
+- **Private repository cloning**: Fibe mints a short-lived installation token when cloning, reuses it for up to 50 minutes, and refreshes it automatically with no manual token rotation.
+- **Repository webhooks**: push and pull-request events flow into Fibe to trigger Tasks (Enterprise), refresh source-linked Template versions (Enterprise), and post [commit notifications](/advanced/notifications/) (Enterprise).
+- **Runtime Git operations**: Playgrounds and Agents can push code through an attached installation, and creating repositories through Fibe uses the installation's write permissions.
 
-Public repositories don't need an installation: they clone without one. Private repositories need one valid credential path: a GitHub App installation that covers the repo, a [Personal Access Token](/concepts/repositories/#3-paste-a-personal-access-token-per-repository) on the Repository, or, on Enterprise, the matching Gitea connection token for Gitea-backed Repositories. Fibe refuses to save a private Repository that has none of those.
-
-Runtime Git operations can push code through an attached installation. Repository creation also needs write access. On Enterprise, Task results live in Fibe and can reach users via [webhooks](/advanced/webhooks/) and notifications.
+Public repositories clone without any Git connection. Private repositories require one valid credential path: a GitHub App installation covering the repository, a [Personal Access Token](/concepts/repositories/#3-paste-a-personal-access-token-per-repository) (on the Repository or under **Personal access tokens** in Git connections), or—on Enterprise—the matching built-in Fibe Git service (managed Gitea) connection. Fibe refuses to save a private Repository without one of those credential paths.
 
 ## Install
 
-:::info[Enterprise]
-Team installations (GitHub Apps connected for a Team) and the managed Gitea connection are Enterprise-only; Community installations have Personal installations only.
-:::
+A self-hosted installation needs a registered GitHub App before members can install it. If **Git connections** displays "The GitHub App is not set up on this installation", an administrator registers one first; see [Set up the GitHub App](/advanced/github-app-setup/).
 
-A self-hosted installation needs its own GitHub App first. If **Profile → Git connections** says "The GitHub App is not set up on this installation", an administrator registers one: see [Set up the GitHub App](/advanced/github-app-setup/).
+1. Open **Profile → Advanced Settings → Git connections**.
+2. Click **Install GitHub App**. GitHub asks which personal account or organization and which repositories to grant.
+3. Choose the target account and repositories, then complete installation on GitHub. Installing the App ends with GitHub user authorization so the installation links automatically upon returning to Fibe.
 
-1. Connect the GitHub identity that can access the repository or organization, then open **Profile → Git connections**. The Fibe username can differ from that GitHub identity.
-2. Click **Install GitHub App**. GitHub asks which account or organization and which repos to grant.
-3. Pick repos. Return to Fibe; the installation is registered.
+Multiple installations are supported per account—for example, one per organization or repository set. The Fibe username does not have to match the connected GitHub account.
 
-Multiple installations supported per account: one per org or per repo set.
+Repository selection is scoped to each installation: an installation on a personal GitHub account does not cover repositories owned by another organization. If an organization owner installed the App earlier (or installed it directly from GitHub), click **Connect GitHub account** to discover and link installations the GitHub account can access.
 
-Each Fibe installation has its own GitHub App configuration. Repository selection matters: an installation on a personal account does not cover repositories owned by another organization. Repository status distinguishes a connected installation from access to a particular repository.
-
-If GitHub says the App is installed but Fibe cannot verify it, reconnect the GitHub identity that has access. Fibe retains the pending installation in that browser session and retries linking after OAuth. Expired authorizations saved before renewal support need one reconnect; their missing refresh token cannot be recovered. New authorizations retain encrypted refresh tokens and renew before expiry. GitHub describes the rotation protocol in [Refreshing user access tokens](https://docs.github.com/en/apps/creating-github-apps/authenticating-with-a-github-app/refreshing-user-access-tokens).
+If GitHub reports the App is installed but Fibe cannot verify access, reconnect the GitHub identity that administers or accesses that installation. Fibe preserves the pending installation in the browser session and retries linking after OAuth completes. New GitHub authorizations store encrypted refresh tokens and renew automatically before expiry (see GitHub's [Refreshing user access tokens](https://docs.github.com/en/apps/creating-github-apps/authenticating-with-a-github-app/refreshing-user-access-tokens)); older authorizations saved without a refresh token show a **Needs reconnect** badge and require one renewal via **Renew GitHub authorization**.
 
 ## Permissions
 
-Cloning and reading source require repository contents read plus GitHub's mandatory metadata permission. Runtime pushes require contents write; creating repositories requires administration write. The configured GitHub App may request permissions beyond repository reads. Those permissions come from the GitHub App configuration, so review the consent screen and limit access to what the installation needs.
+Cloning and reading source require **Repository Contents: Read-only** plus GitHub's mandatory **Metadata: Read-only** permission. Pushing code from Playgrounds or Agents requires **Contents: Read and write**, and creating repositories through Fibe requires **Administration: Read and write**. On Enterprise, verifying Team ownership of a GitHub organization also uses **Organization Members: Read-only**. Review the GitHub consent screen and grant only the repositories needed.
 
-## Installation cards
+## Managing installations
 
-Each installation appears as a card showing the GitHub account or organization it belongs to and when it was installed. Two actions:
+Each linked installation appears under **App installations** with its GitHub account or organization name, installation ID, install date, and connection status (`Connected` or `Needs reconnect`). Two actions are available on each entry:
 
-- **Configure on GitHub**: opens GitHub's installation settings to change repo selection or permissions; Fibe picks up changes via GitHub's events.
-- **Remove**: disconnects the installation from Fibe. Repositories using it lose access; existing Playgrounds keep running.
+- **Configure on GitHub**: opens GitHub's installation page to adjust repository selection or permissions; Fibe picks up changes from GitHub events.
+- **Unlink**: disconnects the installation from Fibe without uninstalling the App on GitHub. Repositories using it lose GitHub access, while already-running Playgrounds continue running.
 
-## Revoking
+## Revoking or uninstalling
 
-Remove from Fibe or uninstall from GitHub: either side disconnects the installation and deletes it from the account. If the App is uninstalled from GitHub, Fibe removes every connection for that installation and clears it as the default installation for affected accounts. On Repositories that depended on it:
+Unlinking in Fibe or uninstalling the App on GitHub stops Fibe from using the installation. If the App is uninstalled on GitHub, Fibe removes every linked connection for that installation and clears it as a default:
 
-- Token minting stops immediately. Clones and syncs of private repos fail with an authentication error.
-- Push and pull-request events stop arriving: no branch refresh, no push-triggered Tasks (Enterprise), no commit notifications.
-- Repositories on public repos keep cloning. Repositories with their own Personal Access Token are unaffected.
+- Token minting stops immediately, so private clones and syncs fail with an authentication error.
+- Push and pull-request webhooks stop arriving: no branch refreshes, no push-triggered Tasks (Enterprise), and no commit notifications (Enterprise).
+- Public repositories continue cloning, and private Repositories with their own Personal Access Token remain unaffected.
 
-To recover, reinstall the App and grant the same repositories. Affected Repositories resume without reconfiguration. Alternatively, paste a [Personal Access Token](/concepts/repositories/#3-paste-a-personal-access-token-per-repository) into each Repository.
+To recover, reinstall the App and grant the same repositories—affected Repositories resume automatically—or supply a [Personal Access Token](/concepts/repositories/#3-paste-a-personal-access-token-per-repository).
+
+## Personal access tokens
+
+When a GitHub App is not used (for example, against a GitHub Enterprise Server instance), add a token under **Personal access tokens** on the **Git connections** page, optionally expanding **GitHub Enterprise and network options** to set a custom GitHub API URL or private-network access.
+
+## Team GitHub organizations and built-in Git (Enterprise)
+
+:::info[Enterprise]
+Team GitHub organization installations and the built-in Fibe Git service (managed Gitea) are Enterprise-only; Community installations support Personal GitHub connections and personal access tokens only.
+:::
+
+- **Team GitHub organizations**: Team administrators open **Team settings → GitHub** to link GitHub organizations where they have already installed the Fibe GitHub App with one click (**Connect to Team**). Fibe verifies organization administration with GitHub before linking. Administrators can also link an organization installation created by someone else by entering its **Organization installation ID** and selecting a verified GitHub identity.
+- **Fibe Git service**: when configured by the installation administrator, Enterprise maintains a built-in managed Gitea account on the **Git connections** page, with options to reveal or reset Git credentials.
 
 ## Related
 
-- [Set up the GitHub App](/advanced/github-app-setup/): register the installation's App (administrators).
-- [Repositories](/concepts/repositories/): what consumes installations.
-- [Tasks](/concepts/tasks/) (Enterprise): CI consumers.
+- [Set up the GitHub App](/advanced/github-app-setup/): register the installation's GitHub App (administrators).
+- [Repositories](/concepts/repositories/): attaching repositories and per-Repository tokens.
+- [Tasks](/concepts/tasks/) (Enterprise): push and pull-request automation consumers.

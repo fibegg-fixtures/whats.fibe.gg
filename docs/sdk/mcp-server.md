@@ -1,6 +1,6 @@
 ---
 title: MCP server
-description: Run the released fibe MCP server and check its available transports and tools.
+description: Run the fibe MCP server over stdio or HTTP, install it into an AI client, and configure tool tiers and authentication.
 slug: /sdk/mcp-server
 sidebar_position: 6
 sidebar_label: MCP server
@@ -8,28 +8,28 @@ image: /img/og/sdk-mcp-server.png
 keywords: [MCP, Model Context Protocol, Claude Code, Cursor, AI agent, fibe mcp serve, Antigravity, Codex]
 ---
 
-The `fibe` binary can expose MCP tools to an AI client over stdio or HTTP. The running server’s tool list depends on the configured tool tiers, the API server’s edition and the transport. API credentials determine which operations are permitted.
+The `fibe` binary can expose Model Context Protocol (MCP) tools to AI clients over stdio or HTTP. The active tool list depends on the selected tool tiers, the target server's edition, and the transport; API key scopes control which operations succeed.
 
 ## Run the server
 
 ```sh
-# Stdio (default) — for local single-tenant agents like Claude Code.
+# Stdio (default) — for local single-tenant clients like Claude Code.
 fibe mcp serve
 
-# SSE — Server-Sent Events over HTTP. Multi-tenant capable.
+# SSE — Server-Sent Events over HTTP. Supports multiple callers.
 fibe mcp serve --http "$MCP_LISTEN_ADDR" --require-auth
 
-# Streamable HTTP — JSON-RPC over HTTP. Multi-tenant capable.
+# Streamable HTTP — JSON-RPC over HTTP. Supports multiple callers.
 fibe mcp serve --http "$MCP_LISTEN_ADDR" --streamable --require-auth
 ```
 
-The server inherits the active CLI profile by default. For HTTP, set `MCP_LISTEN_ADDR` to the desired listen address. Non-loopback listeners require authentication.
+By default, the server inherits the active CLI profile. For HTTP transports, set `MCP_LISTEN_ADDR` to the desired bind address (for example `127.0.0.1:8080`). Non-loopback listeners require `--require-auth` (or `FIBE_MCP_REQUIRE_AUTH=1`).
 
-Tool errors reflect the API response from the configured Fibe installation. Use the endpoint contract and returned error code when deciding whether a failed call can be retried.
+Tool errors reflect the API response from the configured Fibe installation, including the error code so the client can decide whether to retry or adjust inputs.
 
 ## Install into a client
 
-The `fibe mcp install` helper writes the right config snippet for popular clients:
+`fibe mcp install` writes the client configuration snippet for common MCP hosts:
 
 ```sh
 fibe mcp install --client claude-code
@@ -40,15 +40,15 @@ fibe mcp install --client antigravity
 fibe mcp install --client codex
 ```
 
-If a client isn't on that list, the snippet is small enough to write by hand. The `mcp install` command also prints what it added: copy-paste it into a config file the client picks up.
+`fibe mcp config --client <name>` prints the snippet without modifying files, which is useful when configuring another MCP client by hand.
 
-For stdio, `fibe mcp install` records the selected edition mode in the client configuration. Use `--edition full` to opt out of edition filtering for that client.
+For stdio clients, `fibe mcp install` records the edition mode in the generated configuration. Pass `--edition full` to disable edition filtering for that client:
 
 ```sh
 fibe mcp install --client codex --profile default --edition full
 ```
 
-For a URL-backed client, configure edition mode when starting the HTTP MCP server. Set `MCP_URL` to that server’s MCP endpoint.
+For URL-backed clients, configure `--edition` when starting the HTTP MCP server and point the client at `MCP_URL`:
 
 ```sh
 fibe mcp install --client antigravity --transport streamable-http --url "$MCP_URL"
@@ -67,119 +67,113 @@ fibe mcp install --client antigravity --transport streamable-http --url "$MCP_UR
 }
 ```
 
-`--profile` pins the server to one saved profile, the same way `fibe mcp install` does. Don't put `FIBE_API_KEY` in the client's `env` on a machine where `fibe login` has run: once any profile exists, the server ignores `FIBE_API_KEY` and `FIBE_DOMAIN`. They only apply where no profile is configured, such as CI or a container.
+`--profile` pins the server to a specific saved profile. Avoid placing `FIBE_API_KEY` in the client's `env` on a machine where `fibe login` has already configured a profile: saved profiles take precedence and environment variables are ignored. `FIBE_API_KEY` and `FIBE_DOMAIN` apply only when no profile exists, such as in CI or containers.
 
-Restart the client; it picks up the server on start. Tools appear as `fibe_*` in the agent's tool list.
+Restart the client after updating its configuration; Fibe tools appear as `fibe_*`.
 
 ## Tool surface filters
 
-Select tool tiers with `--tools` or `FIBE_MCP_TOOLS`.
+Filter exposed tool tiers with `--tools` or `FIBE_MCP_TOOLS`:
 
 ```sh
-FIBE_MCP_TOOLS=core fibe mcp serve         # meta, base, greenfield and brownfield
+FIBE_MCP_TOOLS=core fibe mcp serve         # meta, base, greenfield, and brownfield
 FIBE_MCP_TOOLS=full fibe mcp serve         # all tiers (default)
 FIBE_MCP_TOOLS=meta,base fibe mcp serve    # specific tiers
 ```
 
-The tier names are `meta`, `base`, `greenfield`, `brownfield`, `overseer`, `local`, and `other`, plus the shortcuts `core` and `full`. An unknown tier makes the server refuse to start. The categories are listed on the [Tools catalog](/sdk/tools-catalog/) page. Most agents do fine with `core` for everyday work and `full` only when they need the deeper escape hatches.
+Named tiers are `meta`, `base`, `greenfield`, `brownfield`, `overseer`, `local`, and `other`, plus the shortcuts `core` and `full`. Unknown tier names cause startup to fail. Most assistants work cleanly with `core` for day-to-day deployments and `full` when deeper tools are needed.
 
 ## Runtime edition discovery
 
-The default `--edition auto` reads the API server’s public `/route-manifest.json` for both MCP transports. On Community, MCP filters the selected tiers to omit tools and operations when the manifest shows their routes are unavailable. Operations whose routes are uncertain stay available. Generic tools refuse known unavailable operations before sending an API operation request. Community also hides Task triggering, which needs Enterprise job-mode Specs, together with its examples in the help text.
+By default (`--edition auto`), the MCP server reads the target installation's public `/route-manifest.json` on both stdio and HTTP transports. On Community installations, it omits tools and operations whose routes are absent from the manifest (along with Task triggering, which requires Enterprise job-mode Specs). Operations whose route availability cannot be determined statically remain exposed.
 
-Enterprise and servers without a readable manifest offer the complete configured tiers. Set `--edition full` or `FIBE_MCP_EDITION=full` to use the complete configured tiers on Community as well.
+Enterprise installations — and servers whose manifest cannot be read — expose all configured tiers. Set `--edition full` or `FIBE_MCP_EDITION=full` to keep the full configured tier set on Community as well:
 
 ```sh
 fibe mcp serve --profile default --tools core --edition full
 ```
 
-Edition discovery follows the API target when a client switches profiles or domains. If Community discovery succeeds after a fallback, MCP sends a tool-list change notification to clients that received the fallback list.
+Edition discovery tracks profile or domain switches. If Community discovery completes after an initial fallback, the server emits a tool-list change notification to connected clients.
 
 ## What the tools cover
 
-Each family has its own group on the [Tools catalog](/sdk/tools-catalog/) page, but the headline:
+Every public tool has a detailed page in the [Tools catalog](/sdk/tools-catalog/). At a high level:
 
 | Family | Examples |
 | --- | --- |
 | **Auth & Meta** | `fibe_auth_set`, `fibe_doctor`, `fibe_status`, `fibe_schema`, `fibe_help`, `fibe_tools_catalog`, `fibe_call`, `fibe_run` |
-| **Resource CRUD** | `fibe_resource_list`, `_get`, `_mutate`, `_delete`, `_watch` |
-| **Playgrounds** | `fibe_playgrounds_wait`, `_logs`, `fibe_logs_follow`, `_action`, `_debug`, `_switch_template` |
-| **Agents** | `fibe_agents_duplicate`, `_runtime_status`, `_send_message`, `_start_chat` |
-| **Greenfield** | `fibe_launch`, `fibe_greenfield_create`, `fibe_templates_search`, `fibe_templates_change` (Enterprise), `fibe_github_repos_create`, `fibe_gitea_repos_create` (Enterprise) |
-| **Monitoring** | `fibe_monitor_list`, `_follow`, `fibe_mutter`, `_mutters_get`, `_feedbacks_*` |
-| **Local dev** | `fibe_local_playgrounds_info`, `_link` |
-| **Pipelines** | `fibe_pipeline`, `_pipeline_result` (multi-step composition) |
-| **Repos** | `fibe_find_github_repos`, `_get_github_token`, `_repo_status_check` |
+| **Resource CRUD** | `fibe_resource_list`, `fibe_resource_get`, `fibe_resource_mutate`, `fibe_resource_delete`, `fibe_resource_watch` |
+| **Playgrounds** | `fibe_playgrounds_wait`, `fibe_playgrounds_logs`, `fibe_logs_follow`, `fibe_playgrounds_action`, `fibe_playgrounds_debug` (read-only diagnostics), `fibe_playgrounds_switch_template` (Enterprise) |
+| **Agents** | `fibe_agents_duplicate`, `fibe_agents_runtime_status`, `fibe_agents_send_message`, `fibe_agents_start_chat` |
+| **Launch & Greenfield** | `fibe_launch`, `fibe_greenfield_create`, `fibe_github_repos_create`, `fibe_templates_search` (Enterprise), `fibe_templates_change` (Enterprise), `fibe_gitea_repos_create` (Enterprise) |
+| **Monitoring & Library** | `fibe_monitor_list`, `fibe_monitor_follow`, `fibe_artefact_upload` (Enterprise Library Artefacts), `fibe_mutter` (Enterprise), `fibe_mutters_get` (Enterprise), `fibe_feedbacks_*` (Enterprise) |
+| **Local dev** | `fibe_local_playgrounds_info`, `fibe_local_playgrounds_link` |
+| **Pipelines** | `fibe_pipeline`, `fibe_pipeline_result` |
+| **Repositories** | `fibe_find_github_repos`, `fibe_get_github_token`, `fibe_repo_status_check` |
 
-The [Tools catalog](/sdk/tools-catalog/) lists the tools with public guides and shows how to inspect the runtime catalog.
+Tools that act on a Host require that Host to be online and reachable. Inspect the returned error and current Host state before retrying failed operations.
 
-Tools that act on a Host require that Host to be reachable and enabled for the requested operation. Confirm the server response and current Host state before retrying.
+## Multi-tenant authentication
 
-## Multi-tenant auth
+When hosting the MCP server as a shared HTTP service, isolate credentials per caller and never share a broad Personal API key across independent users.
 
-When hosting the MCP server as a shared process, configure authentication and network access for each caller. Do not share a broad Personal API key across independent users.
+Credential resolution order:
 
-Three options stack:
+1. **`fibe_auth_set` tool**: pins credentials for the current MCP session at run time (useful when keys come from a vault).
+2. **Per-request HTTP header** (`Authorization: Bearer <fibe-api-key>` or `X-Fibe-API-Key`): supplies a caller's key on each HTTP request. This works on any `--http` server (with or without `--require-auth`).
+3. **Default CLI profile fallback**: suitable only for single-tenant local setups.
 
-1. **`Authorization: Bearer <fibe-api-key>` HTTP header**: the agent sends its key with each request. Use this when the agent's API key is known up front.
-2. **`fibe_auth_set` tool**: the agent calls this tool first to set its credentials for the rest of the session. Useful when the credential is discovered at run time (e.g. fetched from a vault).
-3. **Default profile fallback**: single-tenant; not for shared deployments.
-
-Force the multi-tenant model with:
+To prevent any request from falling back to the host's default CLI profile — and to allow binding to non-loopback addresses — enable `--require-auth` or `FIBE_MCP_REQUIRE_AUTH=1`:
 
 ```sh
 FIBE_MCP_REQUIRE_AUTH=1 fibe mcp serve --http "$MCP_LISTEN_ADDR"
 ```
 
-With that env var set, the server refuses any request that doesn't carry credentials. No accidental privilege escalation from the host's default profile.
+With `--require-auth` enabled, calls without a Bearer/`X-Fibe-API-Key` header or prior `fibe_auth_set` are rejected.
 
-## The "yolo" flag
+## Confirmation gate (`--yolo`)
 
-By default, destructive tools (delete, rollout, switch-template apply) require a `confirm: true` argument. A call without it returns a `CONFIRM_REQUIRED` error, so the agent must deliberately re-call with `confirm: true`. For known-good automation, the gate can be disabled:
+By default, destructive tools (delete, rollout, switch-template apply) require `confirm: true`. Calls without it fail with `CONFIRM_REQUIRED` so the assistant must explicitly confirm. For trusted automation, disable the gate with:
 
 ```sh
 FIBE_MCP_YOLO=1 fibe mcp serve   # or pass --yolo
 ```
 
-Use this sparingly. The confirm step exists because LLM agents occasionally request more than they should: losing it on a multi-tenant server means a confused agent can delete things.
+Use `--yolo` sparingly, and avoid enabling it on shared multi-tenant servers.
 
 ## Progress notifications
 
-Long-running tools (`fibe_logs_follow`, `fibe_monitor_follow`, `fibe_playgrounds_wait`, `fibe_resource_watch`) emit MCP-protocol progress events while they work. Compatible clients (Claude Code, Cursor) render these as a streaming status indicator in the chat. (`fibe_pipeline` returns one result when the whole plan finishes.)
-
-The agent gets a "still going, here's what I've seen so far" experience instead of a long silent wait.
+Long-running tools (`fibe_logs_follow`, `fibe_monitor_follow`, `fibe_playgrounds_wait`, `fibe_resource_watch`) stream MCP progress notifications while running. Clients that support MCP progress display live status updates instead of a silent wait. (`fibe_pipeline` returns a single result once the full plan completes.)
 
 ## Pipelines
 
-`fibe_pipeline` runs multiple Fibe calls in sequence, passes results between them with JSONPath bindings, supports parallel blocks and `for_each` loops, and caches results for 5 minutes.
+`fibe_pipeline` runs multiple Fibe tool calls in sequence, passes outputs between steps via JSONPath, supports `parallel` blocks and `for_each` loops, and caches results for 5 minutes (queryable with `fibe_pipeline_result`).
 
-A typical use: "create a new Repository, then create a Spec from a template against it, then launch a Playground from the Spec, then wait for it to be ready, then return the URL". One tool call, one result, with full backoff and error handling under the hood.
+See [Common workflows → Multi-step pipelines](/sdk/workflows/#multi-step-pipelines) for an example.
 
-See [Common workflows → Pipelines](/sdk/workflows/) for an example.
+## Runtime introspection
 
-## Inspect what's available
+An AI assistant can inspect available tools and payload shapes directly:
 
-The agent itself can introspect:
-
-```
+```text
 fibe_tools_catalog        # list available tools with descriptions
-fibe_schema               # JSON Schema for a resource operation's payload (resource=list for the catalog)
-fibe_help <command>       # CLI help for an equivalent command
+fibe_schema               # JSON Schema for a resource operation's payload (resource="list" for the catalog)
+fibe_help <command>       # CLI help for the equivalent command
 ```
 
-On Community, the catalog, schema and help report the edition and omit known unsupported operations.
+On Community with `--edition auto`, the catalog, schema, and help omit known unsupported operations.
 
 ## Troubleshooting
 
 | Symptom | Fix |
 | --- | --- |
-| The client can't find `fibe` | Make sure it's on `PATH` for the user the client runs as. `command: "/usr/local/bin/fibe"` in the config is sometimes needed. |
-| Calls fail with `401 Unauthorized` | The server found no valid key: the `--profile` it runs with has no saved key, or `FIBE_API_KEY` is missing where no profile exists (or ignored because one does). Run `fibe auth status` outside the client to confirm. |
-| Tools list is empty | Check `FIBE_MCP_TOOLS`: it might be set to a tier with no matching tools. |
-| Agent gets stuck waiting | The destructive-confirm gate is on. Have the agent retry the tool call with `confirm: true`, or set `FIBE_MCP_YOLO=1` if the workflow is trusted. |
-| "Where did a print go?": server-side output vanishes in stdio mode | Deliberate. In stdio mode stdout **is** the JSON-RPC channel, so the server reroutes stray writes (prints, log output, panic traces) to stderr to keep the protocol pipe clean: look for them there; most MCP hosts surface stderr as a debug log. Anything else that echoes onto the server's stdout (a wrapper script, for example) corrupts the stream, and the client reports parse errors like `invalid message version tag`. |
-| `Authorization` header isn't being honored | Make sure `FIBE_MCP_REQUIRE_AUTH=1` and the server was started with `--http host:port` (stdio is single-tenant). |
+| Client cannot find `fibe` | Confirm `fibe` is on `PATH` for the client process, or set an absolute path such as `"/usr/local/bin/fibe"` in the client config. |
+| Calls fail with `401 Unauthorized` | No valid key was resolved: the configured `--profile` has no saved key, or `FIBE_API_KEY` is missing (or ignored because a profile exists). Run `fibe auth status` in a terminal to check. |
+| Tools list is empty | Check `FIBE_MCP_TOOLS`: an empty or mismatched tier selection hides all tools. |
+| Assistant stops on `CONFIRM_REQUIRED` | Have the assistant retry with `confirm: true`, or pass `--yolo` / `FIBE_MCP_YOLO=1` in a trusted environment. |
+| Server prints vanish in stdio mode | Expected. In stdio mode, `stdout` carries JSON-RPC messages, so logs and panics go to `stderr` (shown in the MCP host's debug logs). Any wrapper script that writes to `stdout` breaks framing and causes parse errors. |
+| `Authorization` header is ignored | Confirm the server was started with `--http host:port` (add `--streamable` for Streamable HTTP); stdio mode ignores HTTP headers. Also verify the header is `Authorization: Bearer <key>` (or `X-Fibe-API-Key`) and does not conflict with credentials already pinned via `fibe_auth_set`. |
 
 ## Next step
 
-Find the reviewed input guides and runtime discovery options in the [Tools catalog](/sdk/tools-catalog/).
+Browse all documented MCP tools and parameters in the [Tools catalog](/sdk/tools-catalog/).

@@ -1,59 +1,54 @@
 ---
 name: recipe-source-mount
-description: "Use to set up Fibe live source mounting via `working_dir` plus `fibe.gg/repo_url` and `fibe.gg/production: false`, including framework-specific dev/watch commands and the rules around `node_modules` and build artifacts."
+description: "Use to set up live source mounting via `working_dir` (or `fibe.gg/source_mount`) with `fibe.gg/repo_url` and `fibe.gg/production: false`, including framework watch commands and dependency volume layering."
 ---
 
-# Recipe: `working_dir` for live dev
+# Recipe: source mounting for live development
 
-`working_dir` tells Fibe to bind-mount the cloned repo into the container at that path. Edits to files in the source tree show up inside the container immediately: the app must run a dev/watch process to react.
+In development mode (`fibe.gg/production: "false"` or unset), Fibe bind-mounts the cloned Repository into the container so file edits appear immediately without rebuilding the image. Pair it with a framework dev server or watcher so changes reload automatically.
 
 ## Required fields and labels
 
 | Field | Value |
 |---|---|
-| `fibe.gg/repo_url` | Git repo URL; marks the service as repository-backed |
-| Compose `working_dir` | absolute path inside the container, e.g. `/app` |
-| `fibe.gg/production` | `"false"` (the source-mounted mode) |
-| `fibe.gg/start_command` | the dev/watch command, NOT a production build |
+| `fibe.gg/repo_url` | GitHub HTTPS or configured Gitea Repository URL (marks the service as dynamic) |
+| `working_dir` or `fibe.gg/source_mount` | Absolute container path where Fibe mounts the checkout (for example `/app`) |
+| `fibe.gg/production` | `"false"` (source-mounted development mode) |
+| `fibe.gg/start_command` | Long-running dev/watch command rather than a one-off build |
 
-`working_dir` alone remains ordinary Compose on an image-only service. When
-`fibe.gg/repo_url` is present, use an absolute `working_dir` as the source target. The legacy `fibe.gg/source_mount` label overrides that target; it can therefore differ from the container working directory. Avoid combining different targets unless the distinction is intentional.
+`working_dir` alone on a service without `fibe.gg/repo_url` behaves as ordinary Docker Compose. When `fibe.gg/repo_url` is set, Fibe chooses the container mount target in this order:
+
+1. `fibe.gg/source_mount` (requires `fibe.gg/repo_url`)
+2. `working_dir`
+3. `/app` (default fallback when neither is set)
+
+Setting `fibe.gg/source_mount` lets you mount the Repository at a different path than `working_dir` when needed (for example a monorepo mounted at `/workspace` while `working_dir` is `/workspace/apps/web`).
 
 ## Defaults
 
-- Set an explicit absolute `working_dir` for repository-backed services. Existing templates without either `working_dir` or `fibe.gg/source_mount` retain the legacy `/app` mount default.
-- `fibe.gg/production` defaults to unset, which behaves like development for source-mounted setups. Set `"false"` explicitly for clarity, `"true"` to opt out of source mounting and run the built image.
+- Always set an explicit absolute `working_dir` (or `fibe.gg/source_mount`) so the checkout does not silently mount over `/app` if your image puts files there.
+- When `fibe.gg/production` is unset, Fibe treats a source-backed service as development mode. Set `"false"` explicitly for clarity, or `"true"` to build and run the production image with no automatic source bind mount.
 
 ## Checkout and mount semantics
 
-Fibe groups source by normalized Repository and exact branch. Services using the
-same source and branch can share a checkout; different branches use separate
-checkouts. The Native runtime chooses the checkout path and passes it into
-Compose interpolation, build contexts, and bind mounts. Use
-`FIBE_SERVICES_<SERVICE_TOKEN>_PATH` when a Compose value needs the path to a
-source-backed service; see [Fibe-managed environment variables](reference-fibe-managed-env.md).
+Fibe groups checkouts by normalized Repository and exact branch. Services in the same Playground using the same Repository and branch share a checkout; different branches get separate checkouts. Fibe chooses the checkout directory on the Host and exposes it via `FIBE_SERVICES_<SERVICE_TOKEN>_PATH` when another Compose field needs the checkout path (see [Fibe-managed environment variables](reference-fibe-managed-env.md)).
 
-For each eligible non-production service, Fibe replaces every existing Compose
-mount whose normalized container target exactly equals the source target (`fibe.gg/source_mount`, otherwise `working_dir`). Short
-syntax, long syntax, anonymous volumes, and interpolated sources are handled.
-The replacement is a read-write bind; old mount modes and long-form options at
-that exact target do not survive. Mounts at parent, child, and unrelated targets
-remain untouched.
+For each non-production dynamic service, Fibe replaces any existing Compose mount whose normalized container target matches the resolved source target (`fibe.gg/source_mount`, `working_dir`, or `/app`) with a read-write bind mount of the checkout. Short syntax, long syntax, anonymous volumes, and interpolated sources at that exact path are replaced, while mounts at parent, child (such as `/app/node_modules`), or unrelated paths stay untouched.
 
 ## App-side requirements
 
-The app must:
+For live development to work smoothly, the application should:
 
-1. **Bind on `0.0.0.0`**, not localhost.
-2. **Run a watch/dev process** (Vite, webpack-dev-server, nodemon, Rails `bin/dev`, `flask --debug run`, `uvicorn --reload`).
-3. **Listen on the port from `fibe.gg/port`.**
-4. **Allow the Playground hostname** when the framework validates hosts.
-5. **Watch the mounted source path** (some watchers need polling enabled when filesystem events don't cross the bind mount: e.g. `CHOKIDAR_USEPOLLING=true` for Node).
-6. **Keep `node_modules` / `__pycache__` / `tmp` / `Gemfile.lock`-derived dirs OUT of the source tree mounted from the repo**: they live in container-only volumes.
+1. **Bind to `0.0.0.0`** instead of `localhost`.
+2. **Run a watcher or dev server** (Vite, webpack-dev-server, nodemon, Rails `bin/dev`, `flask --debug run`, `uvicorn --reload`).
+3. **Listen on `fibe.gg/port`.**
+4. **Allow the Playground hostname** when the framework checks HTTP `Host` headers.
+5. **Enable polling if needed** when filesystem events do not cross bind mounts (for example `CHOKIDAR_USEPOLLING=true` for Node watchers).
+6. **Keep dependency directories out of Git** (`node_modules`, `__pycache__`, `tmp`, build outputs) and mount them in named volumes instead.
 
-## Volumes for dependency dirs
+## Layering named volumes for dependencies
 
-Source-mounted Node templates need `node_modules` to NOT be in the repo (it's gitignored) AND to persist across container starts:
+For Node.js, keep `node_modules/` in `.gitignore` and layer a named volume at `/app/node_modules` on top of the `/app` source mount:
 
 ```yaml
 services:
@@ -64,7 +59,7 @@ services:
       - web_node_modules:/app/node_modules
     labels:
       fibe.gg/repo_url: https://github.com/owner/repo
-      fibe.gg/start_command: npm run dev -- --host 0.0.0.0
+      fibe.gg/start_command: sh -c "npm install && npm run dev -- --host 0.0.0.0"
       fibe.gg/port: 5173
       fibe.gg/visibility: external
       fibe.gg/production: "false"
@@ -73,9 +68,9 @@ volumes:
   web_node_modules:
 ```
 
-The named volume sits "on top of" the source-mount at the `node_modules` subdirectory: the container has them, but they don't leak into the repo on disk. (Bind mounts and named volumes layer at distinct paths.)
+Because `/app/node_modules` is a child path of `/app`, Fibe preserves the named volume while mounting the Repository checkout at `/app`.
 
-Similarly for Python:
+For Python:
 
 ```yaml
 services:
@@ -85,70 +80,71 @@ services:
     volumes:
       - pip_cache:/root/.cache/pip
     labels:
-      fibe.gg/repo_url: ...
+      fibe.gg/repo_url: https://github.com/owner/repo
       fibe.gg/start_command: sh -c "pip install -r requirements.txt && uvicorn app:main --host 0.0.0.0 --reload"
       fibe.gg/port: 8000
       fibe.gg/visibility: external
       fibe.gg/production: "false"
+
 volumes:
   pip_cache:
 ```
 
-For Ruby/Rails, gems live inside the image (or in a separate volume); never bind-mount Gemfile.lock-derived state.
+For Ruby/Rails, install gems in the image or a dedicated volume rather than committing vendor directories into the checkout.
 
 ## Framework cheatsheet
 
 | Framework | `fibe.gg/start_command` |
 |---|---|
-| Rails dev (with bin/dev) | `bin/dev` (often runs Vite + Puma via Procfile.dev) |
-| Rails dev (plain) | `bundle exec puma -b tcp://0.0.0.0:3000` |
-| Node Express dev | `npm run dev` (with nodemon configured in script) |
+| Rails dev (`bin/dev`) | `bin/dev` (typically runs Vite + Puma via `Procfile.dev`) |
+| Rails dev (Puma only) | `bundle exec puma -b tcp://0.0.0.0:3000` |
+| Node Express dev | `npm run dev` (with nodemon) |
 | Next.js dev | `npm run dev -- -H 0.0.0.0` |
 | Vite SPA | `npm run dev -- --host 0.0.0.0` |
 | Django dev | `python manage.py runserver 0.0.0.0:8000` |
-| FastAPI uvicorn | `uvicorn app:main --host 0.0.0.0 --reload` |
+| FastAPI (uvicorn) | `uvicorn app:main --host 0.0.0.0 --reload` |
 | Flask dev | `flask run --host 0.0.0.0 --debug` |
 | Go (air) | `air -c .air.toml` |
-| PHP/Laravel artisan | `php artisan serve --host=0.0.0.0 --port=8000` |
+| PHP / Laravel | `php artisan serve --host=0.0.0.0 --port=8000` |
 
-## Vite-specific note
+## Vite 6+ allowed hosts
 
-Add the Playground's exact hostname to Vite's `server.allowedHosts`.
-See the [Vite configuration example](playbook-nodejs-dev.md#vite-specific-essential-for-vite-6).
+Add the Playground hostname to Vite's `server.allowedHosts`. See the [Vite configuration example](playbook-nodejs-dev.md#vite-6-allowed-hosts).
 
-## Production mode (no source mount)
+## Production mode (no automatic source mount)
 
-For zero-downtime production deployments, switch off source mount:
+Switch to a built image for production or zero-downtime rollouts:
 
 ```yaml
 services:
   web:
-    image: ghcr.io/owner/app:latest    # built image, used as-is
+    build: .
     working_dir: /app
     labels:
       fibe.gg/repo_url: https://github.com/owner/repo
       fibe.gg/dockerfile: Dockerfile
-      fibe.gg/production: "true"       # built image; no source mount
+      fibe.gg/production: "true"       # built image; no automatic source mount
       fibe.gg/port: 3000
       fibe.gg/visibility: external
       fibe.gg/zerodowntime: "true"
-      # ... healthcheck labels ...
+      # ... optional healthcheck labels ...
 ```
 
-In production mode Fibe does not generate its source bind. Every user-authored
-Compose volume is preserved, including a volume at the `working_dir` target,
-so such a volume may still mask the image filesystem.
+In production mode, Fibe does not inject a source bind mount. Any user-authored Compose volume is preserved as written—including a volume at `working_dir`, which would mask files baked into the image.
 
-## Toggling dev/prod via a variable
+## Toggling development and production via a variable
+
+Declare `build: .` (with a Dockerfile in the Repository) when a template should support switching between source-mounted dev mode and a built production image:
 
 ```yaml
 services:
   web:
-    image: node:24
+    build: .
     working_dir: /app
     labels:
       fibe.gg/repo_url: https://github.com/owner/repo
-      fibe.gg/start_command: npm run dev
+      fibe.gg/dockerfile: Dockerfile
+      fibe.gg/start_command: npm run dev -- --host 0.0.0.0
       fibe.gg/port: 3000
       fibe.gg/visibility: external
       fibe.gg/production: "false"
@@ -161,7 +157,7 @@ x-fibe.gg:
       path: services.web.labels.fibe.gg/repo_url
     START_COMMAND:
       name: "Start command"
-      default: "npm run dev"
+      default: "npm run dev -- --host 0.0.0.0"
       path: services.web.labels.fibe.gg/start_command
     PRODUCTION:
       name: "Production mode (built image)"
@@ -171,12 +167,12 @@ x-fibe.gg:
 
 ## Pitfalls
 
-- **`fibe.gg/repo_url` without an absolute `working_dir`**: set a container path explicitly; legacy templates may fall back to `/app`, which can hide image-installed dependencies.
-- **Committing `node_modules` to the repo**: bloats clone time and is overwritten by the volume anyway. Add to `.gitignore`.
-- **`fibe.gg/start_command` that builds and exits**: like `npm run build`: the container exits after build. Use the dev/watch command instead.
-- **Running production build under source mount**: works but wastes the live-edit feature; switch to `production: "true"`.
-- **Source-mount + `fibe.gg/zerodowntime`**: works but odd: zero-downtime is about rolling builds, not editing source. Use one or the other.
-- **Long-running compile-on-save (Rust, Java)** that can't reload at runtime: source mount provides no benefit. Use production mode and run a watcher-and-rebuild loop in a separate job-mode template.
+- **Omitting both `working_dir` and `fibe.gg/source_mount`**: Fibe falls back to `/app`, which can hide files already installed at `/app` in the base image. Set an explicit target path.
+- **Setting `fibe.gg/source_mount` without `fibe.gg/repo_url`**: fails validation (`has source_mount but no repo_url`).
+- **Committing `node_modules` to Git**: slows clones and conflicts with the mounted volume. Keep `node_modules/` in `.gitignore`.
+- **Using a one-off build in `fibe.gg/start_command`**: commands like `npm run build` exit immediately. Use the long-running dev server command instead.
+- **Combining source mounts with `fibe.gg/zerodowntime: "true"`**: zero-downtime rollouts are designed for built production images, not live source mounts.
+- **Compiled languages without hot reload**: for slow compile cycles (Rust, Java), use production mode or run automated builds in an Enterprise job-mode Task template.
 
 ## Related skills
 

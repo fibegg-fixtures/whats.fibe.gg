@@ -1,27 +1,39 @@
 ---
 name: fibe-agents-and-automation
-description: Use to explain Native Agents, Tasks, and supported scheduled or repository-triggered workflows.
+description: Use to explain Fibe Agents (Community and Enterprise) and Enterprise Tasks, schedules, and Repository-triggered automation.
 ---
 
 # Fibe Agents and automation
 
-Use this guide when a workflow involves an Agent or work that should run without remaining as a long-lived Playground. Exact Agent providers, credential methods, and automation options depend on the installed Native API and its configuration; check the current interface and API contract before prescribing a specific integration.
+Use this guide when a workflow uses an AI coding Agent or runs finite automated work instead of a long-lived Playground.
 
-## Agents
+## Agents (Community & Enterprise)
 
-An Agent is an assistant configuration used in supported Fibe workflows. An Agent can be associated with work around a Playground or a conversation, depending on the configuration available in the installation. Keep provider credentials in the installation's supported credential storage. Do not put API keys or credential bundles in Compose files, Repository content, or logs.
+An Agent is an AI coding assistant running on its own Host runtime and driven through Bridge conversations (in the web app, iPhone/Mac app, CLI, or MCP). Agents run independently on a Host rather than inside a Playground side panel, and can inspect or operate resources the workspace authorizes through their scoped API key.
 
-## Tasks
+Store LLM provider API keys and CLI OAuth credentials in Fibe's Agent credential settings — never inside Compose files, Repository source, or logs.
 
-Use a Task for finite work such as tests, checks, or a scheduled operation. A Task's command should exit when its work is complete so the run can record its result. Use a Playground for an application or development environment that should continue running.
+Enterprise adds:
+- **Agent Defaults**: personal configuration overrides layered over installation defaults.
+- **Agent Presets**: reusable Agent configurations stored in the Library.
+- **Library records**: Artefacts, Mutters (short Agent status/proof/blocker notes), Feedbacks, Conversations, and Memories.
 
-Compose job configuration and the watched service behavior determine how a task run completes. See [job mode](mode-job-task.md) for the Compose pattern and limits described by the current schema.
+## Tasks (Enterprise)
 
-## Scheduled and repository-triggered work
+Use a Task for finite work such as CI test runs, database migrations, or backups. A Task runs a job-mode Spec (`x-fibe.gg.metadata.job_mode: true` with at least one `fibe.gg/job_watch: "true"` service and no exposed services). Every watched service must exit when its work completes so Fibe can record pass/fail status and tear down the run.
 
-Where enabled in the Native installation, a schedule or Repository event can start a Task. Confirm the Repository, event or schedule configuration, target Host, and Task Spec before enabling automation. Check the Task run's status and logs to diagnose failures.
+Use a Playground for applications and dev servers that should remain running. See [mode-job-task](mode-job-task.md) for full Task rules.
 
-Automation runs with the access of its configured owner and credentials. Keep those credentials scoped to the required Repository and task, and review recorded changes through Audit Logs.
+## Scheduled and Repository-triggered Tasks (Enterprise)
+
+Enterprise Tasks can start automatically from:
+
+- **Schedules** (`schedule_config`): 5-field POSIX cron expressions, standard macros (`@daily`, `@hourly`), or plain-language schedules (`every day at 9am`, `every 5 minutes`, `every weekday at 17:30`), with UTC default or an explicit timezone.
+- **Repository triggers** (`trigger_config`): GitHub or Gitea `push` events on a configured branch, or `pull_request` events (opened, synchronized, reopened) matching the pull request's head branch.
+
+Stateless Tasks (`persist_volumes: false`) may run overlapping firings in parallel; stateful Tasks (`persist_volumes: true`) queue overlapping runs one at a time so shared volumes stay consistent.
+
+Confirm the Repository connection, branch or schedule expression, target Host, and Spec before enabling automation. Automation executes with the owner's scoped credentials and records activity in Audit Logs.
 
 ## Related skills
 

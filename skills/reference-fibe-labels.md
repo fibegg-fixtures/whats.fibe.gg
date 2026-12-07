@@ -1,49 +1,48 @@
 ---
 name: reference-fibe-labels
-description: Use as the definitive reference for every supported `fibe.gg/*` Docker Compose label - exact value regexes, defaults, required-when rules, and what runtime/schema each enforces.
+description: Use as the definitive reference for every supported `fibe.gg/*` Docker Compose label - exact value rules, defaults, required-when conditions, and cross-label validation.
 ---
 
 # Reference: `fibe.gg/*` labels
 
-The Native Compose label prefix is `fibe.gg/`. Unknown labels in this namespace are rejected by validation; unrelated Docker labels are handled as Compose metadata. Use the schema published with this guide to check the exact supported labels and value constraints.
+Fibe uses the `fibe.gg/` label namespace on Compose services. Unknown `fibe.gg/*` labels are rejected during validation; non-Fibe Docker labels pass through untouched. Consult the [Fibe Compose schema](https://whats.fibe.gg/reference/json-schema/) for machine-readable constraints.
 
 ## Supported labels
 
-| Label | Value | Default | Required when |
-|---|---|---|---|
-| `fibe.gg/repo_url` | HTTP(S) URL, full `ssh://` URL, SCP-style SSH URL, or `$$var__NAME` | None | service is dynamic/source-backed; plain HTTP warns |
-| `fibe.gg/source_mount` | absolute container path | `working_dir`, then legacy `/app` | legacy override of the source bind target; prefer `working_dir` |
-| `fibe.gg/dockerfile` | Path relative to repo root | `Dockerfile` | non-default Dockerfile location |
-| `fibe.gg/branch` | Git ref name | repo default branch | pin to non-default branch |
-| `fibe.gg/start_command` | shell command string | image `CMD` | overriding runtime command |
-| `fibe.gg/env_file` | path relative to repo root | `.env.example` | non-default env example |
-| `fibe.gg/port` | port number (`1..65535`) or `$$var__NAME` | not exposed | service must serve HTTP to humans |
-| `fibe.gg/visibility` | `external`, `internal`, or `$$var__NAME` | `external` | only valid when `fibe.gg/port` is also set |
-| `fibe.gg/subdomain` | `@` (root), or `^[a-z0-9]([a-z0-9-]*[a-z0-9])?$` | service name | non-default routing host |
-| `fibe.gg/path_rule` | Traefik path matcher (`Path`, `PathPrefix`, `PathRegexp` only) | `/` | multiple services share one subdomain |
-| `fibe.gg/production` | `true` / `false` (string or boolean) | unset | distinguish built-image vs mounted-source dev |
-| `fibe.gg/zerodowntime` | `true` / `false` | unset (single instance, restart-style rollout) | want rolling updates |
-| `fibe.gg/healthcheck_path` | HTTP path beginning with `/` | `/up` when zero-downtime generates a healthcheck | custom zero-downtime readiness path |
-| `fibe.gg/healthcheck_interval` | duration `Nms` / `Ns` / `Nm` | `10s` when zero-downtime generates a healthcheck | custom zero-downtime timing |
-| `fibe.gg/healthcheck_timeout` | duration | `5s` when zero-downtime generates a healthcheck | custom zero-downtime timing |
-| `fibe.gg/healthcheck_retries` | positive integer (`[1-9][0-9]*`) | `3` when zero-downtime generates a healthcheck | custom zero-downtime timing |
-| `fibe.gg/healthcheck_start_period` | duration | `30s` when zero-downtime generates a healthcheck | custom zero-downtime timing |
-| `fibe.gg/build_target` | Dockerfile stage name | unset | multi-stage build |
-| `fibe.gg/build_args` | comma-separated `KEY=value` pairs | unset | build needs `--build-arg` |
-| `fibe.gg/job_watch` | `true` / `false` | unset | explicitly select watched service exits in an Enterprise Task |
+| Label | Value | Default | Required / used when |
+| --- | --- | --- | --- |
+| `fibe.gg/repo_url` | GitHub HTTPS URL (`https://github.com/...`) or configured Gitea host URL | None | Service is dynamic/source-backed (required when Compose `build:`, `source_mount`, or `create_branch: true` is set) |
+| `fibe.gg/source_mount` | Container path (`[A-Za-z0-9_./-]+`) | `working_dir`, then `/app` | Overrides the source bind mount target without changing container `working_dir`; requires `repo_url` |
+| `fibe.gg/dockerfile` | Path relative to Repository root | `Dockerfile` | Non-default Dockerfile path |
+| `fibe.gg/branch` | Git branch or ref name | Repository default branch | Pin to a specific branch, or name the new branch when `create_branch: "true"` |
+| `fibe.gg/create_branch` | `true` / `false` | unset (`false`) | Create a new branch on launch; requires `repo_url`, valid `branch`, valid `base_branch`, and `branch != base_branch` |
+| `fibe.gg/base_branch` | Git branch or ref name | unset | Base branch to fork from when `create_branch: "true"` |
+| `fibe.gg/start_command` | Shell command string | Image `CMD` | Override container runtime command |
+| `fibe.gg/env_file` | Path relative to Repository root | `.env.example` | Non-default env example file |
+| `fibe.gg/port` | Container port (`1..65535`) | Not exposed | Service must be reachable over HTTPS via Traefik |
+| `fibe.gg/visibility` | `external` or `internal` | `external` (when `port` is set) | Only valid when `fibe.gg/port` is set |
+| `fibe.gg/subdomain` | `@` (Host root) or `^[a-z0-9]([a-z0-9-]*[a-z0-9])?$` | Service name | Override default `<service-name>.<host-root-domain>` routing |
+| `fibe.gg/path_rule` | Traefik path matcher (`Path`, `PathPrefix`, `PathRegexp` only) | `/` | Multiple services share one subdomain on different paths |
+| `fibe.gg/production` | `true` / `false` | unset | Distinguish built-image production (`true`) from mounted-source dev (`false`) |
+| `fibe.gg/zerodowntime` | `true` / `false` | unset (restart rollout) | Enable rolling updates on an exposed HTTP service |
+| `fibe.gg/healthcheck_path` | HTTP path beginning with `/` | `/up` | Custom zero-downtime readiness path |
+| `fibe.gg/healthcheck_interval` | Duration `Nms` / `Ns` / `Nm` | `10s` | Custom zero-downtime probe interval |
+| `fibe.gg/healthcheck_timeout` | Duration `Nms` / `Ns` / `Nm` | `5s` | Custom zero-downtime probe timeout |
+| `fibe.gg/healthcheck_retries` | Positive integer (`[1-9][0-9]*`) | `3` | Custom zero-downtime failure threshold |
+| `fibe.gg/healthcheck_start_period` | Duration `Nms` / `Ns` / `Nm` | `30s` | Custom zero-downtime startup grace period |
+| `fibe.gg/build_target` | Dockerfile stage name | unset | Multi-stage Docker build target |
+| `fibe.gg/build_args` | Comma-separated `KEY=value` pairs | unset | Pass `--build-arg` values to Docker builds |
+| `fibe.gg/job_watch` *(Enterprise)* | `true` / `false` | unset | Required on at least one service when `job_mode: true` |
 
-Any of the above values may contain a `$$var__NAME` interpolation, but use inline syntax only for fragments. If the whole label value is launch-time variable driven, keep a concrete local placeholder and bind the variable through `x-fibe.gg.variables.<NAME>.path`. See [reference-template-variables](reference-template-variables.md).
+For whole-label launch-time variables, keep a concrete literal placeholder in the label and bind it via `x-fibe.gg.variables.<NAME>.path` (using whole-node `$$var__NAME` triggers a `whole_node_inline_var` warning). Reserve inline `$$var__NAME` for fragments inside larger strings such as `fibe.gg/path_rule`. See [reference-template-variables](reference-template-variables.md).
 
-Repository-backed services should set the standard service-level Compose
-`working_dir` field with an absolute container path. It is not a Fibe label and
-does not make a service source-backed by itself. The Native runtime uses it as
-the default source bind target; `fibe.gg/source_mount` can override that target.
+Setting standard Compose `working_dir` (an absolute path such as `/app`) is recommended on repository-backed services so local Compose and Fibe agree on the directory without masking image-installed files. `working_dir` is not a Fibe label and does not make a service dynamic on its own.
 
 ## Value rules
 
 ### Booleans
 
-Allowed: `true`, `false`, YAML booleans (in map form), empty string. NOT allowed: `yes`/`no`/`on`/`off`/`1`/`0`. Quoted strings are recommended for forward-compat with YAML 1.1 truthy parsing:
+Allowed values: `true`, `false`, YAML booleans (in map form), or empty string. `yes`, `no`, `on`, `off`, `1`, and `0` are rejected. Quote string booleans to avoid YAML 1.1 ambiguity:
 
 ```yaml
 labels:
@@ -51,33 +50,39 @@ labels:
   fibe.gg/zerodowntime: "false"
 ```
 
-Only the literal value `true` (string or YAML boolean) is treated as true; anything else is read as false.
+Only literal `true` (string or boolean) evaluates to true; any other valid value evaluates to false.
+
+### `fibe.gg/repo_url`
+
+Must be a GitHub HTTPS URL (`https://github.com/owner/repo`) or a URL prefixed with a configured Gitea host (Enterprise). `ssh://` URLs, SCP-style `git@host:owner/repo.git` URLs, and plain `http://github.com/...` URLs are rejected.
+
+Configure private Repository access through Git connections (GitHub App) or server-side Gitea integration — never embed tokens or passwords in `fibe.gg/repo_url`.
+
+### `fibe.gg/create_branch` and `fibe.gg/base_branch`
+
+When `fibe.gg/create_branch: "true"` is set:
+- `fibe.gg/repo_url` is required.
+- Both `fibe.gg/branch` and `fibe.gg/base_branch` must be valid Git branch names (or templated values).
+- `fibe.gg/branch` must differ from `fibe.gg/base_branch`.
 
 ### `fibe.gg/port`
 
-Schema allows the empty string, a numeric string/integer, or `$$var__NAME`. Runtime requires `1 ≤ PORT ≤ 65535`.
-
-- `3000`: route traffic to container port 3000.
-- Variable-driven port: keep a local placeholder such as `3000` and bind `x-fibe.gg.variables.PORT.path: services.web.labels.fibe.gg/port`.
+Container port integer or numeric string in `1..65535`. To make the port configurable at launch, keep a literal placeholder such as `3000` and bind `x-fibe.gg.variables.PORT.path: services.web.labels.fibe.gg/port`.
 
 ### `fibe.gg/visibility`
 
-Schema allows the empty string, `external`, `internal`, or `$$var__NAME`. Runtime defaults omitted visibility to `external`.
-
+Lowercase `external` or `internal` (requires `fibe.gg/port`). Defaults to `external` when omitted.
 - `external`: public HTTPS route via Traefik.
-- `internal`: same routing, but the route is protected with Basic Auth using the Playground's internal access credentials (a per-service password override is possible).
+- `internal`: HTTPS route protected with Basic Auth using the Playground's internal access credentials.
 
 ### `fibe.gg/subdomain`
 
 Allowed values:
-- `@`: bind the route at the root of the Host domain.
-- lowercase alnum/hyphen, no leading/trailing hyphen: `^[a-z0-9]([a-z0-9-]*[a-z0-9])?$`.
-- empty string: fall back to the default (service name).
-- Variable-driven subdomain via `path`/`paths` binding.
+- `@`: route at the Host's root domain.
+- `^[a-z0-9]([a-z0-9-]*[a-z0-9])?$`: lowercase alphanumeric and hyphens, no leading or trailing hyphen.
+- Empty string: fall back to the Compose service name.
 
-Scalar values are coerced to strings before validation (`true`/`false`/integer become `"true"`/`"false"`/`"123"`), then validated by the slug regex.
-
-Examples:
+Scalar YAML integers or booleans are coerced to strings before regex validation (`42` → `"42"`).
 
 ```yaml
 services:
@@ -85,25 +90,20 @@ services:
     labels:
       fibe.gg/port: 3000
       fibe.gg/visibility: external
-      # valid (each line is an alternative):
       fibe.gg/subdomain: api
+      # alternatives:
       # fibe.gg/subdomain: "@"       # root domain
       # fibe.gg/subdomain: ""        # fallback to service name
-      # fibe.gg/subdomain: demo      # variable-driven values can use path bindings
-      # fibe.gg/subdomain: 42        # coerced to "42", valid slug
-      # fibe.gg/subdomain: true      # coerced to "true", valid slug
-      # fibe.gg/subdomain: "bad-subdomain-"  # invalid: trailing hyphen
+      # fibe.gg/subdomain: demo      # literal placeholder for path binding
 ```
-
-If omitted, the public host is `<service-name>.<host-root-domain>`.
 
 ### `fibe.gg/path_rule`
 
-Allowed matchers in the value: `Path`, `PathPrefix`, `PathRegexp`. The value must contain at least one of these (`Path|PathPrefix|PathRegexp\s*\(` regex check).
+Must contain at least one Traefik path matcher: `Path(...)`, `PathPrefix(...)`, or `PathRegexp(...)`.
 
-**Forbidden** matchers: Fibe owns the host and it cannot be overridden: `Host`, `HostRegexp`, `HostSNI`, `HostSNIRegexp`, `Headers`, `HeadersRegexp`, `Method`, `Query`, `ClientIP`.
+Forbidden matchers (controlled by Fibe): `Host`, `HostRegexp`, `HostSNI`, `HostSNIRegexp`, `Headers`, `HeadersRegexp`, `Method`, `Query`, `ClientIP`.
 
-Multiple matchers can be combined with `&&` / `||`:
+Combine matchers with `&&` or `||`:
 
 ```yaml
 fibe.gg/path_rule: Path(`/cable`) || Path(`/health`)
@@ -111,29 +111,23 @@ fibe.gg/path_rule: Path(`/cable`) || Path(`/health`)
 
 ### `fibe.gg/healthcheck_interval` / `_timeout` / `_start_period`
 
-Duration regex: `^[0-9]+(?:ms|s|m)$`. Examples: `500ms`, `10s`, `1m`. Bigger units (`h`, `d`) are not accepted.
+Must match `^[0-9]+(?:ms|s|m)$` (for example `500ms`, `10s`, `1m`). Larger units such as `h` and `d` are rejected. Keep `timeout` shorter than `interval` in practice so probes do not overlap.
 
 ### `fibe.gg/healthcheck_retries`
 
-Positive integer (or its string form). `^[1-9][0-9]*$`.
+Positive integer (`^[1-9][0-9]*$`, for example `3` or `"12"`).
 
 ### `fibe.gg/build_args`
 
-Comma-separated `KEY=value` pairs. Whitespace tolerated:
+Comma-separated `KEY=value` pairs (whitespace around commas and `=` is trimmed):
 
 ```yaml
-fibe.gg/build_args: "RAILS_ENV=production, NODE_VERSION=20"
+fibe.gg/build_args: "RAILS_ENV=production, NODE_VERSION=22"
 ```
 
-Parsed into a key→value map.
+## Two accepted label forms
 
-### `fibe.gg/repo_url`
-
-The `repo_url` value identifies the source Repository. Configure access to private Git sources through the Native installation's supported Repository credentials or server-side Git configuration. Do not put a password or token in a label: Compose content can be stored with the Spec and may appear in rendered configuration or backups. Use inline `$$var__NAME` only for a declared template variable; validation checks the resolved value when the Spec is compiled.
-
-## Two forms accepted
-
-**Map form (preferred: easier to target with `path:` bindings):**
+**Map form (preferred — works cleanly with `path:` bindings):**
 
 ```yaml
 services:
@@ -142,38 +136,34 @@ services:
       fibe.gg/port: 3000
       fibe.gg/visibility: external
       fibe.gg/subdomain: api
-      traefik.enable: "true"   # non-fibe labels are pass-through
+      traefik.enable: "true"   # non-fibe labels pass through
 ```
 
-**Array form (legacy Compose):**
+**Array form:**
 
 ```yaml
 services:
   worker:
     labels:
       - fibe.gg/job_watch=true
-      - com.example.owner=team
+      - com.example.owner=platform
 ```
 
-In array form each item is `<name>=<value>`. The schema applies the same `fibeLabelString` regex per item.
+## Cross-label validation rules
 
-## Cross-label semantics
-
-These are enforced by the **runtime parser**, not the JSON Schema:
+Enforced by the label parser beyond JSON Schema shape checks:
 
 - Compose `build:` requires `fibe.gg/repo_url`.
-- A service with `fibe.gg/repo_url` should set an absolute Compose `working_dir`; `working_dir` without the label is ordinary Compose.
-- `fibe.gg/visibility` requires `fibe.gg/port`: setting visibility on a service without a port fails parsing. With a port and no visibility, the route defaults to `external`.
-- `fibe.gg/zerodowntime: "true"` requires:
-  - `fibe.gg/port` set,
-  - service does **not** define `container_name`,
-  - service does **not** define Compose `ports:` when `x-fibe.gg.metadata.preserve_ports: true` is set. Without that metadata opt-in, raw ports are stripped before launch.
-- `fibe.gg/healthcheck_*` labels are optional zero-downtime overrides. When they are omitted, Fibe generates rollout healthcheck settings from defaults.
-- An unknown `fibe.gg/*` key is a hard error: `Service '<name>': unknown label '<key>'`.
+- `fibe.gg/source_mount` requires `fibe.gg/repo_url`.
+- `fibe.gg/create_branch: "true"` requires `fibe.gg/repo_url`, valid `fibe.gg/branch` and `fibe.gg/base_branch`, and `branch != base_branch`.
+- `fibe.gg/visibility` requires `fibe.gg/port`.
+- `fibe.gg/zerodowntime: "true"` requires `fibe.gg/port`, forbids `container_name:`, and forbids `ports:` when `x-fibe.gg.metadata.preserve_ports: true` is set.
+- `fibe.gg/job_watch: "true"` *(Enterprise)* is required on at least one service in a `job_mode: true` Spec, and no service may have `fibe.gg/port` enabled.
+- Any unknown `fibe.gg/*` key fails with `Service '<name>': unknown label '<key>'`.
 
-## Inline variable interpolation
+## Variable binding vs inline interpolation
 
-Any of the labels above may contain `$$var__NAME` inline. The schema's `templatedFibeLabelString` pattern accepts it, but inline label variables should be a last resort for fragments. Whole-label variable values should use `path`/`paths`:
+Prefer `path:` / `paths:` for whole-label values so the Compose file stays locally valid and avoids `whole_node_inline_var` warnings:
 
 ```yaml
 services:
@@ -194,27 +184,25 @@ x-fibe.gg:
       path: services.web.labels.fibe.gg/subdomain
 ```
 
-Inline remains appropriate for fragments, for example `fibe.gg/path_rule: PathPrefix(\`/$$var__PATH_PREFIX\`)`. The variable must be declared in `x-fibe.gg.variables`. See [recipe-inline-variables](recipe-inline-variables.md).
+Use inline `$$var__NAME` only for fragments inside a larger label string:
 
-## Defaults applied at runtime
+```yaml
+services:
+  web:
+    labels:
+      fibe.gg/port: 3000
+      fibe.gg/path_rule: "PathPrefix(`/$$var__PATH_PREFIX`)"
+```
 
-If unset, the runtime fills:
+## Runtime defaults and `source_defaults`
 
+When omitted, Fibe defaults:
 - `fibe.gg/dockerfile` → `Dockerfile`
 - `fibe.gg/env_file` → `.env.example`
-- `fibe.gg/branch` → repo default branch
+- `fibe.gg/branch` → Repository default branch
+- Effective source mount target → `fibe.gg/source_mount`, then `working_dir`, then `/app` (note that `source_mount` sets the mount target without changing the container's authored `working_dir`)
 
-`working_dir` is a standard Compose field. Fibe uses it as the source target unless the legacy `source_mount` label overrides it. Existing templates that omit both use `/app`; set an explicit path to avoid masking image-installed dependencies.
-
-## Source defaults (auto-fill for source-backed templates)
-
-When a template imports from a source Repository and `x-fibe.gg.metadata.source_defaults: true`, the runtime fills:
-
-- `fibe.gg/repo_url` on services that have `build:`, an explicit `working_dir`, or already declare repository/branch metadata: with the source Repository's URL. Outside an explicitly tracked `source_defaults` template, `working_dir` remains ordinary Compose.
-- `fibe.gg/branch` similarly with the source ref.
-- `trigger_config.repo_url` / `branch` if the template is `job_mode: true` and a `trigger_config` exists.
-
-See [recipe-source-mount](recipe-source-mount.md) for source-mount specifics and [mode-trigger-vcs](mode-trigger-vcs.md) for trigger defaults.
+When a template is imported from a source Repository with `x-fibe.gg.metadata.source_defaults: true`, Fibe auto-fills missing `fibe.gg/repo_url` and `fibe.gg/branch` labels on services that declare `build:`, `working_dir`, or source labels (`source_mount`, `repo_url`, `branch`), and seeds `trigger_config.repo_url` and `branch` on Enterprise triggered Tasks.
 
 ## Related skills
 

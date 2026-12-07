@@ -1,42 +1,45 @@
 ---
 title: Tasks
-description: "A Task runs a task and finishes: tests, migrations, backups, scheduled jobs, CI on push. Plain Compose, with Fibe enforcing one-shot rules."
+description: One-shot Docker Compose runs for tests, migrations, backups, scheduled jobs, and CI on push.
 slug: /concepts/tasks
 sidebar_position: 8
 image: /img/og/concepts-tasks.png
 keywords: [Task, job mode, scheduled job, cron, VCS trigger, CI, Job ENV, watched service]
 ---
 
-An Enterprise **Task** is a one-shot Compose run with services, logs, and a
-terminal. Watched-service exit codes decide success.
+:::info[Enterprise]
+Tasks, schedules, triggers, and Job ENV are Enterprise-only; Community installations do not have them.
+:::
 
-Use Tasks for **work that should finish**: tests, migrations, backups, scheduled jobs, CI.
+A **Task** is a one-shot Docker Compose run with full service containers, logs, and terminal access while running. Watched-service exit codes decide whether the run succeeds or fails.
+
+Use Tasks for **finite work that should exit**: test suites, migrations, backups, scheduled jobs, and CI.
 
 ## Good for
 
-- Test suites, lint checks.
-- Migrations, schema setup.
-- Backups, exports.
-- Data syncs, cleanups, doc builds.
-- Cron jobs.
-- CI on push or PR.
+- Test suites and lint checks.
+- Database migrations and schema setup.
+- Backups and data exports.
+- Data syncs, cleanups, and documentation builds.
+- Recurring scheduled jobs.
+- CI triggered by Git pushes or pull requests.
 
 ## Not for
 
-- Web apps that stay reachable.
-- Background workers that loop.
-- Hot-reload dev servers.
-- Anything that watches and never exits.
+- Web apps that need to stay reachable.
+- Background workers that loop indefinitely.
+- Hot-reload development servers.
+- Any process that watches files without exiting.
 
-Use a Task for finite work and a [Playground](/concepts/playgrounds/) for long-running services.
+Use a **Task** for finite work and a [Playground](/concepts/playgrounds/) for long-running services.
 
 ## How a Task decides success
 
-Mark each service whose exit determines the outcome with `fibe.gg/job_watch: "true"`.
-Every watched service must exit 0. The example watches the test process and runs
-PostgreSQL as a helper. [Watch selection and results](/operate/job-configuration/#required-settings)
+Every job-mode Spec (`x-fibe.gg.metadata.job_mode: true`) must mark at least one service with `fibe.gg/job_watch: "true"` and have no exposed services. Every watched service must exit with code `0` for the Task to succeed.
 
-After cleanup, the Task record keeps its status, watched-service exit codes, and the last 5,000 log lines from each watched service. Terminal lifecycle status alone does not mean success; the saved result and exit codes decide it. Removing or expiring the Task also removes this record.
+In the example below, `test` is watched while `db` runs as a supporting helper service. See [Watch selection and results](/operate/job-configuration/#required-settings).
+
+After cleanup, Fibe retains the Task record, watched-service exit codes, and the last 5,000 log lines from each watched service. Check the saved result and exit codes (not just lifecycle completion) to verify success. Deleting or expiring the Task removes the saved record.
 
 ```yaml
 services:
@@ -69,26 +72,25 @@ x-fibe.gg:
 
 ## What Fibe applies
 
-Fibe starts one replica per service, disables restarts and strips routing
-labels. Job cleanup stops the supporting services. [Runtime rules](/operate/job-configuration/#runtime-behavior)
+Fibe runs one replica per service, disables container restarts, and strips routing labels. When watched services finish, job cleanup tears down both watched and supporting services. See [Runtime rules](/operate/job-configuration/#runtime-behavior).
 
 ## Plain Compose locally
 
-A Task is a Docker Compose file with Fibe additions on top. `docker compose up` runs the same file locally for debugging. The only Fibe-specific piece is the watched-service marker.
+Because a Task is standard Docker Compose with Fibe labels and `x-fibe.gg` metadata, run the same file locally with `docker compose up` to debug without deploying first.
 
 ## Schedules & triggers
 
-| Mode | Settings | Use for |
+| Mode | Configuration | Use for |
 | --- | --- | --- |
-| **Manual** | (none) | Click to run. |
-| **Scheduled** | `schedule_config`: cron expression and target Host. | Daily backups, hourly syncs, weekly reports. |
-| **Triggered** | `trigger_config`: event, branch, Repository, and target Host. | CI on push or pull request. |
+| **Manual** | (none) | On-demand runs from the UI, CLI, or API. |
+| **Scheduled** | `schedule_config`: schedule expression and target Host. Accepts 5-field POSIX cron, macros like `@daily`, and plain-language schedules (`every day at 9am`, `every 5 minutes`, `every weekday at 17:30`). | Daily backups, hourly syncs, weekly reports. |
+| **Triggered** | `trigger_config`: Git event (`push` or `pull_request`), branch, Repository, and target Host. | CI on push or pull request. |
 
-A Task can use both; every event starts a separate run.
+A job-mode Spec can enable both a schedule and a Git trigger; each firing starts a separate Task run.
 
-The gear on a `/tasks` row opens the Spec's Triggers modal. There users can also choose **ENV packs for scheduled runs**; every run from that job-mode Spec inherits them. See [ENV packs](/concepts/env-packs/).
+Click the gear icon on any `/tasks` row to open the Spec's Triggers modal and attach **ENV packs for scheduled runs** that all runs from that Spec inherit. See [ENV packs](/concepts/env-packs/).
 
-See [Authoring → Execution modes](/authoring/execution-modes/), [`mode-schedule-cron`](/reference/mode-schedule-cron/), [`mode-trigger-vcs`](/reference/mode-trigger-vcs/).
+See [Authoring → Execution modes](/authoring/execution-modes/), [`mode-schedule-cron`](/reference/mode-schedule-cron/), and [`mode-trigger-vcs`](/reference/mode-trigger-vcs/).
 
 <figure className="screenshot">
   <img src="/img/screens/enterprise/schedule.jpg" alt="Schedule and Triggers dialog with Git event trigger, branch, repository, Host, Agent and prompt template" loading="lazy" />
@@ -97,24 +99,22 @@ See [Authoring → Execution modes](/authoring/execution-modes/), [`mode-schedul
 
 ## Job ENV: credentials for Task runs
 
-Tasks often need reusable credentials such as deploy tokens, API keys, and backup passwords.
+Store reusable Task credentials — such as deploy tokens, API keys, and backup passwords — as **Job ENV entries** in one of two scopes:
 
-Store them as **Job ENV entries**. Two scopes:
+- **Global Job ENV:** injected into every Task run in the workspace.
+- **Repository-scoped Job ENV:** injected only when the Task runs against that Repository.
 
-- **Global Job ENV**: available to every Task.
-- **Repository-scoped Job ENV**: applies only when the Task is tied to that repository.
-
-Prefer Job ENV over template variables when a credential is reused across many runs. See [Security → Secret Vault & Job ENV](/advanced/secrets/).
+Prefer Job ENV over template variables for credentials reused across runs. See [Security → Secret Vault & Job ENV](/advanced/secrets/).
 
 :::info Pull-request runs never receive secrets
-Pull-request runs receive only non-secret Job ENV values because the code is untrusted. Push, scheduled, and manual runs receive both.
+Pull-request runs receive only non-secret Job ENV entries because pull-request code may be untrusted. Push, scheduled, and manual runs receive both secret and non-secret entries.
 :::
 
-Besides the Job ENV entries, every Task run gets **built-in variables** describing the run: `FIBE_REPOSITORY_URL` / `FIBE_REPOSITORY_OWNER` / `FIBE_REPOSITORY_NAME`, `FIBE_BRANCH`, `FIBE_COMMIT_SHA`, `FIBE_TRIGGER_EVENT`, and ids for the Repository, the Spec, and the run. For each source-connected service, Compose interpolation can also use `FIBE_SERVICES_<SERVICE_TOKEN>_PATH`: the on-host path of that service's checkout, where the token is the service name uppercased with non-alphanumerics replaced by `_`. Use it in the compose file (for example in a `volumes:` entry), but don't assume it is set as an environment variable inside containers.
+Every Task run also receives built-in metadata variables: `FIBE_REPOSITORY_URL`, `FIBE_REPOSITORY_OWNER`, `FIBE_REPOSITORY_NAME`, `FIBE_BRANCH`, `FIBE_COMMIT_SHA`, `FIBE_TRIGGER_EVENT`, plus IDs for the Repository, Spec, and run. For source-connected services, Compose interpolation also provides `FIBE_SERVICES_<SERVICE_TOKEN>_PATH` (the on-host checkout path, where `<SERVICE_TOKEN>` is the service name uppercased with non-alphanumerics replaced by `_`). Use it inside the Compose file (for example in `volumes:`), rather than expecting it as a container environment variable.
 
 ## Example: nightly backup
 
-Scheduled Task that dumps a database at 03:00 UTC:
+A scheduled Task that runs a database backup at 03:00 UTC:
 
 ```yaml
 services:
@@ -140,59 +140,57 @@ x-fibe.gg:
       host_id: 1
 ```
 
-Store `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY` as secret Job ENV entries. Fibe injects them without writing secrets into the Template.
+Store `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY` as secret Job ENV entries so Fibe injects them at runtime without storing secrets in the Template.
 
 ## FAQ
 
 <details>
 <summary>How long can a Task run?</summary>
 
-A Task can run for about four hours. At timeout, Fibe marks it Error, removes its containers, and does not collect container logs. Completed runs keep watched-service logs and exit codes; supporting-service logs are discarded.
+By default, a Task can run for about four hours (1,440 polls at 10-second intervals, configurable by the installation administrator). On timeout, Fibe marks the run as **error**, removes its containers, and does not capture logs. Completed runs keep watched-service logs and exit codes while discarding supporting-service logs.
 </details>
 
 <details>
-<summary>Task takes longer than its schedule period?</summary>
+<summary>What happens if a Task runs longer than its schedule interval?</summary>
 
-Stateless runs may overlap. Stateful runs with persisted volumes queue oldest first. Use a longer interval or an application lock when stateless runs must not overlap.
+Stateless runs can overlap. Stateful Tasks with **Stateful (Persist Volumes)** enabled queue overlapping runs oldest-first and execute them one at a time. For stateless Tasks that must not overlap, use a longer interval or an application-level lock.
 </details>
 
 <details>
-<summary>Multiple branches on one Task?</summary>
+<summary>Can one Task watch multiple branches?</summary>
 
-No wildcards. One Task per branch. Explicit configuration is clearer than wildcard surprises.
+No wildcards are supported; configure one Task per branch so each trigger stays explicit.
 </details>
 
 <details>
-<summary>`push` vs `pull_request`?</summary>
+<summary>How do `push` and `pull_request` triggers differ?</summary>
 
-- **push**: fires when the named branch receives a commit.
-- **pull_request**: fires when a PR is opened or updated and the PR's **source branch** matches the configured branch. Code under test is the PR head.
+- **`push`:** fires when the configured branch receives a commit.
+- **`pull_request`:** fires when a pull request is opened or updated and its **head (source) branch** matches the configured branch. Fibe checks out and tests the PR head commit.
 </details>
 
 <details>
 <summary>Do triggered runs retry?</summary>
 
-Repeated deliveries can reuse an existing firing. For pull requests, a replay
-on the same branch with the same head commit reuses the original firing.
-`max_retries` limits requested CI retries. Temporary admission failures have
-their own retry handling.
+Duplicate webhook deliveries reuse the existing firing (for pull requests, a replay on the same branch and head commit reuses the original firing). `max_retries` controls requested CI retries, while temporary scheduling or Host-availability failures are retried automatically.
 </details>
 
 <details>
 <summary>Why did a trigger turn itself off?</summary>
 
-If the target Host is disabled or in error, the trigger disables itself instead of queuing a run. Re-enable it after the Host recovers.
+If the target Host is disabled or in error, Fibe disables the trigger instead of queuing doomed runs. Re-enable the trigger after the Host recovers.
 </details>
 
 <details>
-<summary>Agent to debug a Task?</summary>
+<summary>Can an Agent debug a failed Task?</summary>
 
-Yes. A Agent can fetch run logs. Trigger settings can also send failed-exit logs to a chosen Agent. Timeouts and failures before service start do not send them; check run history instead. The Agent is not part of the watched service.
+Yes. An Agent can fetch Task logs via tools, and trigger settings can forward failed-exit logs to a chosen Agent automatically. Timeouts and failures before service startup do not notify the Agent — inspect run history directly. The Agent is not counted as a watched service.
 </details>
 
 ## Related
 
-- [Playgrounds](/concepts/playgrounds/): long-running counterpart.
+- [Playgrounds](/concepts/playgrounds/): long-running counterpart to Tasks.
+- [Job configuration](/operate/job-configuration/): required settings, watch rules, and TTL defaults.
 - [Authoring → Execution modes](/authoring/execution-modes/).
 - [Security → Secret Vault & Job ENV](/advanced/secrets/).
 - Reference: [`mode-job-task`](/reference/mode-job-task/), [`mode-schedule-cron`](/reference/mode-schedule-cron/), [`mode-trigger-vcs`](/reference/mode-trigger-vcs/), [`playbook-test-runner`](/reference/playbook-test-runner/), [`playbook-cron-scheduled`](/reference/playbook-cron-scheduled/).

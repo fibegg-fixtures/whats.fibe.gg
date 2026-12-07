@@ -1,24 +1,21 @@
 ---
 name: mode-job-task
-description: "Use to convert a Docker Compose template into a Fibe job-mode template (Task) with `fibe.gg/job_watch`, `x-fibe.gg.metadata.job_mode: true`, and the runtime constraints around restart, replicas, and exposure."
+description: "Use to convert a Docker Compose template into an Enterprise Fibe job-mode template (Task) with `fibe.gg/job_watch`, `x-fibe.gg.metadata.job_mode: true`, and runtime Task constraints."
 ---
 
-# Mode: job-mode templates (Tasks)
+# Mode: job-mode templates (Tasks — Enterprise)
 
-An Enterprise Task runs the watched services in a job-mode Playground and
-cleans up the runtime after recording the result. Use Tasks for CI, migrations,
-scheduled backups and one-shot data jobs.
+Tasks are an **Enterprise** feature. A Task launches a job-mode Spec, waits for all watched services to exit, records pass/fail status and logs, and tears down the ephemeral runtime. Use Tasks for CI test suites, database migrations, backups, and one-shot data jobs.
 
 ## Required pieces
 
 1. **Metadata job flag**: `x-fibe.gg.metadata.job_mode: true`.
-2. **Watch selection**: mark each service whose exit determines the result
-   with `fibe.gg/job_watch: "true"`. Explicit flags select only the services
-   set to `true`. With no flags the Spec watches all services.
+2. **At least one watched service**: mark every service whose exit code determines the Task outcome with `fibe.gg/job_watch: "true"`. Validation rejects `job_mode: true` if no service declares `fibe.gg/job_watch: "true"`.
+3. **No exposed services**: validation rejects `job_mode: true` if any service enables HTTP exposure (`fibe.gg/port`).
 
 Optional but recommended:
-- `x-fibe.gg.metadata.description`, `category`: for clarity.
-- Source defaults: `metadata.source_defaults: true` if the template is imported from a Repository.
+- `x-fibe.gg.metadata.description` and `category` for clarity.
+- `x-fibe.gg.metadata.source_defaults: true` when importing the template from a Repository.
 
 ## Minimum example
 
@@ -35,26 +32,31 @@ services:
 
 x-fibe.gg:
   metadata:
-    description: "Run npm test against the source repo"
+    description: "Run npm test against the source Repository"
     category: "CI"
     job_mode: true
 ```
 
-## What runtime does to a job-mode template
+## What Fibe enforces for job-mode Tasks
 
-- **Removes routing/exposure labels**: no public routes are created for job services; platform bookkeeping labels remain on the containers. The platform has already used the source labels to set up clones and mounts.
-- **Forces `restart: "no"`** on every service. Restarts would fight job lifecycle.
-- **Forces `deploy.replicas: 1`** on every service. Replicas would multiply work.
-- **Strips `fibe.gg/port`, visibility, subdomain, expose, and Traefik routing labels** before launch. Job services aren't user-facing.
-- **Completes when all watched services exit.** Unwatched services (DB, queue) are torn down with the job.
-- **Fails the run** if any watched service exits non-zero.
+- **Requires `fibe.gg/job_watch: "true"`** on at least one service and **rejects exposed services** (`fibe.gg/port`) during Spec/Compose validation.
+- **Strips any leftover routing labels** before launch; Task services are not user-facing.
+- **Forces `restart: "no"`** on every service so exiting containers do not restart.
+- **Forces `deploy.replicas: 1`** on every service so work is not duplicated.
+- **Completes when all watched services exit** and tears down unwatched helper services (databases, caches, queues).
+- **Fails the Task** if any watched service exits non-zero.
+- **Queues overlapping stateful runs**: Tasks on Specs with `persist_volumes: true` run one at a time in order; stateless Tasks (`persist_volumes: false`) may run concurrently.
 
 ## Watched vs unwatched services
 
 ```yaml
 services:
   test:
+    image: node:22
+    working_dir: /app
     labels:
+      fibe.gg/repo_url: https://github.com/owner/repo
+      fibe.gg/start_command: npm test
       fibe.gg/job_watch: "true"          # WATCHED — defines pass/fail
   db:
     image: postgres:17                    # unwatched — supports the test
@@ -62,15 +64,14 @@ services:
     image: redis:8-alpine                 # unwatched — supports the test
 ```
 
-The `test` service runs `npm test`, exits 0 or non-zero. The job completes; `db` and `cache` are torn down.
-
-Multiple watched services: all must exit, all must exit 0, for success. If any fails, the run fails.
+When `test` exits `0`, the Task succeeds and `db` and `cache` are torn down. If multiple services carry `fibe.gg/job_watch: "true"`, every watched service must exit `0` for the Task to succeed.
 
 ## Order watched services with `depends_on`
 
 ```yaml
 services:
   test:
+    image: my-app:latest
     labels:
       fibe.gg/job_watch: "true"
     depends_on:
@@ -80,7 +81,7 @@ services:
         condition: service_completed_successfully
     command: pytest
   migrate:
-    image: my-app
+    image: my-app:latest
     command: bin/rails db:migrate
     restart: "no"
     depends_on:
@@ -93,36 +94,40 @@ services:
       interval: 5s
 ```
 
-The `migrate` service is **not** watched: it's a setup step. Only `test` defines success.
+Here `migrate` is an unwatched setup step; `test` starts only after `migrate` completes and defines the Task outcome.
 
 ## Run-context variables
 
-Job services receive Native Fibe run-context values, and source-backed service paths are available to Compose interpolation. Use [reference-fibe-managed-env](reference-fibe-managed-env.md) for the variables supplied by Fibe. Supply application credentials through the credential mechanism configured for the installation; do not place them in the Spec's Compose text.
+Task services receive Fibe-managed run-context variables (`FIBE_REPOSITORY_*`, `FIBE_SPEC_ID`, `FIBE_PLAYGROUND_ID`, `FIBE_BRANCH`, `FIBE_COMMIT_SHA`, `FIBE_TRIGGER_EVENT`), and `FIBE_SERVICES_<SERVICE>_PATH` is available for Compose interpolation. See [reference-fibe-managed-env](reference-fibe-managed-env.md). Never store application credentials directly in Compose YAML.
 
-## Job ENV entries
+## Job ENV entries (Enterprise)
 
-Job ENV provides named values to Task services. An entry can store an encrypted value directly or reference an owner-bound Secret Vault entry. It may apply to the owner generally or be scoped to a Repository. When a Task is admitted, Fibe captures the eligible values for that run; edits affect later runs.
+Job ENV supplies named variables to Task services. An entry can hold an encrypted value directly or reference an owner-bound Secret Vault entry, scoped either owner-wide or to a single Repository. Fibe captures these values when a Task is created, so later edits take effect on subsequent runs.
 
-For Repository-triggered Tasks, secret entries override plain entries with the same key; within the same secrecy class, Repository-specific entries override owner-wide entries. Secret entries are withheld from pull-request-triggered runs. Job ENV keys cannot begin with `FIBE_` because those names are reserved for Fibe's run context.
+Precedence rules:
+- Secret entries override plain entries with the same key.
+- Within the same secrecy level, Repository-scoped entries override owner-wide entries.
+- Secret entries are withheld from pull-request-triggered Tasks.
+- Keys beginning with `FIBE_` are rejected because they are reserved for run context.
 
-Use Job ENV for credentials such as package registry tokens that a Task needs. Use an ENV pack for reusable non-secret environment settings attached to a Spec or Playground. See [security and integrations](fibe-security-access-and-integrations.md) for Vault and ENV pack details.
+Use Job ENV for Task credentials such as registry tokens. Use an ENV pack for reusable settings attached to Specs or Playgrounds. See [fibe-security-access-and-integrations](fibe-security-access-and-integrations.md).
 
 ## When not to use job mode
 
-- Long-running HTTP services. Use long-running templates.
-- Scheduled HTTP work: use a long-running service that does work internally. Job mode means "exit when done".
-- Services that need exposed ports. Job mode strips routing labels, so they won't get public URLs.
+- Long-running HTTP services: use a standard Playground Spec.
+- Services that need public or internal HTTPS URLs: job-mode validation rejects exposed services.
+- Scheduled work that must stay behind an HTTP endpoint: run an in-app scheduler in a Playground or run a separate Task Spec alongside it.
 
-## Triggering a Task
+## Running a Task
 
 - Manually: `fibe_resource_mutate(resource: "task", operation: "trigger", payload: {...})`.
-- Re-run last: `fibe_resource_mutate(resource: "task", operation: "rerun", payload: { id_or_name: <run id or name> })`.
-- Scheduled: combine with `metadata.schedule_config` ([mode-schedule-cron](mode-schedule-cron.md)).
-- VCS-triggered: combine with `metadata.trigger_config` ([mode-trigger-vcs](mode-trigger-vcs.md)).
+- Rerun a past Task: `fibe_resource_mutate(resource: "task", operation: "rerun", payload: { id_or_name: <task id or name> })`.
+- On a schedule: combine with `metadata.schedule_config` ([mode-schedule-cron](mode-schedule-cron.md)).
+- On Git events: combine with `metadata.trigger_config` ([mode-trigger-vcs](mode-trigger-vcs.md)).
 
 ## Validation
 
-Specifically validate with `target_type: "task"`:
+Validate Task templates with `target_type: "task"` and `job_mode: true`:
 
 ```
 fibe_schema(
@@ -146,7 +151,7 @@ services:
     image: node:22
     working_dir: /app
     labels:
-      fibe.gg/repo_url: ...
+      fibe.gg/repo_url: https://github.com/owner/repo
       fibe.gg/start_command: npm ci && npm test
       fibe.gg/job_watch: "true"
 ```
@@ -159,12 +164,10 @@ services:
     image: my-app:latest
     command: bin/rails db:migrate
     environment:
-      DATABASE_URL: "..."
+      DATABASE_URL: placeholder
     labels:
       fibe.gg/job_watch: "true"
 ```
-
-(Static image; no `fibe.gg/repo_url` needed if the image is built elsewhere and just pin a tag.)
 
 ### Backup job
 
@@ -184,13 +187,11 @@ services:
 
 ## Pitfalls
 
-- Enable `job_mode` for finite work and mark the services to watch explicitly
-  when long-running helpers are present. A normal Task trigger refuses an empty
-  watch selection. [Job configuration](/operate/job-configuration/#required-settings)
-- **Watched service that doesn't exit** (e.g. starts a dev server): job never finishes. Watched services MUST exit.
-- **Setting `fibe.gg/port` on a job service**: no public route is created; the label is stripped before launch. Remove it for clarity.
-- **`container_name:`, `ports:`, `restart: always`**: silently overridden, but misleading. Remove for clarity.
-- **No `setup`/`migrate` waiting**: if the test service runs before migrations finish, a false failure results. Use `depends_on: service_completed_successfully`.
+- **Omitting `fibe.gg/job_watch: "true"`**: validation rejects `job_mode: true` unless at least one service is watched. See [Job configuration](/operate/job-configuration/#required-settings).
+- **Leaving `fibe.gg/port` on a Task service**: validation rejects `job_mode: true` when any service has exposure enabled. Remove `fibe.gg/port` and `fibe.gg/visibility`.
+- **Watched service never exits** (starts a dev server or sleep loop): the Task runs until it hits its timeout. Watched services must exit.
+- **`container_name:` or `restart: always`**: overridden or misleading in job mode; remove them for clarity.
+- **Missing `depends_on`**: if tests run before migrations finish, add `depends_on` with `condition: service_completed_successfully`.
 
 ## Related skills
 

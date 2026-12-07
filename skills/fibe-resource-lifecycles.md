@@ -1,60 +1,61 @@
 ---
 name: fibe-resource-lifecycles
-description: Use to explain how Native Fibe resources relate, change, run, and are removed.
+description: Use to explain how Fibe resources relate, change, run, and are removed across Community and Enterprise.
 ---
 
 # Fibe resource lifecycles
 
-Use this guide to explain the basic relationships between Native Fibe resources. Consult the current API contract for exact status names, action preconditions, and deletion effects; these can be more specific than the conceptual lifecycle below.
+Use this guide to trace how Fibe resources depend on one another and how changes take effect. Consult the API reference for exact status strings, preconditions, and deletion cascades.
 
 ## Host
 
-A Host is configured as a runtime destination for Fibe workloads. The operator supplies and maintains the machine and its Docker environment. Confirm that a Host is available before starting a Playground or Task, and consider its workloads and data before changing or removing its configuration.
+A Host is a Docker-capable machine registered with Fibe — either a remote SSH server (manual setup or guided Autoconnect) or "This server" (the installation server itself). Confirm the Host is connected and healthy before deploying a Playground, Agent, or Task.
 
-The Native API exposes Host connection tests and Host runtime operations. Use the connection test after changing access settings; inspect the Host's runtime state when a workload cannot start.
+Use the Host connection test after changing SSH or access settings, and inspect Host runtime status when a workload fails to start. Before removing a Host, check running Playgrounds, Agents, and persistent volumes stored on it.
 
 ## Repository
 
-A Repository connects source to Fibe. It may supply Compose files, application code, or build inputs for a Spec. If source access changes, check the Repository connection and the Spec that refers to it before retrying a run.
+A Repository links Git source (GitHub in both editions; managed Gitea and repository mirroring in Enterprise) to Fibe so Specs can build images or mount source trees. If credentials, branch names, or permissions change, verify the Repository connection and any Specs that reference it before redeploying.
 
 ## Spec
 
-A Spec describes an environment and the choices used to run it. Review its Compose document, variables, source, and target Host before starting a workload. A change to the Spec describes future or reapplied configuration; it does not by itself prove that a running Playground has adopted the change.
+A Spec defines the Compose document, template variables, mounted files, and registry credentials used to launch workloads. Enterprise Specs also hold ENV pack attachments, `job_mode` settings, schedules, and VCS triggers.
 
-Specs can also hold mounted files, registry credentials, schedule settings, and ENV pack attachments. Keep these values aligned with the Team or personal owner of the Spec.
+Editing a Spec updates its saved definition for future deploys and explicit rollouts; an already-running Playground keeps its current deployment until rolled out or updated.
 
 ## Playground
 
-A Playground is a long-running environment created from a Spec on a Host. Use its status, service information, and logs to understand runtime behavior. Apply configuration changes through the available Playground action and verify the resulting state afterward.
+A Playground is a long-running deployment of a Spec on a Host. Inspect its status, service readiness, container logs, and read-only debug diagnostics (`fibe playgrounds debug`) to verify runtime behavior.
 
-The Native API provides Playground status, logs, debug information, runtime operations, and lifecycle actions. Read the operation result and current status after a change; a request being accepted does not by itself prove that the services are ready.
+Lifecycle actions (rollout, hard restart, stop, start, retry compose, maintenance mode) run asynchronously. Poll or wait on service readiness (`--readiness services`) after triggering an action rather than assuming an accepted request is already serving traffic.
 
-Before deleting a Playground or changing its Spec, check whether persistent volumes or other external storage contain data that must be retained. Container-local files are not a durable storage plan.
+Before deleting a Playground or switching its Spec, check whether persistent volumes hold data that must survive. Files written only inside a container's ephemeral layer are lost on recreation.
 
-## Task
+## Task (Enterprise)
 
-A Task represents work expected to finish. A Task run is useful for checks or other finite operations. Inspect its outcome and logs after completion, and make sure its Compose command exits when the work is done. A continuously running server is a Playground workload, not a completed Task.
+A Task is a finite job-mode run created from a Spec with `job_mode: true`, at least one service marked `fibe.gg/job_watch: "true"`, and no exposed services. Tasks run until all watched services exit, record exit status and logs, and tear down the ephemeral runtime. A long-running server belongs in a Playground, not a Task.
 
-Task records expose run status and logs, and support rerun or cancellation actions where applicable. Repository-triggered runs can capture Job ENV values at admission; edits to those entries affect later runs. See [job mode](mode-job-task.md) and [the managed environment reference](reference-fibe-managed-env.md).
+Tasks can be triggered manually, rerun, canceled, scheduled (with cron or plain-language expressions), or triggered by Repository push and pull-request events. Job ENV values are captured when a Task is created, so later edits affect future runs. Stateful Tasks (`persist_volumes: true`) queue overlapping runs one at a time instead of running them concurrently.
 
-## Team ownership
+## Team ownership (Enterprise)
 
-A Team can own shared resources. Access to those resources follows the Native application's current Team membership and authorization rules. Check the resource owner before using an identifier in an operation, and review Audit Logs to understand a recorded change.
+Installation administrators create Teams to give members a shared workspace. Every resource belongs to either a Personal workspace or one Team; cross-owner references (such as a Personal Host referenced by a Team Spec) are rejected. Review Audit Logs to track changes across shared resources.
 
 ## Agent and Library
 
-Agent configuration and Library records are workspace resources. An Agent can have authentication, configuration, mounted files, conversations, and runtime state; inspect its current state before changing credentials or restarting it. The Library includes reusable Templates and ENV packs. ENV pack attachments can belong to a Spec or Playground, and removing an attachment changes future configuration without turning the pack into public data. Preserve any required configuration before removing a record.
+- **Agent** (Community & Enterprise): runs on its own Host runtime and communicates via Bridge conversations. An Agent manages its own provider credentials, configuration, mounted files, and conversation history. Inspect runtime status before rotating credentials or purging volumes.
+- **Library** (Enterprise): stores reusable Import Templates, Agent Presets, ENV packs, Artefacts, Mutters, Feedbacks, Conversations, and Memories. Attaching or detaching an ENV pack on a Spec or Playground takes effect on the next compile or rollout and keeps the pack scoped to its owner.
 
 ## Safe change sequence
 
-1. Identify the owner and current state of the resource.
-2. Check which Repository, Spec, Host, or Team it depends on.
-3. Review any persistent data and credentials that may be affected.
-4. Apply the intended change using the Native interface or API operation.
-5. Read the resource again and verify the resulting state.
+1. Confirm the workspace owner (Personal or Team) and current resource state.
+2. Check dependent Hosts, Repositories, Specs, Playgrounds, or Tasks.
+3. Verify whether persistent volumes or credentials will be affected.
+4. Apply the change through the UI, CLI, API, or MCP tool.
+5. Re-read the resource and wait for readiness or completion.
 
 ## Related skills
 
 - [fibe-product-map](fibe-product-map.md) for resource relationships.
-- [fibe-security-access-and-integrations](fibe-security-access-and-integrations.md) for ownership and data handling.
+- [fibe-security-access-and-integrations](fibe-security-access-and-integrations.md) for ownership and credential handling.
 - [common-errors-and-fixes](common-errors-and-fixes.md) for Compose and runtime troubleshooting.

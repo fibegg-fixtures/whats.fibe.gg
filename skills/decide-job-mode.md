@@ -1,50 +1,52 @@
 ---
 name: decide-job-mode
-description: Use to decide whether a template should be a long-running HTTP service, a one-shot job (Task) with `job_watch`, a scheduled job via `schedule_config`, or a VCS-triggered job via `trigger_config`.
+description: Use to decide whether a template should be a long-running Playground service or an Enterprise Task (one-shot job-mode with `job_watch`, scheduled via `schedule_config`, or VCS-triggered via `trigger_config`).
 ---
 
 # Decide: long-running vs job-mode vs scheduled vs triggered
 
-A Fibe template runs in one of four execution shapes. Pick first; everything else follows.
+A Fibe template runs in one of four execution shapes. Long-running Playgrounds work in both Community and Enterprise; job-mode Tasks, schedules, and VCS triggers are **Enterprise** features.
 
 ## The four shapes
 
-| Shape | Marker | Lifecycle |
-|---|---|---|
-| Long-running HTTP | (nothing: default) | Stays up; serves requests; healthchecks monitor. |
-| Job-mode (Task) | `x-fibe.gg.metadata.job_mode: true` + `fibe.gg/job_watch: "true"` on at least one service | Starts, runs, all watched services exit, tear down. |
-| Scheduled job | Job-mode + `x-fibe.gg.metadata.schedule_config` | Cron-driven launch of a job-mode template. |
-| Triggered job | Job-mode + `x-fibe.gg.metadata.trigger_config` | VCS event-driven launch (push, pull_request). |
+| Shape | Edition | Marker | Lifecycle |
+| --- | --- | --- | --- |
+| Long-running Playground | Community & Enterprise | Default (no `job_mode`) | Stays up, serves requests, supports zero-downtime healthchecks. |
+| Job-mode (Task) | Enterprise | `x-fibe.gg.metadata.job_mode: true` + `fibe.gg/job_watch: "true"` on at least one service, no exposed services | Starts, waits for all watched services to exit, records pass/fail and logs, tears down. |
+| Scheduled Task | Enterprise | Job-mode + `x-fibe.gg.metadata.schedule_config` | Launches a Task on a cron or plain-language schedule. |
+| VCS-triggered Task | Enterprise | Job-mode + `x-fibe.gg.metadata.trigger_config` | Launches a Task on Git `push` or `pull_request` events. |
 
-A template can combine schedule + trigger: Fibe will launch on either.
+A single Enterprise Task Spec can declare both `schedule_config` and `trigger_config`; Fibe fires runs independently for each.
 
 ## Choosing
 
 ```
-input intent
-├─ "deploy a web app"
-│  └─ long-running, with fibe.gg/port
+intent
+├─ deploy a web app or persistent service
+│  └─ long-running Playground (with fibe.gg/port for HTTP services)
 │
-├─ "run a one-off task that exits"
-│  └─ job-mode (Task), with fibe.gg/job_watch
+├─ run finite work that exits (Enterprise)
+│  └─ job-mode Task with fibe.gg/job_watch: "true"
 │
-├─ "run a one-off task every N minutes/hours/days"
-│  └─ job-mode + schedule_config (cron)
+├─ run finite work on a schedule (Enterprise)
+│  └─ job-mode Task + metadata.schedule_config
 │
-└─ "run tests / CI when someone pushes to a repo"
-   └─ job-mode + metadata.trigger_config (push or pull_request)
+└─ run tests or CI on push / PR (Enterprise)
+   └─ job-mode Task + metadata.trigger_config
 ```
 
-## Long-running HTTP (the default)
+## Long-running Playground (default)
 
-Don't add anything special. The presence of `fibe.gg/port` is enough. Examples: Rails web app, WordPress, Wiki.js, nginx, Flask, FastAPI. See [convert-compose-to-fibe](convert-compose-to-fibe.md) for the standard flow.
+Omit `job_mode`. Add `fibe.gg/port` on any service that should receive HTTPS traffic. Examples: web apps, APIs, dev servers, databases, caches, and background workers. See [convert-compose-to-fibe](convert-compose-to-fibe.md).
 
-## Job-mode
+## Job-mode Task (Enterprise)
 
-Add **both**:
+Set **both**:
 
 1. `x-fibe.gg.metadata.job_mode: true`.
-2. `fibe.gg/job_watch: "true"` label on the service whose exit decides success/failure.
+2. `fibe.gg/job_watch: "true"` on every service whose exit code determines Task success or failure.
+
+Ensure **no** service enables HTTP exposure (`fibe.gg/port`).
 
 ```yaml
 services:
@@ -57,27 +59,27 @@ services:
       fibe.gg/job_watch: "true"
       fibe.gg/production: "false"
   db:
-    image: postgres:16
+    image: postgres:17
     environment:
       POSTGRES_PASSWORD: secret
 x-fibe.gg:
   metadata:
-    description: "Run npm test against the repo"
+    description: "Run npm test against the Repository"
     category: "CI"
     job_mode: true
 ```
 
-Job-mode constraints (runtime-enforced):
+Enforced Task rules:
 
-- `fibe.gg/port` and related routing labels are stripped before launch: job services are not user-facing.
-- Watched services must **exit** (not run a dev server / sleep loop).
-- Unwatched services (DB, queue, cache) just need to start; they get torn down when all watched services finish.
-- Fibe **forces** `restart: "no"` and `deploy.replicas: 1` on every service in a job-mode template.
-- Fibe uses service labels to prepare the run; the job itself should behave like ordinary Compose services once started.
+- Validation rejects `job_mode: true` unless at least one service has `fibe.gg/job_watch: "true"` and zero services have exposure enabled (`fibe.gg/port`).
+- Watched services must exit when finished (not start a long-running server or sleep loop).
+- Unwatched helper services (databases, queues, caches) stay up while watched services run and are torn down when all watched services exit.
+- Fibe forces `restart: "no"` and `deploy.replicas: 1` on every service.
+- Stateless Tasks (`persist_volumes: false`) allow overlapping runs in parallel; stateful Tasks (`persist_volumes: true`) queue overlapping runs one at a time so shared volumes are not corrupted.
 
 See [mode-job-task](mode-job-task.md).
 
-## Scheduled (cron)
+## Scheduled Task (Enterprise)
 
 Add `schedule_config` under `x-fibe.gg.metadata`:
 
@@ -89,17 +91,17 @@ x-fibe.gg:
     job_mode: true
     schedule_config:
       enabled: true
-      cron: "0 3 * * *"      # daily at 3:00 UTC
-      host_id: 1          # required, positive integer or its string form
+      cron: "0 3 * * *"      # or plain language such as "every day at 3am"
+      host_id: 1             # required, positive integer or string form
 ```
 
-Cron is the 5-field POSIX form. `host_id` must be a Host with the same owner as the Spec (Personal, or the same Team). Fibe resolves the ID at scheduling time.
+The `cron` field accepts 5-field POSIX cron expressions, macros (`@daily`, `@hourly`), and plain-language schedules (`every day at 9am`, `every 5 minutes`, `every weekday at 17:30`), defaulting to UTC or honoring an optional timezone suffix (for example `America/New_York`). `host_id` must reference an active Host owned by the same workspace as the Spec (Personal or the same Team).
 
 See [mode-schedule-cron](mode-schedule-cron.md).
 
-## Triggered (VCS events)
+## VCS-triggered Task (Enterprise)
 
-Add `trigger_config`:
+Add `trigger_config` under `x-fibe.gg.metadata`:
 
 ```yaml
 x-fibe.gg:
@@ -113,28 +115,28 @@ x-fibe.gg:
       event_type: push                              # or "pull_request"
       repo_url: https://github.com/owner/repo
       branch: main
-      repository_id: 1                                    # the Repository that wires the source
+      repository_id: 1                              # connected Repository ID
       host_id: 1
 ```
 
-`event_type` is enum: `push` or `pull_request`. `source_defaults: true` on the metadata tells Fibe to auto-fill `repo_url`/`branch` from the source Repository when imported via a source-backed mechanism.
+`event_type` accepts `push` or `pull_request` (which matches the pull request's head branch). Setting `source_defaults: true` auto-fills `repo_url` and `branch` from the source Repository on source-backed imports.
 
 See [mode-trigger-vcs](mode-trigger-vcs.md).
 
 ## Compatibility matrix
 
-| Template shape | Can have `fibe.gg/port`? | Must have `job_watch` somewhere? | `restart` honored? | Replicas honored? |
-|---|---|---|---|---|
-| Long-running HTTP | yes | no | yes | yes |
-| Job-mode | stripped before launch (no error) | yes | forced to `no` | forced to `1` |
-| Scheduled | stripped before launch (no error) | yes | forced to `no` | forced to `1` |
-| Triggered | stripped before launch (no error) | yes | forced to `no` | forced to `1` |
+| Template shape | Exposed services (`fibe.gg/port`)? | `fibe.gg/job_watch: "true"` required? | `restart` honored? | Replicas honored? |
+| --- | --- | --- | --- | --- |
+| Long-running Playground | Allowed | No | Yes | Yes |
+| Job-mode Task (Enterprise) | Rejected by validation | Yes (at least one service) | Forced to `"no"` | Forced to `1` |
+| Scheduled Task (Enterprise) | Rejected by validation | Yes (at least one service) | Forced to `"no"` | Forced to `1` |
+| Triggered Task (Enterprise) | Rejected by validation | Yes (at least one service) | Forced to `"no"` | Forced to `1` |
 
 ## Pitfalls
 
-- A scheduled HTTP service: Fibe does not do this. Long-running services serve continuously; for periodic work behind an HTTP endpoint, use a long-running service that runs a job internally (cron in-app), OR run a job-mode template alongside.
-- A triggered HTTP preview environment: use `fibe_resource_mutate(resource: "playground", operation: "create")` from a webhook, not the template's `trigger_config`. Trigger config only fires the job-mode template, not arbitrary long-running ones.
-- Forgetting `metadata.job_mode: true`: services with `job_watch` may still not enter job lifecycle. Set both metadata job mode and a watched service label.
+- **Scheduled HTTP service**: Fibe schedules only job-mode Tasks. For periodic work behind an HTTP server, either run a scheduler inside the long-running service or deploy a separate job-mode Task Spec alongside it.
+- **Triggered HTTP preview Playground**: `trigger_config` runs job-mode Tasks, not long-running Playgrounds. Create preview Playgrounds via the API, CLI, or MCP (`fibe_resource_mutate(resource: "playground", operation: "create", ...)`).
+- **Missing `job_mode: true` or missing `fibe.gg/job_watch: "true"`**: Set both `x-fibe.gg.metadata.job_mode: true` and `fibe.gg/job_watch: "true"` on at least one service, and remove `fibe.gg/port` from all services.
 
 ## Related skills
 

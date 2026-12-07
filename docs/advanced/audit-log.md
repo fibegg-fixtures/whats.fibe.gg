@@ -1,89 +1,103 @@
 ---
-title: Audit log
-description: Read-only history of important changes. Who, what, when, which actor. For investigation, not notifications.
+title: Audit Logs
+description: Read-only workspace history on Enterprise showing who changed what, when, and through which channel.
 slug: /advanced/audit-log
-sidebar_position: 12
-keywords: [audit log, history, accountability, investigation, compliance]
+sidebar_position: 15
+image: /img/og/advanced-audit-log.png
+keywords: [audit logs, audit log, history, accountability, investigation, compliance, Enterprise]
 ---
 
-Read-only history of important changes. Answers:
+:::info[Enterprise]
+Audit Logs are Enterprise-only; Community installations do not include an Audit Logs screen or API.
+:::
 
-- Who changed this?
-- What resource changed?
-- When did it happen?
-- Was it done in the UI, over the API (and with which key), or by the platform itself?
+**Audit Logs** provides a read-only, searchable history of meaningful changes in a Personal or Team workspace. Open it from the main navigation to investigate:
 
-For **investigation**, not live messaging. No notifications, no push. Open the dashboard for answers.
+- Who performed a change.
+- Which resource was affected.
+- When the change occurred.
+- Which channel carried the action (UI, API, Admin, or System), including which API key was used.
+
+Audit Logs are designed for investigation rather than real-time alerts; they do not trigger toasts or push notifications.
 
 ## What gets recorded
 
-Every action that meaningfully changes account or resource state:
+Audit Logs capture state-changing workspace and security operations:
 
-- Create, update, delete on Hosts, Repositories, Templates, Specs, Playgrounds, Tasks, Agents.
-- Issue, rotate, revoke API keys.
-- Add or modify webhooks.
-- Add, rotate, revoke Secret Vault entries.
-- Modify Job ENV entries.
-- Security-factor events: TOTP setup, enable and disable; passkey registration and removal; recovery-code confirmation.
-- Session revocations.
+- Creating, updating, or deleting Hosts, Repositories, Templates, Specs, Playgrounds, Tasks, and Agents.
+- Issuing, updating, rotating, or deleting API keys.
+- Adding, modifying, or removing webhook endpoints.
+- Adding, updating, deleting, or revealing Secret Vault entries (without recording secret values).
+- Modifying Job ENV entries.
+- Security-factor events: TOTP setup, enable, and disable; passkey registration and removal; recovery-code generation and use; sign-ins, failed sign-ins, and session revocations.
+- Administrative and installation events such as impersonation and installation update changes.
 
-**Not** recorded:
+Not recorded:
 
-- Routine reads (browsing one's own resources).
-- Per-message Agent activity (lives in Conversations).
-- Audit-log access itself.
+- Routine read-only browsing of workspace resources.
+- Per-message Agent chat exchanges (stored in Agent Conversations).
+- Reads of the Audit Logs themselves.
 
 ## Actors and channels
 
-Every entry shows the actor plus the channel it acted through:
+Every timeline entry identifies its actor and channel, along with expandable JSON metadata:
 
-- **Actor**: a user, an API key, an installation operator, or a system job, as recorded for that event.
-- **Channel**: UI, API, System, or Webhook.
+- **Actors**: **User** (account holder), **Playguard**, or **System**.
+- **Channels**: **UI**, **API**, **Admin**, or **System**.
 
-Calls made with an API key, including an Agent using its agent key, appear as **the user via the API channel**, with the key's label attached to show which key acted.
+API requests—including actions taken by an Agent using its linked API key—appear as the owning user through the **API** channel, with the API key metadata attached so operators can trace which key acted.
 
-## What does notify
+## Filtering entries
 
-The audit log doesn't notify. These do, on a separate path:
+Use the filter bar at the top of **Audit Logs** to narrow the timeline:
 
-- **Agent messages**: in-app notification, FAB entry, browser push if enabled.
-- **Commit notifications** for Repositories followed.
-- **Selected activity** opted into via [Inbox Notifications](/advanced/notifications/).
+- **Action prefix**: filter by dot-delimited action prefix (for example `playground.`, `agent.`, or `api_key.`).
+- **Resource type**: filter by resource family (Host, Playground, Spec, Agent, Secret, API key, Webhook endpoint, Template, and others).
+- **Channel**: filter to **UI**, **API**, **Admin**, or **System**.
+- **Mine**: limit results to actions initiated by the current user.
 
-## Live status vs audit
+## Notifications vs. Audit Logs
 
-The Playground page shows live service status, build steps, log streams, and expiration timers. It covers observability; the audit log records history.
+Audit Logs record history silently. Live alerts use a separate notification path:
 
-## Export
+- **Agent messages**: in-app toast notifications, unread badge and Inbox tab in the floating Agent drawer (FAB), and browser push notifications when enabled on **Profile**.
+- **Commit notifications**: alerts for Repositories with **Notifications** enabled.
+- **Selected workspace activity**: per-event alerts enabled under [Inbox Notifications](/advanced/notifications/).
 
-The Audit Logs screen has no export control. Authorized records are available through the paginated Audit Logs API. [Data Backup](/advanced/backup/) covers resources (Repositories, Hosts, Specs, Agents, Playgrounds, Templates, Secrets, Webhooks), not history; use the dashboard filters or API to investigate.
+## Live status vs. Audit Logs
+
+A Playground page shows live service status, build progress, log streams, and expiration timers for real-time observability. Audit Logs preserve the chronological record of actions and lifecycle transitions after the fact.
+
+## Programmatic access
+
+The Audit Logs screen has no direct file-export button, and [Data Backup](/advanced/backup/) transfers workspace resources rather than audit history. For automated collection or archival, query the paginated Audit Logs API (`/api/audit_logs`) with an authorized credential.
 
 ## Example investigation
 
-"Who deleted a Task yesterday afternoon?"
+To find out who deleted a Playground or Task run:
 
-1. Open the audit log. Filter by action prefix `playground.` and set the date range to the last 24 hours: Task activity may be recorded with the owning workload event family; use the resource link and action details to identify the affected record.
-2. Entry: the actor (the user via the API channel, labelled with the CI key), timestamp, Playground ID.
-3. Drill into the key on the API Keys page to see what else it's been doing.
-4. If something's off, rotate the key and review its granular scopes.
+1. Open **Audit Logs** in the relevant workspace.
+2. Enter `playground.` in the action prefix filter (or select **Playground** under resource type) and optionally filter by **API** channel.
+3. Expand the matching deletion entry to inspect the timestamp, actor, resource ID, and API key details in its JSON metadata.
+4. Review that key under **Profile → Advanced Settings → API Keys**, rotate or delete it if unexpected, and tighten its scopes.
 
 ## FAQ
 
 <details>
-<summary>Retention?</summary>
+<summary>How long are Audit Logs retained?</summary>
 
-Audit entries are immutable records in the installation database. Include them in the installation backup and apply the installation's data-retention policy to its complete persistent data.
+Audit entries are immutable records stored in the installation's PostgreSQL database. Include the database in the installation backup routine and manage retention according to the organization's data-retention policy.
 </details>
 
 <details>
-<summary>Why doesn't audit notify?</summary>
+<summary>Why do Audit Logs not send notifications?</summary>
 
-Mixing audit and notifications makes audit noisy or notifications miss things. Audit log is searchable history; notifications are interrupting. Each surface has a clear job.
+Separating immutable audit history from interrupting notifications keeps investigation records complete without creating alert fatigue. Use [Inbox Notifications](/advanced/notifications/) for in-app alerts and [Webhooks](/advanced/webhooks/) for automated downstream handling.
 </details>
 
 ## Related
 
-- [Security & Sessions](/advanced/security/): 2FA events appear here.
-- [API Keys](/advanced/api-keys/): investigating per-key activity.
-- [Webhooks](/advanced/webhooks/): outbound notification path.
-- [Data Backup](/advanced/backup/): exports resources, not audit history.
+- [Security & Sessions](/advanced/security/): two-factor and session events recorded here.
+- [API Keys](/advanced/api-keys/): tracing and rotating per-key activity.
+- [Webhooks](/advanced/webhooks/) (Enterprise): outbound HTTP notifications.
+- [Data Backup](/advanced/backup/): workspace resource transfers (separate from audit history).

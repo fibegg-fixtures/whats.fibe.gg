@@ -1,37 +1,41 @@
 ---
 title: Google sign-in
-description: Configure Google identity for sign-in and link it safely to an existing Fibe account.
+description: Configure Google sign-in on Enterprise installations and link it safely to an existing Fibe account.
 slug: /advanced/google-sign-in
-sidebar_position: 3
+sidebar_position: 4
 image: /img/og/advanced-google-sign-in.png
 keywords: [Google sign-in, Google, Team invitation, TOTP, Security & Sessions]
 ---
 
-Google sign-in is available when an installation administrator configures the Google identity integration. Account admission still follows the installation's signup and invitation policy; possession of a Google account does not grant access to an installation or Team by itself.
+:::info[Enterprise]
+Google sign-in is available on Enterprise installations; Community installations use a single local administrator account created through `/setup`.
+:::
+
+Google sign-in appears when an installation administrator configures the Google identity integration under **Admin → Settings**. Account registration still follows the installation's signup and invitation policy: having a Google account does not grant access to an installation or a Team on its own.
 
 ## Sign in or create an account
 
-Use the Google button on the Fibe sign-in or signup page when it is enabled. If registration is restricted, first use the invitation provided by the installation administrator. A Team invitation is not accepted until the invitee completes its acceptance flow.
+Use the **Continue with Google** button on the sign-in or signup page when enabled. If registration is restricted, open the invitation link issued by an installation administrator first. A Team invitation takes effect only after the invitee completes its acceptance flow.
 
-If the Google identity belongs to an existing Fibe account, sign in to that account using its existing method and link Google from **Profile → Security & Sessions**. Fibe does not link accounts solely because their email addresses match.
+If the Google identity belongs to an existing Fibe account, sign in with the existing method first and link Google from **Profile → Advanced Settings → Security & Sessions**. Fibe never merges or links accounts solely because their email addresses match.
 
 ## Team membership
 
-Google authentication does not make someone a Team member or administrator. A Team administrator invites members from Team settings. The invitee must accept the invitation; removing a member ends their Team authority.
+Signing in with Google does not grant Team membership or Team administrator rights. A Team administrator invites members from Team settings, the invitee accepts the invitation, and removing a member immediately ends their Team access.
 
-## Link or remove an identity
+## Link or remove a Google identity
 
-1. Sign in to the account to keep.
-2. Open **Profile → Security & Sessions**.
-3. Choose the Google identity action and complete the verification flow.
+1. Sign in to the Fibe account to keep.
+2. Open **Profile → Advanced Settings → Security & Sessions**.
+3. Choose the Google identity action and complete verification.
 
-Sensitive account changes may require a recent-authentication challenge. Before removing a sign-in method, make sure another usable method is configured to keep access to the account.
+Sensitive account changes may require recent authentication. Before removing a sign-in method, confirm that another usable sign-in method remains configured on the account.
 
 ## Two-factor authentication
 
-Google sign-in is an identity provider, not a Fibe security-factor check for protected actions. Configure TOTP or register a passkey from **Security & Sessions**. Recovery codes are generated when TOTP is enabled. A passkey can be used for protected actions and to restore session trust; it is not a password sign-in method.
+Google sign-in is an external identity provider, not a Fibe security-factor check for protected actions. Enroll an authenticator app (TOTP) or register a passkey under **Security & Sessions**. Enabling TOTP generates 10 single-use recovery codes. A passkey can confirm protected actions and restore session trust, but it does not replace password sign-in.
 
 ## Related
 
-- [Security & Sessions](/advanced/security/): sessions, MFA, and protected actions.
-- [Teams](/concepts/teams/): membership and invitations.
+- [Security & Sessions](/advanced/security/): sessions, two-factor authentication, and protected actions.
+- [Teams](/concepts/teams/) (Enterprise): membership and invitations.

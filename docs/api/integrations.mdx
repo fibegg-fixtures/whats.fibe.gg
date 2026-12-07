@@ -1,9 +1,10 @@
 ---
 title: Integrations API
-description: Public /api endpoints for API keys, secrets, job environment, repositories, installations, webhooks, and audit logs.
+description: Public /api endpoints for API Keys, Secret Vault, Job ENV, Git connections, Webhooks, and Audit Logs.
 slug: /api/integrations
 sidebar_label: Integrations
-keywords: [Fibe API, API keys, secrets, GitHub, Gitea, webhooks]
+image: /img/og/api-integrations.png
+keywords: [Fibe API, API keys, Secrets, Job ENV, GitHub, Gitea, Webhooks, Audit Logs]
 hide_table_of_contents: true
 ---
 
@@ -13,9 +14,9 @@ import {integrationsSections} from '@site/src/data/apiReference';
 # Integrations API
 
 :::info[Enterprise]
-Secrets, Job ENV, webhooks, managed Gitea and Audit Logs are Enterprise-only; Community installations do not have them.
+Secret Vault, Job ENV, Webhooks, Team GitHub installations, managed Gitea, and Audit Logs are Enterprise-only; Community installations expose API Keys and Personal Git connections only.
 :::
 
-These sections describe native API keys, Secrets, Job ENV, Git integrations, webhook endpoints, and Audit Logs that appear in the pinned OpenAPI contract.
+Interactive OpenAPI reference for API Keys, Secret Vault, Job ENV, Git connections, Webhooks, and Audit Logs.
 
 <SwaggerApiReference sections={integrationsSections} />

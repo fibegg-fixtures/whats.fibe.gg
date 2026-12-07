@@ -1,11 +1,11 @@
 ---
 name: playbook-nginx-static
-description: Use to convert a static-image Compose service (nginx serving HTML, prebuilt SPA) into a one-service public Fibe template - the minimum viable conversion.
+description: Use to convert a static-image Compose service (nginx serving HTML or a prebuilt SPA) into a single-service public Fibe template.
 ---
 
 # Playbook: nginx static site
 
-The simplest Fibe template: one static service, one image, one expose label.
+The smallest Fibe web template: one static service, one image, and exposure labels.
 
 ## Input
 
@@ -42,12 +42,12 @@ x-fibe.gg:
 
 | Before | After | Why |
 |---|---|---|
-| `ports: ["80:80"]` | `fibe.gg/port: 80` + `fibe.gg/visibility: external` | Routed through Traefik |
-| `volumes: - ./public:/usr/share/nginx/html:ro` | dropped | Host-path bind isn't portable across Hosts |
+| `ports: ["80:80"]` | `fibe.gg/port: 80` + `fibe.gg/visibility: external` | Routes HTTPS traffic through Traefik without binding host port 80 |
+| `volumes: - ./public:/usr/share/nginx/html:ro` | Removed | Relative bind mounts are created as empty directories on the Host and do not carry local files |
 
-To ship actual HTML files, there are two options:
+Fibe supports relative bind mounts (it creates missing relative directories under the Playground path on the Host), so `./public:/usr/share/nginx/html:ro` starts empty on a remote Host rather than shipping your local HTML. To deliver actual static files, use one of the three options below.
 
-### Option A: inline content via `configs:` (small)
+### Option A: inline content via `configs:` (small sites)
 
 ```yaml
 services:
@@ -78,7 +78,7 @@ x-fibe.gg:
 
 See [recipe-configs-block](recipe-configs-block.md).
 
-### Option B: repo-backed (source-mounted)
+### Option B: Repository-backed (source-mounted)
 
 ```yaml
 services:
@@ -94,15 +94,15 @@ services:
 
 x-fibe.gg:
   metadata:
-    description: "Static site from GitHub repo"
+    description: "Static site from a GitHub Repository"
     category: "Web"
 ```
 
-Whatever's at the repo root gets mounted into the nginx serving dir.
+The Repository root is cloned on the Host and mounted into `/usr/share/nginx/html`.
 
 ### Option C: pre-built image
 
-If the site is built and pushed to a registry (CI workflow):
+If your CI pipeline builds and pushes the static site image to a container registry:
 
 ```yaml
 services:
@@ -124,7 +124,7 @@ x-fibe.gg:
     category: "Web"
 ```
 
-## With custom subdomain at launch
+## With a custom subdomain at launch
 
 ```yaml
 services:
@@ -145,13 +145,13 @@ x-fibe.gg:
       validation: "/^[a-z0-9][a-z0-9-]*[a-z0-9]$/"
       path: services.web.labels.fibe.gg/subdomain
   metadata:
-    description: "Static nginx — pick your subdomain"
+    description: "Static nginx with a configurable subdomain"
     category: "Web"
 ```
 
-## Root subdomain
+## Root domain (`@`)
 
-For a "this is the host's only app" deployment:
+To serve the site directly on the Host's root domain:
 
 ```yaml
 labels:
@@ -160,13 +160,13 @@ labels:
   fibe.gg/subdomain: "@"
 ```
 
-URL becomes `https://<root-domain>/`, no leftmost label.
+The public URL becomes `https://<root-domain>/` with no subdomain prefix.
 
 ## Pitfalls
 
-- **Forgetting to omit `ports:`**: schema accepts, but Traefik can't route until it is removed. Always remove.
-- **Mounting a host path**: won't exist on the Host. Use `configs:`, source mount, or pre-built image.
-- **Bind-mounting `/etc/nginx/nginx.conf` from host**: same issue. Use `configs:` to ship the nginx config inline.
+- **Leaving raw `ports:` in the template**: Fibe automatically strips raw `ports:` with a warning unless `x-fibe.gg.metadata.preserve_ports: true`, and Traefik only routes services that declare `fibe.gg/port` (and `fibe.gg/visibility`). Remove `ports:` to keep the template warning-free and explicit.
+- **Relying on local host bind mounts for site content**: relative bind mounts start empty on the Host, and absolute host paths are not portable across Hosts. Ship static assets through `configs:`, a Repository source mount, or a pre-built image.
+- **Bind-mounting `/etc/nginx/nginx.conf` from a local path**: the same issue applies. Embed custom nginx configuration inline with `configs:`.
 
 ## Related skills
 

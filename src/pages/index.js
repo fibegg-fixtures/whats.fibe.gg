@@ -13,8 +13,8 @@ const EDITIONS = [
   {
     id: 'community',
     name: 'Community',
-    pitch: 'For one person or a small group sharing an installation.',
-    stack: 'SQLite · One application image',
+    pitch: 'Single-account self-hosted edition with a Personal workspace.',
+    stack: 'SQLite · Built-in storage · One application image',
     rows: [
       'Personal workspace',
       'Hosts and Playgrounds',
@@ -48,7 +48,7 @@ const EDITIONS = [
 const MORE = [
   {
     title: 'Use cases',
-    blurb: 'Six kinds of builders, one workshop. Find the path that fits each background.',
+    blurb: 'Seven builder paths, one workshop. Find the setup that fits each background.',
     href: '/use-cases/',
     cta: 'See the use cases',
   },
@@ -100,7 +100,7 @@ export default function Home() {
   return (
     <Layout
       title="What's Fibe"
-      description="Fibe turns a Docker Compose file into long-running Playgrounds on Hosts its users own, with Agents beside the app. The guide for Community and Enterprise."
+      description="Fibe turns a Docker Compose file into long-running Playgrounds on Hosts its operators own, alongside AI coding Agents. The guide for Community and Enterprise."
     >
       <Head>
         <link rel="canonical" href="https://whats.fibe.gg/" />
@@ -117,9 +117,9 @@ export default function Home() {
                 On Hosts the team owns.
               </h2>
               <p className="fx-lede">
-                Any Linux machine with Docker Engine and SSH access becomes a Host. Fibe configures ingress for its root
-                domain, so every Playground answers at its own URL. Autoconnect generates the one command to run on the
-                server.
+                Any Linux machine with Docker Engine and SSH access becomes a Host, including the server running Fibe
+                itself. Fibe configures ingress for its root domain so every Playground answers at its own URL, and
+                Automatic connection generates the setup command for remote servers.
               </p>
               <div className="fx-actions">
                 <MoreLink to="/concepts/hosts/">Connect a Host</MoreLink>
@@ -178,11 +178,11 @@ export default function Home() {
           <div className={`fx-wrap ${styles.split} ${styles.splitReverse}`}>
             <div className={styles.splitText}>
               <h2 id="agents-heading" className="fx-headline">
-                Agents work where the app runs.
+                Agents run on owned Hosts.
               </h2>
               <p className="fx-lede">
-                Open an Agent beside a Playground to read logs, run commands and edit source, or start one as a chat with
-                its own URL on a chosen Host. Claude Code, OpenAI Codex, Gemini, OpenCode and more work side by side.
+                Run coding Agents in isolated container runtimes on chosen Hosts, reached from Bridge, the Apple apps,
+                the CLI or MCP. Claude Code, OpenAI Codex, Gemini, Antigravity and OpenCode work side by side.
               </p>
               <div className="fx-actions">
                 <MoreLink to="/concepts/agents/">Agents</MoreLink>

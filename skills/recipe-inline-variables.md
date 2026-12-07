@@ -1,29 +1,26 @@
 ---
 name: recipe-inline-variables
-description: Use to embed `$$var__NAME` inside Compose string values, label values, image tags, URLs, and partial strings - and to understand when the inline form is required vs optional.
+description: Use to embed `$$var__NAME` inside Compose string fragments (image tags, URLs, build args, path rules) and understand when inline substitution is required instead of `path:` bindings.
 ---
 
 # Recipe: inline `$$var__NAME` interpolation
 
-`$$var__NAME` is **string-level** variable substitution that runs **before** the Compose YAML is reparsed by the runtime. It is a last-resort fragment tool. Use `path:`/`paths:` for whole YAML nodes, including labels and env values. Use inline only when:
+`$$var__NAME` performs string-level substitution **before** Fibe reparses the Compose YAML. Use `path:`/`paths:` for whole YAML nodes (environment values, labels, replica counts), and reserve inline `$$var__NAME` for fragments inside larger strings—such as image tags, composite URLs, `build_args` entries, or `path_rule` segments.
 
-- The value is a **fragment** of a larger string (image tag, URL component, label value with prefix/suffix).
-- The whole node form (`path:`) would be ugly because the surrounding context is part of the contract.
+## Syntax
 
-## Pattern
-
-```
+```text
 $$var__NAME
 ```
 
-Where `NAME` matches `[A-Za-z0-9_]+` and is declared in `x-fibe.gg.variables`. Always write `$$var__NAME`. `$$random__NAME` in older templates is only recognized by the declared/unused validation: it is NOT substituted at compile time, so migrate it to `$$var__NAME`; never author it.
+`NAME` must match `[A-Za-z0-9_]+` and be declared under `x-fibe.gg.variables`. Always write `$$var__NAME`. Older `$$random__NAME` syntax is recognized only for declared/unused checks and is **not** substituted at compile time—never author `$$random__NAME`.
 
-## Where it can go
+## Where inline `$$var__NAME` is allowed
 
-- **Compose string values:** image tags, environment values, command strings, volume mount paths, healthcheck commands.
-- **Known `fibe.gg/*` label values:** the schema's `templatedFibeLabelString` permits `$$var__NAME` inline, but whole-label values should use `path:`/`paths:`.
-- **`x-fibe.gg.variables.*.default`**: NO: defaults must be literals. Validation rejects `$$var__*`, `$$random__*`, and `$$root_domain` inside defaults.
-- **Variable path targets** (`path:`/`paths:`): NO: paths are dotted identifiers, not template strings.
+- **Compose string values**: image tags, environment strings, commands, volume mount targets, healthcheck commands.
+- **Known `fibe.gg/*` label fragments**: allowed inside string fragments such as `fibe.gg/path_rule` or `fibe.gg/build_args`. Whole-label `$$var__NAME` values trigger a `whole_node_inline_var` warning; use `path:`/`paths:` instead.
+- **`x-fibe.gg.variables.*.default`**: **not allowed**—defaults must be literal values (`$$var__*`, `$$random__*`, and `$$root_domain` are rejected inside defaults).
+- **`path:` / `paths:` targets**: **not allowed**—paths are static dotted identifiers.
 
 ## Examples
 
@@ -42,7 +39,7 @@ x-fibe.gg:
       validation: "/^[A-Za-z0-9_.-]+$/"
 ```
 
-### Composite URL in env
+### Composite URL in `environment:`
 
 ```yaml
 services:
@@ -52,7 +49,7 @@ services:
       CALLBACK_URL: "https://api.$$root_domain/callback"
 ```
 
-`$$root_domain` is special: always replaced with the Host root domain. Prefer explicit public URL variables with literal defaults and `path`/`paths` when the whole env value is a URL.
+`$$root_domain` is a built-in marker that resolves to the Host's root domain. When an entire environment variable is a configurable URL, prefer a literal default with a `path:`/`paths:` binding.
 
 ### Label fragment
 
@@ -84,29 +81,29 @@ services:
       - "echo Starting $$var__APP_NAME && exec ./serve --port $$var__PORT"
 ```
 
-## What runtime does
+## How compilation resolves inline variables
 
-1. Reads the raw template body as a string.
-2. For every `$$var__([A-Za-z0-9_]+)` match, looks up the declared variable.
-3. Substitutes with: user-supplied value → default → random (if `random: true`) → literal string `placeholder` (only when no required validation fires).
-4. Re-parses the resulting YAML, then applies `path:` / `paths:` writes on top.
-5. `$$root_domain` is replaced separately with the Host root domain.
+1. Fibe reads the template body as raw text.
+2. For each declared variable, it resolves the value in order: user-supplied value → non-empty `default` → generated 32-char hex string (if `random: true`) → empty string (failing if `required: true`).
+3. For every `$$var__NAME` occurrence, it substitutes the resolved value—or the literal string `placeholder` if an optional, non-random variable resolved to empty.
+4. `$$root_domain` is replaced with the Host's root domain.
+5. Fibe parses the resulting YAML and applies `path:`/`paths:` writes on top.
 
-Inline substitution happens before YAML structure is finalized. So `$$var__NAME` works anywhere in the body, including inside YAML anchors.
+Because inline substitution runs before YAML parsing, `$$var__NAME` works inside YAML anchors too.
 
-### Inline/path behavior matrix
+### Inline vs `path:` resolution matrix
 
-| Declaration | Binding style | Output behavior |
+| Declaration | Binding style | Output when Spec form omits input |
 |---|---|---|
-| `default` provided | inline only | `$$var__NAME` becomes the default when Spec form omits the value |
-| `required: true`, no `default`, no Spec form input | inline only | Compile error (`Variable '<name>' is required`) |
-| `random: true`, Spec form omits value | inline only | Compiles with a 32-char hex secret (same value reused for every inline occurrence) |
-| No `default`, no `random`, no Spec form input | inline only | Replaced with literal `placeholder` |
-| Same declaration, no source value, `path:`/`paths:` present | path only | Final YAML node is empty string (`""`) |
+| `default` provided | Inline only | Substitutes the default value |
+| `required: true`, no `default`, no `random` | Inline only | Compile error (`Variable '<name>' is required`) |
+| `random: true`, no `default` | Inline only | Generates one 32-char lowercase hex string reused at every occurrence in the pass |
+| No `default`, no `random`, not required | Inline only | Substitutes literal `placeholder` |
+| No `default`, no `random`, not required | `path:`/`paths:` | Writes empty string (`""`) to the target node |
 
-### Concrete edge-case examples
+### Edge cases
 
-#### Numeric-looking `default` preserves string in inline
+#### Numeric-looking defaults stay strings inline
 
 ```yaml
 services:
@@ -121,9 +118,9 @@ x-fibe.gg:
       default: "08080"
 ```
 
-`EXT_PORT` is stringy inside the inline fragment, so `08080` stays as text.
+Because `$$var__EXT_PORT` sits inside a string fragment, leading zeros (`08080`) stay intact as text.
 
-#### Mixed inline + path (path wins)
+#### Mixed inline and `path:` on the same variable
 
 ```yaml
 services:
@@ -136,13 +133,12 @@ services:
 x-fibe.gg:
   variables:
     DOMAIN:
-      name: "Subdomain domain"
+      name: "Subdomain label"
       default: "dev"
       path: services.web.labels.fibe.gg/subdomain
 ```
 
-The inline render in `API_URL` becomes `https://api.example.dev/api`, but
-`services.web.labels.fibe.gg/subdomain` is later forced to `dev` by the path binding.
+`API_URL` renders as `https://api.example.dev/api`, and the `path:` step sets `services.web.labels.fibe.gg/subdomain` to `dev`.
 
 #### Optional path-bound empty string
 
@@ -159,45 +155,40 @@ services:
       fibe.gg/path_rule: ""
 ```
 
-With no default/user value, `fibe.gg/path_rule` becomes empty string.
+With no default or user input, `fibe.gg/path_rule` is written as `""`.
 
-## When to choose inline vs `path:`
+## Inline vs `path:` quick guide
 
-| Scenario | Choose |
+| Scenario | Recommended binding |
 |---|---|
-| `services.web.environment.RAILS_ENV` should be the variable | `path:` (whole node, cleaner) |
-| `services.web.image: gcr.io/x/y:$$var__TAG` | inline (fragment) |
-| `services.web.labels.fibe.gg/port` is exactly the variable | `path:` |
-| `services.web.labels.fibe.gg/subdomain` is exactly the variable | `path:` |
-| `services.web.deploy.replicas` should be a typed integer | `path:` (the binding writes integer, not string) |
+| `services.web.environment.RAILS_ENV` (whole value) | `path:` |
+| `services.web.image: ghcr.io/x/y:$$var__TAG` (fragment) | Inline `$$var__TAG` |
+| `services.web.labels.fibe.gg/port` (whole value) | `path:` |
+| `services.web.labels.fibe.gg/subdomain` (whole value) | `path:` |
+| `services.web.deploy.replicas` (typed integer) | `path:` |
 
-Use `path:` for whole-node bindings such as replica counts, passwords, port labels, subdomains, public URLs, and environment names. Use inline variables for fragments such as image tags.
+## Inline `$$var__NAME` vs Compose `${VAR:-default}`
 
-## Why inline over `${VAR:-default}` Compose substitution
+`${VAR:-default}` is evaluated by Docker Compose at container startup from Compose's own environment. `$$var__NAME` is evaluated by Fibe during template compilation before Docker sees the file:
 
-`${VAR:-default}` is interpreted by the Docker Compose engine at container start. `$$var__NAME` is interpreted by Fibe at template compile (before Docker sees the YAML).
+- `$$var__NAME` participates in `x-fibe.gg.variables` defaults, `required` checks, regex validation, and `random` generation.
+- `$$var__NAME` is resolved before Compose runs, so Docker never tries to expand it from the Host's shell environment.
+- Because Compose treats `$$` as an escaped `$`, `$$var__` syntax does not collide with Compose's `${...}` interpolation.
 
-Practical differences:
+## Escaping literal `$` for Compose
 
-- `$$var__` integrates with `x-fibe.gg.variables` validation, `random`, `required` semantics.
-- `$$var__` is bypassed by Docker's `${...}` engine: it doesn't accidentally try to expand from the Host host's environment.
-- The double-dollar `$$` in `$$var__` is also how a single `$` is escaped in Compose to prevent its substitution: convenient by design.
+Outside Fibe markers, Docker Compose treats `$$` as a literal `$`, so `$$VAR` in a Compose value becomes `$VAR` inside the container. Fibe only intercepts `$$var__NAME` (and `$$root_domain`).
 
-## Escaping `$` in Compose values
-
-Outside of Fibe templating: a literal `$` in a Compose value must be written `$$`. So `$$VAR` in a regular Compose file becomes `$VAR` at runtime. In Fibe templates, `$$var__NAME` is the Fibe marker, not Compose-escaped `$$`. Fibe handles the whole `$$var__NAME` token before Compose sees it.
-
-An actual `$$` in a final Compose value (e.g. in a shell command), write `$$$$`: Fibe doesn't touch it (no `var__` follows) and Compose un-escapes one level to `$$`.
+To keep a literal `$$` in the final value passed to a container (for example in a shell command), write `$$$$`: Fibe leaves it alone because `var__` does not follow, and Compose unescapes it by one level to `$$`.
 
 ## Pitfalls
 
-- **Lowercase / mixed-case variable names**: allowed by regex (`[A-Za-z0-9_]+`) but inconsistent with most templates' uppercase convention.
-- **`$$var__` without declaration**: `undeclared_var` runtime error.
-- **Whole-node inline values**: validation warns for values such as `fibe.gg/subdomain: $$var__SUBDOMAIN`; replace with concrete placeholders plus `path`/`paths`.
-- **Nested defaults**: `default: "https://$$var__SUBDOMAIN.$$root_domain"` is invalid. Defaults are literal values only.
-- **Splitting `$$var__NAME` across YAML lines via line-continuation**: the literal text must appear unbroken; YAML folded scalars (`>`) might collapse the marker: quote the value.
-- **Using `$VAR` instead of `$$var__VAR`**: `$VAR` is Compose substitution from the host env; Fibe ignores it.
-- **Variable used inline only AND template imported across Hosts with different defaults**: be deliberate about defaults; they live in the template, not the Spec form.
+- **Undeclared `$$var__NAME`**: fails validation with `undeclared_var`.
+- **Whole-node inline values**: writing `fibe.gg/subdomain: $$var__SUBDOMAIN` triggers a `whole_node_inline_var` warning. Use a concrete placeholder plus `path:`/`paths:` instead.
+- **Template markers inside `default:`**: `default: "https://$$var__SUBDOMAIN.$$root_domain"` fails validation. Keep defaults literal.
+- **Wrapping a marker across folded YAML lines**: keep `$$var__NAME` unbroken on one line and quote strings when needed.
+- **Using `$VAR` instead of `$$var__VAR`**: `$VAR` is handled by Docker Compose, not Fibe's template compiler.
+- **Inconsistent casing**: mixed-case names work (`[A-Za-z0-9_]+`), but uppercase `SNAKE_CASE` keeps templates consistent.
 
 ## Related skills
 

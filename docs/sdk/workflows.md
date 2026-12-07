@@ -8,33 +8,31 @@ image: /img/og/sdk-workflows.png
 keywords: [launch, greenfield, switch-template, pipeline, monitor, CI, GitHub Actions, fibe_launch, fibe_greenfield_create, fibe_playgrounds_switch_template]
 ---
 
-Common workflows for the [CLI](/sdk/cli-reference/), [Go library](/sdk/go-library/), and [MCP tools](/sdk/tools-catalog/).
+Common workflows using the [CLI](/sdk/cli-reference/), [Go library](/sdk/go-library/), and [MCP tools](/sdk/tools-catalog/).
 
 ## Launch: existing source to running Playground
 
-Use this for an existing template, Spec, Compose file, or GitHub repo config. `fibe launch` starts from exactly one source; use `fibe_greenfield_create` only when Fibe should create new app-owned repo destinations from a snapshot.
+Use `fibe launch` to deploy from a single existing source: a Spec, a Compose file, a GitHub repository config, or an Enterprise Template. Use `fibe greenfield` (`fibe_greenfield_create`) only when Fibe should create new app-owned destination repositories from a starter snapshot.
 
 ### Via the CLI
 
 ```sh
 fibe github apps connect
 
-fibe launch --template demo --name demo --host 1 --version 1
-fibe launch --spec starter --name demo --host next
-fibe launch --compose @docker-compose.yml --name demo --host next
+fibe launch --template demo --name demo --host 1 --version 1     # Enterprise Templates
+fibe launch --spec starter --name demo --host staging
+fibe launch --compose @docker-compose.yml --name demo --host staging
 fibe launch owner/repo --host 1
 fibe launch https://github.com/owner/repo --ref main --file deploy/fibe.yml
 ```
 
-Bare positional sources resolve as repositories when they look like `owner/repo`, a full URL, or `.git`; otherwise the CLI looks for a template or Spec by name. Bare numeric sources are ambiguous, so use `--template`, `--spec`, or `--template-version`.
+Positional arguments that look like `owner/repo`, a full URL, or `.git` resolve as repositories; other strings look up a Template or Spec by name. Bare numeric IDs are ambiguous, so pass `--template`, `--spec`, or `--template-version` explicitly.
 
-A connected GitHub credential is required because Fibe fetches the config server-side: either a GitHub App installation that covers the repo, or a connected GitHub OAuth/PAT connection (which works even for public repos without an App installation). `--ref` selects only the config-file revision; service branch behavior still comes from the template itself. If the repo basename is not the desired name, add `--name`.
+Repository launches fetch the config file server-side, so a connected GitHub credential is required (either a GitHub App installation covering the repo or a GitHub OAuth/PAT connection). `--ref` selects only the config-file revision; service branch behavior still comes from the template itself. Add `--name` when the Playground name should differ from the repository basename.
 
-When `--host` is omitted, the CLI uses `FIBE_HOST_ID` or the only launchable Host. Compose/repo launches default `persist_volumes` from named volumes; pass `--persist-volumes=false` to force stateless behavior.
+When `--host` is omitted, the CLI falls back to `FIBE_HOST_ID` or the sole launchable Host. Compose and repository launches default `persist_volumes` from named volumes; pass `--persist-volumes=false` to force stateless behavior.
 
 ### Via MCP
-
-For an AI agent:
 
 ```jsonc
 {
@@ -48,32 +46,34 @@ For an AI agent:
 }
 ```
 
-See [`fibe_launch`](/reference/tools/launch/) for the full parameter list.
+See [`fibe_launch`](/reference/tools/launch/) for all parameters.
 
 ## Playground create: existing Spec with launch overrides
 
-Use this when the Spec already exists and only a new Playground is needed, with a few launch-specific service settings.
+Use `fibe playgrounds create` (alias `fibe pg create`) when a Spec already exists and a new Playground only needs runtime overrides:
 
 ```sh
-fibe pg create --name demo --spec starter --host next \
+fibe pg create --name demo --spec starter --host staging \
   --service web.subdomain=demo \
   --service web.exposure_port=3000 \
   --service web.exposure_visibility=external \
   --service web.env_vars.RAILS_ENV=production
 ```
 
-`--spec` and `--host` accept IDs or names. Repeated `--service` flags merge into the create payload and win over values loaded from `-f`.
+`--spec` and `--host` accept IDs or names. Repeated `--service` flags merge into the create payload and override values loaded from `-f`.
 
-## Greenfield: repo snapshot to app-owned repos
+## Greenfield: starter snapshot to app-owned repositories
 
-Use this when the repo is a starting template. Fibe reads the selected config once, creates new app-owned destination repo(s), then launches normally.
+Use greenfield creation when a repository serves as a starter template. Fibe reads the selected config once, provisions new app-owned destination repositories, and launches a Playground from them.
 
 ```sh
-fibe greenfield owner/repo --host 1
-fibe greenfield owner/repo@feature/foo --name my-app --github-account me
+fibe greenfield owner/repo --host 1 --git-provider github
+fibe greenfield owner/repo@feature/foo --name my-app --github-account me --git-provider github
 ```
 
-For an AI agent:
+Community installations and Enterprise Teams create destination repositories on GitHub (`--git-provider github`). Enterprise Personal workspaces with Gitea configured can also use `--git-provider gitea`.
+
+Via MCP:
 
 ```jsonc
 {
@@ -87,17 +87,17 @@ For an AI agent:
 }
 ```
 
-`--github-account` and `--github-installation-id` select the GitHub App installation used to read the source config. `git_provider: "github"` controls where the new destination repos are created and uses the user's GitHub OAuth connection.
+`--github-account` and `--github-installation-id` select the GitHub App installation used to read the source config. `git_provider: "github"` controls where new destination repositories are created, using the account's GitHub OAuth connection.
 
-See [`fibe_greenfield_create`](/reference/tools/greenfield-create/) for the full parameter list.
+See [`fibe_greenfield_create`](/reference/tools/greenfield-create/) for all parameters.
 
-## Switch Template: rewrite an existing Playground
+## Switch Template: update an existing Playground
 
 :::info[Enterprise]
-Template versions are Enterprise-only; Community installations cannot switch Templates.
+Template versions and switching are Enterprise-only; Community installations do not have Templates.
 :::
 
-Use [`fibe_playgrounds_switch_template`](/reference/tools/playgrounds-switch-template/) to change a Playground's template, repositories, or services without changing its ID or URL.
+Use [`fibe_playgrounds_switch_template`](/reference/tools/playgrounds-switch-template/) to replace a Playground's template, repositories, or services while keeping the same Playground ID and URL:
 
 ```jsonc
 {
@@ -113,11 +113,11 @@ Use [`fibe_playgrounds_switch_template`](/reference/tools/playgrounds-switch-tem
 }
 ```
 
-The tool provisions referenced repositories, creates a Template Version, switches the Spec, rolls out, and waits. Tune repository handling with `provision_inputs` and `reuse_existing_repositories`. The Playground ID remains unchanged.
+The tool provisions referenced repositories, creates a Template Version, switches the Spec, rolls out, and waits for completion. Fine-tune repository behavior with `provision_inputs` and `reuse_existing_repositories`.
 
 ## Multi-step pipelines
 
-`fibe_pipeline` runs several MCP calls and passes results between them with JSONPath.
+`fibe_pipeline` executes multiple MCP tool calls in one plan and passes outputs between steps with JSONPath:
 
 ```jsonc
 {
@@ -148,29 +148,31 @@ The tool provisions referenced repositories, creates a Template Version, switche
 }
 ```
 
-Use `parallel: [...]` for independent steps and `for_each: ...` for arrays. `fibe_pipeline_result` can query results cached for five minutes.
-
-This reduces agent round trips by keeping launch, wait, and return steps in one plan.
+Use `parallel: [...]` for independent steps and `for_each: ...` to iterate over arrays. Pipeline results are cached for five minutes and can be queried with `fibe_pipeline_result`.
 
 ## Live monitoring & alerting
 
-Tail events as they happen:
+Stream Agent and platform events in real time:
 
 ```sh
-fibe monitor follow                         # CLI (filter with --agent, --type, -q)
+fibe monitor follow                         # filter with --agent, --type, or -q
 ```
 
-Or, from an agent:
+Via MCP:
 
 ```jsonc
-{ "tool": "fibe_monitor_follow", "args": { "type": "message,artefact", "q": "error" } }
+{ "tool": "fibe_monitor_follow", "args": { "type": "message", "q": "error" } }
 ```
 
-Agents produce these events, so filter by agent, event type, or text. Pair the progress stream with `fibe_mutter` when an agent should watch a Playground and report notable events.
+`fibe monitor follow` and `fibe_monitor_follow` work in both editions for Agent `message` events. On Enterprise, streams also include Library `artefact` events (`"type": "message,artefact"`), and Agents can post short status notes with `fibe_mutter` while watching a Playground.
 
 ## CI integration
 
-Mint a scoped API key, set it as a CI secret, run `fibe` from a workflow. Example: a GitHub Actions job that triggers a Task on push and waits for the result.
+:::info[Enterprise]
+Tasks (`fibe tasks`, `fibe wait task`) and Job ENV (`fibe job-env`) are Enterprise-only. On Community installations, use the same `FIBE_DOMAIN` and `FIBE_API_KEY` pattern with `fibe launch`, `fibe playgrounds rollout`, and `fibe playgrounds wait`.
+:::
+
+Mint a scoped API key, store it along with the installation URL as CI secrets, and invoke `fibe` from the workflow. This GitHub Actions job triggers an Enterprise Task on push and waits for completion:
 
 ```yaml
 name: Deploy to staging
@@ -182,6 +184,7 @@ jobs:
   deploy:
     runs-on: ubuntu-latest
     env:
+      FIBE_DOMAIN: ${{ secrets.FIBE_DOMAIN }}
       FIBE_API_KEY: ${{ secrets.FIBE_API_KEY }}
     steps:
       - name: Install fibe
@@ -210,17 +213,17 @@ jobs:
         run: fibe tasks logs ${{ steps.deploy.outputs.task_id }}
 ```
 
-The API key here is intentionally small but not Spec-confined: `launch:write` is required to trigger the run, and it is not a granular per-Spec scope. Add only the read scopes the workflow needs, restrict those resource-backed scopes where possible, and use a short expiration for CI keys.
+Triggering a Task requires `launch:write`, which is not restricted to a single Spec. Pair it with only the read scopes the workflow needs, restrict resource-scoped permissions where possible, and set a short expiration on CI keys.
 
-Tasks support a few per-run flags such as `--env-overrides`, `--only-service`, and `--except-service`. Use those for one-off runs; values that should survive across runs still belong in Job ENV (the `job-env set` step above) or in the job-mode Spec.
+Tasks also support per-run flags such as `--env-overrides`, `--only-service`, and `--except-service` for one-off adjustments; persistent values across runs belong in Job ENV or the job-mode Spec.
 
-## Babysit a long-running Task
+## Follow a long-running Task
 
 :::info[Enterprise]
 Tasks are Enterprise-only; Community installations do not have them.
 :::
 
-For a CI workflow that waits but also reports progress, use `--follow` semantics:
+Stream logs while waiting for completion:
 
 ```sh
 fibe tasks trigger --spec 42 -o json | jq -r '.id' | xargs -I {} sh -c '
@@ -229,7 +232,7 @@ fibe tasks trigger --spec 42 -o json | jq -r '.id' | xargs -I {} sh -c '
 '
 ```
 
-Or, from a Go program with the library: spawn the task, then range over `client.Tasks.LogsStream(ctx, id, "", nil)` in one goroutine while waiting for the terminal status in another (or just shell out to `fibe wait task`). Cancel one when the other returns.
+In Go, trigger the Task, range over `client.Tasks.LogsStream(ctx, id, "", nil)` in one goroutine while `WaitForStatus` runs in another, and cancel the stream context once the wait finishes.
 
 ## Webhook-driven automation
 
@@ -237,7 +240,7 @@ Or, from a Go program with the library: spawn the task, then range over `client.
 Webhooks and Tasks are Enterprise-only; Community installations do not have them.
 :::
 
-Subscribe a webhook to "Task completed" events; let the receiver decide what's next (post to Slack, file a ticket, kick off another Task). The CLI manages webhook subscriptions:
+Subscribe a webhook to completion events so an external receiver can post notifications, open tickets, or trigger downstream work:
 
 ```sh
 fibe webhooks create -f - <<'JSON'
@@ -249,28 +252,28 @@ fibe webhooks create -f - <<'JSON'
 JSON
 ```
 
-Tasks emit `playground.*` events (they're job-mode playgrounds). Use `event_filters` to pin an event to specific resource IDs, and `fibe webhooks event-types` to list every event. See [Webhooks](/advanced/webhooks/) for the full subscription model.
+Job-mode Playgrounds emit `playground.completed` (and Tasks emit `task.completed`). Use `event_filters` to narrow an endpoint to specific resource IDs, and run `fibe webhooks event-types` to list supported events. See [Webhooks](/advanced/webhooks/).
 
-## Switching environments
+## Switching installations
 
-Maintain two profiles and switch with one command:
+Save a profile per installation and switch cleanly between them:
 
 ```sh
-fibe auth login --profile local --domain https://fibe.example.net
-fibe auth login --profile prod    --domain https://fibe.gg
+fibe auth login --profile staging --domain https://fibe.staging.example.net
+fibe auth login --profile prod    --domain https://fibe.example.net
 
-fibe auth use local
-fibe playgrounds list             # against the installation
+fibe auth use staging
+fibe playgrounds list                  # targets staging
 
-fibe --profile prod playgrounds list   # one-off against prod, doesn't change active
+fibe --profile prod playgrounds list   # one-off against prod without changing active profile
 ```
 
-Use separate API keys for each environment.
+Use separate API keys for each installation.
 
-## Build something custom
+## Custom integrations
 
-Use the [Go library](/sdk/go-library/) for custom dashboards, chat integrations, backup tools, or synthetic traffic when the CLI lacks the needed operation.
+Use the [Go library](/sdk/go-library/) for custom dashboards, chat bots, operational tooling, or synthetic checks when a compiled client is a better fit than shelling out to the CLI.
 
 ## Next step
 
-When things go sideways, [Troubleshooting](/sdk/troubleshooting/) covers what to look at.
+When a command or MCP call fails, see [Troubleshooting](/sdk/troubleshooting/).

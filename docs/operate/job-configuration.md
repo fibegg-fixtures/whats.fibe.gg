@@ -1,57 +1,57 @@
 ---
 title: Job configuration
-description: Runtime rules for one-shot Tasks, watched services, job results, and the default job Playground lifetime.
+description: Required settings, watched-service rules, exit-code evaluation, and lifetime defaults for Enterprise one-shot Tasks.
 slug: /operate/job-configuration
 sidebar_position: 4
 image: /img/og/operate-job-configuration.png
 keywords: [job_mode, task, watched service, job result, ttl]
 ---
 
-Enterprise job-mode templates run as one-shot Tasks. Use them for tests, backups,
-data syncs, migrations, report generation, and other work that should finish.
+:::info[Enterprise]
+Job-mode Specs and Tasks are Enterprise-only; Community installations do not have them.
+:::
+
+Job-mode Specs run as one-shot [Tasks](/concepts/tasks/) for tests, backups, data syncs, migrations, report generation, and other finite work.
 
 ## Required settings
 
-Set `x-fibe.gg.metadata.job_mode: true`. Mark each service whose exit defines
-the result with `fibe.gg/job_watch: "true"` and give it a command that finishes.
-When a job-mode Spec has any explicit watch flags, only the services set to
-`true` are watched. With no flags, all services in the Spec are watched. Use
-explicit flags when the Task has long-running helpers. A normal Task trigger
-refuses a selection with no watched service.
+Validation requires three conditions on every job-mode Spec:
+
+1. Set `x-fibe.gg.metadata.job_mode: true`.
+2. Mark **at least one** service with `fibe.gg/job_watch: "true"` and give it a command that exits when done. Validation rejects a job-mode Spec with no watched services.
+3. Do not enable service exposure (`fibe.gg/expose` / `fibe.gg/port`) on any service. Validation rejects job-mode Specs that expose services.
+
+Only services explicitly labeled `fibe.gg/job_watch: "true"` determine the Task's result. Leave `fibe.gg/job_watch` unset on long-running helper services (such as a database or browser sidecar).
 
 ## Result rules
 
-Fibe polls watched services until they finish:
+Fibe polls watched services until they exit:
 
-- exit code `0` means that watched service succeeded
-- a non-zero exit code means that watched service failed
-- success requires every watched service to finish with exit code `0`
-- if any watched service fails, the job result is failed immediately
+- Exit code `0` marks that watched service as succeeded.
+- Any non-zero exit code marks that watched service as failed.
+- The Task succeeds only when **every** watched service exits `0`.
+- If any watched service exits non-zero, the Task fails immediately.
 
-Fibe stores the per-service exit code, completion time, and log tail in the job result so the run can be inspected after runtime containers are cleaned up.
+Fibe records each watched service's exit code, completion timestamp, and final log tail (up to 5,000 lines) in the Task result so outcomes remain inspectable after container cleanup.
 
-The default completion budget is 1,440 observations at 10-second intervals.
-Operators can change the poll interval and count. When a watched service
-doesn't finish within the budget, the Task fails and schedules runtime
-cleanup. Make the watched command exit or split the work into shorter runs.
+The default completion budget is 1,440 polls at 10-second intervals (about four hours), configurable by the installation administrator. If a watched service does not exit within that budget, Fibe marks the Task as failed and schedules runtime cleanup. Ensure watched commands terminate cleanly or split longer workloads into smaller runs.
 
 ## Runtime behavior
 
-For job-mode templates, Fibe applies runtime-safe defaults:
+For job-mode Specs, Fibe enforces one-shot runtime defaults:
 
-- services are treated as one-shot work, not public traffic
-- services are not exposed
-- each service runs as a single replica
-- restart behavior is disabled
-- source mounts can be used for CI-style work against repository code
+- Services run as finite jobs, never exposed to public traffic.
+- Each service runs as a single replica.
+- Container restart policies are disabled.
+- Source mounts work normally for CI workflows against connected Repositories.
 
-Unwatched helper services can still support the watched service. For example, a test runner can depend on a database or browser service. The helper should not carry `fibe.gg/job_watch: "true"` unless its exit code is part of the result.
+Unwatched helper services (for example PostgreSQL, Redis, or a headless browser) start alongside watched services and are torn down automatically once the watched services finish.
 
 ## Lifetime
 
-New Job Playgrounds default to **Never Expire**, just like regular Playgrounds. If a job expiration is enabled without an explicit deadline, Fibe uses the operator-configured `job_playground_ttl_hours` fallback (1 hour by default). The same fallback is used when extending a job without supplying a duration.
+New Task Playgrounds default to **Never Expire**, matching regular Playgrounds. When expiration is enabled without an explicit deadline (or when extending a Task without specifying a duration), Fibe uses the operator-configured `job_playground_ttl_hours` fallback (1 hour by default).
 
-Expiration is separate from job completion: a successful job completes when all watched services exit `0`, and a failed job fails as soon as any watched service exits non-zero. Completion cleans up the runtime containers while retaining the Task record and its captured result; deleting or expiring the Task removes that saved result.
+Expiration is separate from completion: when watched services finish, Fibe cleans up the runtime containers while preserving the Task record and its captured exit codes and log tails. Deleting or expiring the Task removes that saved record.
 
 ## Minimal example
 

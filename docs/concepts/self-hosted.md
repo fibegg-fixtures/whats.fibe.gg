@@ -2,43 +2,61 @@
 title: Self-hosted operation
 description: Install, update, back up, and manage resource quotas for a self-hosted Fibe installation.
 slug: /concepts/self-hosted
-sidebar_position: 9
+sidebar_position: 6
 image: /img/og/concepts-self-hosted.png
-keywords: [self-hosted, installation, operations, quota, backup, update]
+keywords: [self-hosted, installation, operations, automatic updates, Host updater, quota, backup, update]
 ---
 
-Fibe is a self-hosted application. Operators run the Fibe server and the Docker Hosts where workloads run, and manage their capacity and maintenance directly.
+Fibe is a self-hosted application. Operators run the Fibe control plane and the Docker [Hosts](/concepts/hosts/) where workloads execute, managing capacity, backups, and upgrades directly.
 
 ## What operators run
 
-- The Fibe application and its persistent `/data` directory. On Community, `/data` contains the SQLite database, keys, and uploaded files. On Enterprise, product data lives in PostgreSQL, Redis, and S3, and data moves between installations by manual export.
-- Each registered Host and its Docker daemon, network access, storage, DNS, and TLS routing.
-- External services used by workloads, such as registries, Git providers, email, or object storage, when configured.
+- **The Fibe application and data store:**
+  - **Community** runs as one container backed by a persistent `/data` directory or Docker volume holding the SQLite database, keys, and built-in local blob storage (`/data/files/blobs`).
+  - **Enterprise** runs separate `api` and `worker` roles backed by PostgreSQL, Redis, and S3-compatible object storage (bundled SeaweedFS or external S3). Enterprise product data moves between installations via manual export.
+- **Registered Hosts:** one or more Linux Docker machines connected over SSH — or the Fibe server itself, attached by an installation administrator through the **This server** switch on **Hosts → New Host** (see [Hosts](/concepts/hosts/)). Operators manage each Host's Docker Engine, disk storage, network access, DNS, and TLS routing.
+- **External integrations (optional):** container registries, GitHub App or managed Gitea, email, or external object storage.
 
-The official distribution is one Fibe application image plus the documented routing layer. Follow the deployment guide shipped with the Fibe distribution for installation and upgrade procedures. Back up the complete stopped data directory before migrations; an older image cannot reverse a newer database schema. Host workload volumes and external provider data have their own backup requirements.
+Follow the deployment guide shipped with the Fibe distribution for installation and upgrade commands. Before upgrading across schema migrations on Community, stop Fibe and back up the complete `/data` directory or volume; an older image cannot reverse a newer database schema. Workload volumes on Hosts and external services require their own backups.
+
+## Automatic updates
+
+Official Docker Compose installations can receive signed releases automatically by passing `--release stable --automatic-updates` to the installer (or enrolling the Host updater alongside the Compose project).
+
+- The Host updater runs in a separate `fibe-updater-<project>` Compose project so Fibe application containers never receive access to the Docker socket.
+- By default, the updater checks for a newer signed release roughly every six hours.
+- Manage update behavior in **Admin → Installation → Updates** (`/admin/installation/updates`):
+  - Toggle **Install official releases automatically** on or off.
+  - Toggle **Beta releases** to follow the `-beta` release channel when testing pre-production builds.
+  - Click **Check for updates** to request a check within about five minutes.
+
+Automatic updates apply forward migrations and do not create automatic backups. Rerunning the installer without specifying a different release keeps the release the updater last accepted.
 
 ## Resource quotas
 
 :::info[Enterprise]
-Resource quotas are Enterprise-only; Community installations do not have them.
+Resource quotas are Enterprise-only; Community installations do not enforce owner resource quotas.
 :::
 
-Fibe retains owner-scoped quota controls for supported resource admissions. An installation administrator can inspect and change quota policy from the native **Quotas** operator page. Personal and Team resources have separate ownership and policy; a Team allocation does not consume its creator's Personal allowance. Reducing a limit does not delete existing records, but can prevent later allocations.
+Enterprise enforces owner-scoped quotas across Hosts, Repositories, Specs, Playgrounds, Agents, Agent Presets, Agent schedules, Library artefacts, Templates and versions, ENV packs, Secret Vault entries, Job ENV entries, Webhooks, and API keys.
 
-Admission limits are enforced by supported resource workflows. Treat **Profile → Advanced Settings → Limits & Quotas** and the current API response as authoritative for owner usage. Installation administrators manage supported per-account policy under **Admin → Users** or at `/quotas`. See [Limits & Quotas](/advanced/limits/) for the current control surface and its boundaries.
+- Personal and Team workspaces maintain independent quota allowances; Team resources count toward the Team rather than its creator's Personal quota.
+- Lowering a limit never deletes existing resources, but blocks creating new ones above the new cap.
+- Users can review their current usage under **Profile → Advanced Settings → Limits & Quotas**.
+- Installation administrators adjust per-account quota overrides under **Admin → Users** (`/admin/players`). See [Limits & Quotas](/advanced/limits/).
 
 ## Teams
 
 :::info[Enterprise]
-Teams are Enterprise-only; Community installations have a Personal workspace only.
+Teams are Enterprise-only; Community installations provide a Personal workspace only.
 :::
 
-Teams provide owner-scoped collaboration and resource isolation. Team membership and administration are managed from the Team workspace.
+Teams provide shared, owner-scoped workspaces with separate membership, Git connections, service accounts, and quotas. Installation administrators create new Teams, and Team admins manage membership and Team settings. See [Teams](/concepts/teams/).
 
 ## Related
 
-- [Hosts](/concepts/hosts/): connect and manage Docker machines.
-- [Teams](/concepts/teams/) (Enterprise): Team ownership and membership.
-- [Limits & Quotas](/advanced/limits/) (Enterprise): inspect quota usage and operator policy.
-- [Data Backup](/advanced/backup/): product-data export and import limits.
+- [Hosts](/concepts/hosts/): connect remote Docker machines or enable **This server** self-hosting.
+- [Teams](/concepts/teams/) (Enterprise): Team ownership, creation, and membership.
+- [Limits & Quotas](/advanced/limits/) (Enterprise): inspect quota usage and administrator controls.
+- [Data Backup](/advanced/backup/): backups and product-data export/import.
 - [Runtime configuration](/advanced/runtime-configuration/): operator-managed installation settings.

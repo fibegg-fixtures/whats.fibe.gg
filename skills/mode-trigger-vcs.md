@@ -1,23 +1,23 @@
 ---
 name: mode-trigger-vcs
-description: "Use to add `x-fibe.gg.metadata.trigger_config` to a job-mode template - `event_type: push|pull_request`, repo URL, branch, repository/host binding, and `source_defaults` auto-fill."
+description: "Use to add `x-fibe.gg.metadata.trigger_config` to an Enterprise job-mode template - `event_type: push|pull_request`, repo URL, branch, Repository and Host binding, and `source_defaults` auto-fill."
 ---
 
-# Mode: VCS-triggered job templates
+# Mode: VCS-triggered job templates (Enterprise)
 
-A VCS-triggered template runs each time the configured VCS event fires (push to a branch, or pull request). Fibe webhook handlers receive the event, match it to active triggers, launch a job-mode Playground.
+VCS-triggered Tasks are an **Enterprise** feature. A VCS-triggered template runs a Task whenever a matching GitHub or Gitea event arrives (a branch `push` or a `pull_request` event).
 
 ## Required pieces
 
 1. `x-fibe.gg.metadata.job_mode: true`.
-2. At least one service with `fibe.gg/job_watch: "true"`.
+2. At least one service with `fibe.gg/job_watch: "true"` and no exposed services (`fibe.gg/port`).
 3. `x-fibe.gg.metadata.trigger_config` with:
-   - `enabled` (bool)
-   - `event_type` enum (`push` | `pull_request`): optional, defaults to `push`; pull-request triggers match the PR source/head branch
-   - `repo_url` (string) or `repository_id` (positive integer or string form): provide either; `repo_url` is resolved to the repository connection at import
-   - `branch` (string)
+   - `enabled` (boolean)
+   - `event_type`: `push` (default) or `pull_request`
+   - `repo_url` (GitHub HTTPS URL or configured Gitea host URL) and/or `repository_id` (positive integer or string form)
+   - `branch` (exact branch name; wildcards such as `"*"` are not supported)
    - `host_id` (positive integer or string form)
-   - optional: `agent_id`, `max_retries`, `prompt_template`: attach an agent that retries fixing a failed run
+   - Optional auto-fix fields: `agent_id`, `max_retries`, `prompt_template` (at most 16 `{{logs}}` placeholders)
 
 ```yaml
 x-fibe.gg:
@@ -37,15 +37,14 @@ x-fibe.gg:
 
 ## `event_type`
 
-Enum: `push` (commits pushed to `branch`) or `pull_request` (PR opened/synchronized/reopened whose source/head branch is `branch`).
+Allowed values: `push` or `pull_request` (defaults to `push` when omitted). Other values such as `pr`, `merge`, or `tag` are rejected.
 
-Optional: defaults to `push`. Pull-request triggers run for opened, synchronized, and reopened PRs when the PR source/head branch matches the configured branch.
-
-Schema enforces: `enum: ["push", "pull_request"]`. Other values rejected.
+- **`push`**: fires when commits are pushed to `branch` (tag pushes and branch deletions do not fire).
+- **`pull_request`**: fires when a pull request is `opened`, `synchronize`d, or `reopened` and the PR's **source (head) branch** equals `branch`. Pull-request triggers test the PR head branch, not PRs that merely target `branch`.
 
 ## `source_defaults: true`
 
-When `metadata.source_defaults: true`, Fibe auto-fills `trigger_config.repo_url` and `trigger_config.branch` from the source Repository (if the template is imported via a source-backed mechanism). This means the same template can be reused across repos:
+When `metadata.source_defaults: true` is set on a template imported from a source Repository, Fibe fills missing `trigger_config.repo_url` and `trigger_config.branch` values from that source Repository:
 
 ```yaml
 x-fibe.gg:
@@ -62,24 +61,20 @@ x-fibe.gg:
       host_id: 1
 ```
 
-For private templates tied to one repo, hardcode `repo_url`/`branch`.
+Explicit `repo_url` and `branch` values take precedence over `source_defaults`.
 
-## `repository_id`
+## Ownership and permissions
 
-The Repository resource that wires the repo. Repositories are Fibe's representation of a Git repo connection. The `repository_id` must reference a Repository the user owns and has VCS access to.
+The `repository_id`, `host_id`, and optional `agent_id` must all belong to the same workspace owner as the Spec (Personal or the same Team). Runtime validation rejects any `trigger_config` whose Repository lacks access or webhook configuration.
 
-## `host_id`
+## What happens on each matching event
 
-The Host where each triggered Playground launches. Must be a Host with the same owner as the Spec (Personal, or the same Team). The Repository and the optional Agent must have that owner too.
-
-## What runtime does on each event
-
-1. Webhook arrives (GitHub, Gitea).
-2. Fibe matches the event to active `trigger_config`s.
-3. For each match, creates a new job-mode Playground from the template, on `host_id`.
-4. Forces `restart: "no"` and `deploy.replicas: 1`.
-5. Runs to completion.
-6. Records the run result (success or failure, logs, duration) in the run history; users can list past runs and receive notifications inside Fibe. No commit status check is posted back to GitHub or Gitea.
+1. GitHub or Gitea delivers the webhook to Fibe.
+2. Fibe matches the event type and branch against enabled triggers.
+3. For each match, Fibe creates a Task run on `host_id` (checking out the event branch/commit; pull-request runs withhold secret Job ENV entries).
+4. Fibe forces `restart: "no"` and `deploy.replicas: 1` on every service.
+5. Stateless Tasks (`persist_volumes: false`) run overlapping events in parallel; stateful Tasks (`persist_volumes: true`) queue overlapping runs one at a time.
+6. When all watched services exit, Fibe records status, logs, and duration in Task history and sends configured notifications inside Fibe (no commit status check is posted back to GitHub or Gitea).
 
 ## Worked example: PR test runner
 
@@ -115,33 +110,23 @@ x-fibe.gg:
     trigger_config:
       enabled: true
       event_type: pull_request
-      branch: develop   # the PR's source (head) branch
+      branch: develop   # matches the PR's source (head) branch
       repository_id: 1
       host_id: 1
 ```
 
-When `source_defaults: true` is set and the template is imported from a source-backed mechanism, `REPO_URL` and `BRANCH` variables can be populated from the Repository, but for explicit Repository-bound triggers, authors usually hardcode the values or use Spec form input.
+## Combining with a schedule
 
-## Branch for `event_type: push` vs `pull_request`
-
-- `push`: trigger fires when `branch` itself receives a commit.
-- `pull_request`: the trigger fires when a PR is opened, synchronized, or reopened and the PR's **source (head) branch** equals `branch`. Matching is on the PR's source branch: a trigger with `branch: main` does not fire for PRs that merely target main.
-
-## Permissions
-
-Runtime validation will reject a `trigger_config` whose `repository_id` the author lacks access to, or whose webhook integration isn't installed. Failure surfaces at template create/update time.
-
-## Combining with schedule
-
-A template can have BOTH `trigger_config` and `schedule_config`. Each fires independently. Useful for CI templates that should also run nightly even without commits.
+A single job-mode template can define both `trigger_config` and `schedule_config` (for example, running CI on every push plus a nightly scheduled run). Each trigger source fires independently.
 
 ## Pitfalls
 
-- **`event_type` typo**: must be exactly `push` or `pull_request`. `pr`, `merge`, `tag` are rejected.
-- **`source_defaults: true` AND hardcoded `repo_url`**: works; hardcoded wins. The auto-fill only applies when fields are absent.
-- **`branch: "*"` for "any branch"**: not supported. Use multiple trigger configs in separate templates if needed.
-- **Trigger fires while previous run is in progress**: parallel runs. If non-idempotent, gate in the job script.
-- **PR triggers re-firing on every push to the PR**: `synchronize` event. Filter in the job script to run only on PR open.
+- **Invalid `event_type`**: only `push` and `pull_request` are valid.
+- **Wildcard `branch: "*"`**: not supported; match a concrete branch name.
+- **Expecting PR triggers to match the base branch**: `pull_request` triggers match the PR's source (head) branch (`pull_request.head.ref`).
+- **Overlapping runs**: stateless Tasks (`persist_volumes: false`) run concurrent events in parallel; enable `persist_volumes: true` to queue runs sequentially, or guard shared resources in the job script.
+- **Re-running on every push to a PR**: `pull_request` triggers fire on `opened`, `synchronize`, and `reopened` events.
+- **Secrets missing on PR runs**: secret Job ENV entries are intentionally withheld from pull-request-triggered runs.
 
 ## Related skills
 

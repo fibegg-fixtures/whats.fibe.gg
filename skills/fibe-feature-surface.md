@@ -1,44 +1,52 @@
 ---
 name: fibe-feature-surface
-description: Use to orient users around Fibe's Native self-hosted features and choose the right resource for a workflow.
+description: Use to orient users around Fibe's self-hosted Community and Enterprise features and choose the right resource for a workflow.
 ---
 
 # Fibe feature surface
 
-Use this guide when someone asks what Fibe is for or where a workflow belongs. Fibe is self-hosted: the operator configures Hosts and runs the application and its data in their own environment.
+Use this guide to map a workflow to the right Fibe resource and check whether it belongs to Community (available in both editions) or Enterprise. Fibe is self-hosted: the operator runs the application, Hosts, and data on their own infrastructure.
 
 ## Hosts and runtime
 
-A Host is a Docker-capable machine configured for Fibe. Playgrounds and Tasks run there. Host configuration connects Fibe to the machine and provides the runtime context for workloads.
+A Host is a Docker-capable machine where Fibe runs Playgrounds, Agents, and Tasks. Both editions support connecting remote SSH Hosts (manually or through guided Autoconnect), running workloads on "This server" (the installation server itself), and keeping installations current with Automatic updates.
+
+Community uses SQLite and built-in local storage in a single application image. Enterprise uses PostgreSQL, Redis, and S3-compatible object storage (bundled SeaweedFS or external S3) with separate API and worker roles.
 
 ## Repositories and Specs
 
-Repositories provide source code and Compose files. A Spec describes the environment Fibe can start from a repository or Compose definition, together with its configuration. Use a Repository when the question concerns source or build inputs; use a Spec when it concerns the environment definition and launch settings.
+Repositories connect Git source to Fibe (GitHub via Git connections in both editions; managed Gitea repositories and repository mirroring in Enterprise). A Spec holds the Compose definition, template variables, mounted files, registry credentials, and launch settings. Use a Repository for source access and syncing; use a Spec for the environment definition.
 
 ## Playgrounds and Tasks
 
-Choose a Playground for an environment that should stay available. Choose a Task for work expected to finish, such as a test or a scheduled operation. Both run against a Host; use the resource's own status and logs to understand what happened.
+- **Playground** (Community & Enterprise): use for long-running web apps, dev environments, and services that stay up.
+- **Task** (Enterprise): use for finite work that exits when complete, such as test suites, migrations, or scheduled maintenance.
 
-Compose services communicate over their Compose network. Fibe's supported service labels describe routing and other Fibe-specific behavior. The [Compose schema](https://whats.fibe.gg/reference/json-schema/) and [label guide](reference-fibe-labels.md) are the source of truth for accepted fields.
+Compose services communicate over the Compose network using service names. User-facing HTTP routes are declared with `fibe.gg/*` labels. The [Compose schema](https://whats.fibe.gg/reference/json-schema/) and [label reference](reference-fibe-labels.md) define every accepted field.
 
-## Teams, Agents, and Library
+## Agents, Teams, and Library
 
-Teams provide shared ownership for workspace resources. Access follows the resource owner and the current Team membership rules. Agents are assistant configurations associated with workspace activity. Library holds reusable configuration and records, including ENV packs that can be attached to a Spec or Playground.
+- **Agents** (Community & Enterprise): AI coding assistants that run on their own Host runtime and interact through Bridge conversations. Agents run independently of Playgrounds rather than inside a Playground side panel.
+- **Teams** (Enterprise): shared workspaces with role-based membership. Installation administrators create Teams and assign member access.
+- **Library** (Enterprise): reusable workspace resources including Import Templates (and Bazaar publishing), Agent Presets, ENV packs (attachable to Specs or Playgrounds), Artefacts, Mutters, Feedbacks, Conversations, and Memories.
+- **Agent Defaults** (Enterprise): personal Agent configuration overrides layered over installation defaults.
 
-## Audit and access
+## Security, automation, and audit
 
-Audit Logs provide a history of supported actions. Use them for review and accountability. API access is scoped by the credentials and authorization rules configured for the self-hosted installation.
+- **API keys and sessions** (Community & Enterprise): scoped API keys, session management, and optional TOTP two-factor authentication.
+- **Secret Vault and Job ENV** (Enterprise): encrypted owner-bound credentials and Task environment variables.
+- **Webhooks, Notifications, Quotas, and Audit Logs** (Enterprise): outbound event delivery, event notifications, resource quotas, and read-only Audit Logs.
 
 ## Where to start
 
-- To bring up a workload, begin with a Host, a Repository or Compose definition, and a Spec.
-- To keep a service available, use a Playground.
-- To run finite work, use a Task.
-- To share resources, use a Team as their owner.
-- To understand a change, inspect the resource and its Audit Logs.
+- Bring up a workload: start with a Host, a Repository or Compose file, and a Spec.
+- Keep an app reachable over HTTPS: deploy a Playground with `fibe.gg/port`.
+- Run finite or automated work (Enterprise): configure a job-mode Spec and run a Task manually, on a schedule, or from a Repository push/PR trigger.
+- Share resources across collaborators (Enterprise): place resources under a Team.
+- Review configuration history (Enterprise): inspect Audit Logs.
 
 ## Related skills
 
-- [fibe-product-map](fibe-product-map.md) for the resource model.
+- [fibe-product-map](fibe-product-map.md) for the core resource model.
 - [fibe-resource-lifecycles](fibe-resource-lifecycles.md) for lifecycle concepts.
-- [fibe-security-access-and-integrations](fibe-security-access-and-integrations.md) for ownership and access.
+- [fibe-security-access-and-integrations](fibe-security-access-and-integrations.md) for ownership, Vault Secrets, and ENV packs.

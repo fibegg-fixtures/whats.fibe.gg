@@ -1,40 +1,55 @@
 ---
 title: API Keys
-description: Create owner-bound credentials with scoped access for scripts and the released Fibe SDK.
+description: Create owner-scoped bearer credentials with granular permissions for scripts, the CLI, and the Fibe SDK.
 slug: /advanced/api-keys
-sidebar_position: 4
+sidebar_position: 6
+image: /img/og/advanced-api-keys.png
 keywords: [API keys, authentication, scopes, programmatic access, CLI, integration]
 ---
 
-API keys authenticate API requests from scripts and client tools. Treat each key like a password, use a dedicated key for each automation, and give it only the scopes that workflow needs.
+API keys authenticate HTTP requests from scripts, CI jobs, the `fibe` CLI, and the Go SDK. Treat each key like a password, issue a dedicated key per integration, and grant only the scopes that workflow requires.
 
 ## Owner and authority
 
-A key is created in the selected owner context: Personal, or Team on Enterprise. Its scopes do not bypass the API's resource-owner checks, and choosing a different owner in a client cannot widen the key. On Enterprise, Team access is also checked against current membership or the supported service-principal authority (service accounts).
+Every API key belongs to the workspace selected when it is created: Personal on Community and Enterprise, or a Team workspace on Enterprise. A key's scopes never bypass resource-owner checks, and switching workspaces in a client cannot widen the key's access. On Enterprise, Team keys also check active Team membership or service-principal authority.
 
 ## Available scopes
 
-The native scope registry includes these families. The exact operation-to-scope mapping is endpoint-specific; consult the OpenAPI operation and the key form for the current installation.
+The exact scope required by each endpoint is declared in the installation's OpenAPI specification and shown in the key creation form.
+
+### Community and Enterprise scopes
 
 | Area | Scopes |
 | --- | --- |
 | Hosts and workloads | `hosts:read`, `hosts:write`, `hosts:delete`, `hosts:manage`; `playgrounds:read`, `playgrounds:write`, `playgrounds:delete`, `playgrounds:manage`; `launch:write` |
-| Source and definitions | `repositories:read`, `repositories:write`, `repositories:delete`; `specs:read`, `specs:write`, `specs:delete`; `import_templates:read`, `import_templates:write`; `git_credentials:read` |
-| Agents and activity | `agents:read`, `agents:write`, `agents:delete`; `artefacts:read/write/delete`; `mutters:read/write`; `feedbacks:read/write/delete`; `conversations:read/write/delete/manage`; `memories:read/write/delete/manage`; `monitor:read`; `agent_presets:read/write` (Enterprise) |
-| Credentials and integrations | `keys:manage`; `webhooks:read/write/delete`; `secrets:read/write/delete/manage`; `job_env:read/write/delete/manage`; `env_packs:read/write/delete/manage` (webhook, secret, Job ENV and ENV pack scopes are Enterprise) |
+| Source and definitions | `repositories:read`, `repositories:write`, `repositories:delete`; `specs:read`, `specs:write`, `specs:delete`; `import_templates:read`; `git_credentials:read` |
+| Agents and monitoring | `agents:read`, `agents:write`, `agents:delete`; `monitor:read` |
+| Key management | `keys:manage` |
 
-Manage scopes expand to their supported read, write, and delete actions. `*` is reserved for installation administrators. Scope names and permissions can change with the native API contract; use the current OpenAPI and key creation form as the source of truth.
+### Enterprise-only scopes
+
+:::info[Enterprise]
+These scopes are available on Enterprise installations; Community installations reject them when creating a key.
+:::
+
+| Area | Scopes |
+| --- | --- |
+| Templates | `import_templates:write` |
+| Library, conversations, and presets | `artefacts:read`, `artefacts:write`, `artefacts:delete`; `mutters:read`, `mutters:write`; `feedbacks:read`, `feedbacks:write`, `feedbacks:delete`; `conversations:read`, `conversations:write`, `conversations:delete`, `conversations:manage`; `memories:read`, `memories:write`, `memories:delete`, `memories:manage`; `agent_presets:read`, `agent_presets:write` |
+| Credentials and integrations | `webhooks:read`, `webhooks:write`, `webhooks:delete`; `secrets:read`, `secrets:write`, `secrets:delete`, `secrets:manage`; `job_env:read`, `job_env:write`, `job_env:delete`, `job_env:manage`; `env_packs:read`, `env_packs:write`, `env_packs:delete`, `env_packs:manage` |
+
+`:manage` scopes expand to `read`, `write`, and `delete` for their resource family (`hosts:manage` and `playgrounds:manage` on both editions; `secrets:manage`, `job_env:manage`, `env_packs:manage`, `conversations:manage`, and `memories:manage` on Enterprise). The wildcard scope `*` is reserved for installation administrators.
 
 ## Create and manage a key
 
-1. Open **Profile → Advanced Settings → API Keys** and select the intended owner.
-2. Enter a label and choose the minimum scopes needed. Set an expiry when the automation has a defined lifetime.
-3. Create the key and copy the returned secret to a secure secret store. Fibe does not show a regular key's full value again.
-4. Use **Rotate** to replace a key, **Expire** to disable it, or **Delete** to remove it. Rotation invalidates the prior secret. Check connected automation before rotating.
+1. Open **Profile → Advanced Settings → API Keys** and confirm the active workspace (Personal, or Team on Enterprise).
+2. Enter a descriptive label, choose the minimum scopes required, and set an expiry if the integration has a fixed lifetime.
+3. Create the key and store the returned secret in a password manager or secret store. Regular key values are shown only once.
+4. Use **Rotate** to issue a replacement secret (invalidating the previous secret immediately), **Expire** to disable a key without deleting its record, or **Delete** to remove it permanently. Check connected automation before rotating.
 
-New key values are returned once. Some keys can be marked for Agent use; the native implementation stores the Agent-accessible value encrypted and protects reveal with a recent-authentication check. This is a separate capability from a normal key and should be enabled only when an Agent needs it.
+Keys marked for Agent use store an encrypted value that can be attached to an Agent runtime and revealed only after a recent-authentication check. Enable Agent access only on keys intended for Agents.
 
-Personal key admission has a default quota of 20 undeleted keys, including expired keys. Deleting a key frees a slot. On Enterprise, administrators can inspect and override supported owner quotas through [Limits & Quotas](/advanced/limits/).
+On Enterprise, Personal accounts have a default quota of 20 undeleted API keys, including expired keys. Deleting a key frees a slot, and administrators can inspect or adjust owner quotas under [Limits & Quotas](/advanced/limits/). Community installations do not apply API key quotas.
 
 <figure className="screenshot">
   <img src="/img/screens/community/api-key.jpg" alt="Create API Key dialog with label, expiry and per-resource scopes" loading="lazy" />
@@ -43,16 +58,16 @@ Personal key admission has a default quota of 20 undeleted keys, including expir
 
 ## Use a key
 
-Send it in the HTTP authorization header:
+Send the key in the HTTP `Authorization` header:
 
 ```http
 Authorization: Bearer <FIBE_API_KEY>
 ```
 
-For SDK profiles and environment variables, see [SDK authentication](/sdk/authentication/). Do not place keys in URLs, browser JavaScript, logs, or source control.
+For CLI profiles and environment variables, see [SDK authentication](/sdk/authentication/). Never place API keys in URLs, client-side browser code, logs, or source control.
 
 ## Related
 
 - [Security & Sessions](/advanced/security/): recent authentication and session controls.
-- [Secret Vault & Job ENV](/advanced/secrets/) (Enterprise): workload credentials, distinct from API authentication.
-- [API reference](/api/): endpoint contracts and security requirements.
+- [Secret Vault & Job ENV](/advanced/secrets/) (Enterprise): workload credentials, separate from Fibe API authentication.
+- [API reference](/api/): endpoint contracts and authentication requirements.

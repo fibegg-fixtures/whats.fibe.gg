@@ -1,22 +1,74 @@
 ---
 title: Agent Presets
-description: Personal authored starter configurations and independent recipient agents.
+description: Personal reusable starter configurations for Agents, published in Bazaar and managed in Library.
 slug: /concepts/agent-presets
-sidebar_position: 9
+sidebar_position: 12
 image: /img/og/concepts-agent-presets.png
-keywords: [Agent Preset, revision, capture, recipient, setup]
+keywords: [Agent Preset, revision, capture, recipient, setup, Bazaar, Library]
 ---
 
-An Agent Preset is a personal reusable starter configuration in Bazaar and Library. Save a private immutable revision, review it, then publish the selected revision. The web provides capture, history, publish/unpublish, remix and recipient creation.
+:::info[Enterprise]
+Agent Presets live in Library and Bazaar and are Enterprise-only; Community installations do not have them.
+:::
 
-Capture includes authored provider/model settings, prompts/options and explicitly selected file/skill bytes. It excludes provider credentials, keys, Vault references, conversations, checkouts, runtime images, volumes, ENV-pack materialization and prior completion output. Review deliberate prose and assets before publication; structural validation cannot find every secret an author types into prose.
+An **Agent Preset** is a reusable starter configuration for creating new [Agents](/concepts/agents/). Manage personal presets in **Library → Agent Presets** and browse published presets in **Bazaar → Agent Presets**.
 
-Recipients provide required inputs and their own authentication. Secret inputs may bind only to ENV or MCP authentication. Scripts receive explicit `FIBE_PRESET_INPUT_<NAME>` environment values; input values are not interpolated into shell source. Vault selectors must belong to the recipient context and are copied once into separately encrypted bindings.
+Save an immutable private revision, review what it captures, and publish a selected revision when ready. Other users can inspect, remix (fork), or create an independent Agent from a published revision.
 
-A recipient may create an independent Personal or Team Agent after authority, quotas and authentication checks. The copy keeps concrete authored values, including empty strings/maps and false flags, independently of later author/default edits. Recipient resource authority and the installation-configured Agent runtime remain subject to current checks. ENV-pack selections stay separate from the authored preset.
+## What a revision captures
 
-Unpublishing revokes public revision/asset access without removing an independent copy. Republishing starts a new publication epoch with only the explicitly selected revision. Retrying a create request reuses its scoped idempotency result; conflicting reuse fails.
+When a preset revision is saved, Fibe captures only the authored configuration:
 
-Setup reports pending, running, succeeded or failed. A failed or timed-out script remains failed. Retry runs the preserved recipient script under a new fenced attempt. No script means no setup is required. Setup output is not part of the preset capture.
+- Provider and model settings
+- System prompt and runtime options
+- Explicitly selected mounted files and skills
+- Declared recipient inputs and optional setup script
 
-The authoring API is `/api/agent_presets` with read/write scopes. Recipient creation uses `/api/agents` with a preset revision, declared input/authentication bindings and a scoped idempotency key. V1 preset authorship is personal; Team service accounts may create recipient Agents from public sources.
+Capture **excludes** runtime and account state: provider credentials, API keys, Secret Vault references, conversations, repository checkouts, runtime images, container volumes, ENV-pack values, and prior setup output.
+
+:::warning Review prose and attached files before publishing
+Automated checks strip structured credentials, but cannot catch every secret typed directly into prompts, notes, or attached files. Review every file and field before publishing a revision.
+:::
+
+## Recipient inputs and authentication
+
+When someone creates an Agent from a preset, they supply values for its declared inputs and connect their own provider credentials:
+
+- **Secret inputs** can bind only to environment variables or MCP server authentication.
+- **Setup scripts** receive input values through `FIBE_PRESET_INPUT_<NAME>` environment variables rather than interpolating raw input into shell source.
+- **Secret Vault references** must belong to the recipient's active workspace and are copied once into separately encrypted bindings on the new Agent.
+
+## Creating an independent Agent
+
+Creating an Agent from a preset produces an independent Personal or Team Agent after workspace permission, quota, and authentication checks pass.
+
+- The new Agent keeps the preset revision's concrete values (including empty strings, empty maps, and `false` flags) independently of later edits to the preset or account defaults.
+- Workspace permissions and the installation's configured Agent runtime remain governed by current installation checks.
+- Any [ENV packs](/concepts/env-packs/) selected at creation stay separate from the preset itself.
+- Retrying a creation request with the same idempotency key returns the original result; reusing that key with different inputs fails.
+
+## Setup scripts
+
+If a preset includes a setup script, setup reports one of four states: **pending**, **running**, **succeeded**, or **failed**.
+
+- A preset with no script requires no setup step.
+- A failed or timed-out script stays **failed** until retried.
+- Retrying runs the preserved recipient script in a fresh attempt.
+- Setup output is never captured into a preset revision.
+
+## Publishing and unpublishing
+
+- **Unpublishing** revokes public access to the preset revision and its attached assets without affecting Agents already created from it.
+- **Republishing** starts a new publication cycle exposing only the explicitly selected revision.
+
+## API and authorship scope
+
+- Author and manage presets through `/api/agent_presets` (requires preset read/write scopes).
+- Create recipient Agents through `/api/agents` with a preset revision, declared input and authentication bindings, and a scoped idempotency key.
+- Preset authorship is Personal. Team service accounts can create Team Agents from published presets.
+
+## Related
+
+- [Agents](/concepts/agents/): how configured Agents run and authenticate.
+- [Bazaar](/concepts/bazaar/): browse published Templates and Agent Presets.
+- [Library](/concepts/library/): manage personal Agent Presets and saved outputs.

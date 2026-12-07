@@ -1,6 +1,6 @@
 ---
 title: Troubleshooting
-description: Debug mode, common errors, rate limits, the doctor command, schema introspection. What to check when something isn't working.
+description: Debug mode, common errors, rate limits, the doctor command, and schema introspection for the Fibe CLI, Go library, and MCP server.
 slug: /sdk/troubleshooting
 sidebar_position: 9
 sidebar_label: Troubleshooting
@@ -8,7 +8,7 @@ image: /img/og/sdk-troubleshooting.png
 keywords: [fibe debug, fibe doctor, rate limits, circuit breaker, schema introspection, common errors, MCP errors]
 ---
 
-What to do when the CLI, library, or MCP server isn't behaving.
+Diagnostics and common fixes when the CLI, Go library, or MCP server fails or behaves unexpectedly.
 
 ## Step one: `fibe doctor`
 
@@ -16,151 +16,152 @@ What to do when the CLI, library, or MCP server isn't behaving.
 fibe doctor
 ```
 
-The first thing to try, always. It checks:
+Run `fibe doctor` first. It reports:
 
-- Is the Fibe API reachable?
-- Is the active profile or `FIBE_API_KEY` valid?
-- Basic environment sanity (binary version, OS, network).
+- Active profile and credential resolution source (including any ignored `FIBE_*` env vars)
+- Resolved installation domain and CLI version
+- API connectivity, response latency, and authenticated account (`/api/me`)
 
-The output points at the actual problem. **If `fibe doctor` is green, the cause is in the calling code or in the resource being called**, not in the SDK setup.
+If `fibe doctor` succeeds, authentication and network setup are healthy — look next at the specific resource, permissions, or payload being sent.
 
 ## Verbose logging
 
-`--debug` makes the CLI dump every HTTP request, response, retry, and circuit-breaker event:
+Pass `--debug` to log every HTTP request, response, retry, and circuit-breaker event to stderr:
 
 ```sh
-fibe --debug playgrounds create --name "x" --spec 5 --host next
+fibe --debug playgrounds create --name "demo" --spec 5 --host 1
 ```
 
-For the Go library, turn on debug logging:
+In the Go library, enable debug logging on the client:
 
 ```go
 client := fibe.NewClient(
+    fibe.WithDomain("https://fibe.example.net"),
     fibe.WithAPIKey(key),
     fibe.WithDebug(),                          // log HTTP traffic to stderr
-    // or: fibe.WithLogger(slog.New(handler))  // send logs to a custom destination
+    // or: fibe.WithLogger(slog.New(handler))  // route logs to a custom handler
 )
 ```
 
-For the MCP server, use the same global flag: `fibe --debug mcp serve` (in a client config, add `"--debug"` to the `args` array).
+For the MCP server, pass the same global flag: `fibe --debug mcp serve` (or include `"--debug"` in the client config `args` array).
 
 ## Structured errors
 
-`--explain-errors` makes the CLI emit a JSON error description instead of a friendly message:
+Pass `--explain-errors` to emit structured JSON error details instead of a short summary:
 
 ```sh
 fibe --explain-errors playgrounds get does-not-exist
 ```
 
-The structured output includes the error code, HTTP status, request ID, and any validation details: enough for an agent to decide whether to retry or change the payload.
+The output includes the error code, HTTP status, request ID, and validation details so scripts and agents can decide whether to retry or modify the request.
 
 ## Common errors
 
 ### No API key configured
 
-The CLI doesn't stop early when it finds no key: it sends the request without one and the API answers `401 Unauthorized`. `fibe auth status` shows `not authenticated`. Run `fibe login`, or set `FIBE_API_KEY` on a machine with no profile configured.
+When no key is found, the CLI sends the request unauthenticated and the server returns `401 Unauthorized`. `fibe auth status` reports `not authenticated`. Run `fibe auth login --domain https://fibe.example.net`, or set `FIBE_DOMAIN` and `FIBE_API_KEY` in environments without a saved profile.
 
-### "401 Unauthorized" / "403 Forbidden"
+### `401 Unauthorized` or `403 Forbidden`
 
-The credentials are wrong, expired, or scoped too narrowly. Check:
-
-```sh
-fibe auth status     # who am I supposed to be
-fibe doctor          # does the API agree
-```
-
-If the scope is wrong, mint a key with the right scopes in [API keys](/advanced/api-keys/).
-
-### "429 Too Many Requests" / rate limited
-
-The Fibe API enforces per-account rate limits. The Go library auto-respects the retry-after header; the CLI surfaces a clear message. If this happens consistently:
-
-- For automation, slow down or batch (use `fibe_pipeline` instead of many separate calls).
-- For interactive use, wait a minute.
-- If a higher limit is genuinely needed, contact support.
-
-### "circuit breaker open"
-
-The library opens a circuit when the upstream is sustained-failing. It re-attempts periodically. If it stays open more than a few minutes, something is wrong with the API or the network. Run `fibe doctor` again.
-
-### "validation failed: missing required field"
-
-The resource creation or update is missing a required field. Use schema introspection to see what's needed:
+The API key is invalid, revoked, expired, bound to a different installation, or missing a required scope. Check:
 
 ```sh
-fibe schema spec | jq '.properties | keys'
+fibe auth status     # active profile, domain, and credential source
+fibe doctor          # live check against /api/me
 ```
 
-Or `fibe specs create --help` for a CLI-formatted version.
+If a scope is missing, mint a key with the needed scopes on the [API keys page](/advanced/api-keys/).
 
-### "broken pipe" / "connection reset" mid-stream
+### `429 Too Many Requests` (rate limited)
 
-The Playground or Task has stopped emitting data. For `playgrounds logs --follow`, this usually means the service ended. Run `fibe playgrounds status` to confirm.
+The Fibe API enforces configurable rate limits. The Go library honors `Retry-After` automatically, and the CLI reports the wait window. When hitting limits repeatedly:
 
-### Sending a message to an Agent fails (422)
+- Batch or throttle automation (for example, group multi-step agent work inside `fibe_pipeline`).
+- Pause briefly during bursty interactive loops.
+- On a self-hosted installation, an installation administrator can adjust rate limits in **Admin › Settings** (Rate limits).
 
-Message delivery fails with a structured 422 whose error code points to the fix (`--explain-errors` surfaces it):
+### Circuit breaker open
 
-- `AGENT_BUSY`: the Agent is mid-turn. Retry, or send with a queue busy-policy.
-- `NEED_AUTH`: the Agent needs to re-authenticate: `fibe agents authenticate <id>`.
-- `AGENT_RUNTIME_NOT_RUNNING`: start the chat first: `fibe agents start-chat <id>`.
-- `AGENT_RUNTIME_UNREACHABLE` / `AGENT_RUNTIME_ERROR`: check the Host and `fibe agents runtime-status <id>`.
+The Go library's circuit breaker opens after sustained upstream failures and probes periodically to recover. If it remains open for more than a few minutes, check server health and run `fibe doctor`.
 
-### MCP: "Authorization required" but the agent set a header
+### Validation failed: missing required field
 
-Double-check the server was started with `--http host:port` (add `--streamable` for streamable HTTP): plain stdio ignores `Authorization` headers and uses the host's profile.
+Inspect the required fields for the operation in the CLI's built-in schema registry:
+
+```sh
+fibe schema spec create | jq '.["spec.create"].properties | keys'
+```
+
+Or run `fibe specs create --help` for human-readable flag help.
+
+### Broken pipe or connection reset mid-stream
+
+The Playground or Task stopped emitting output (for `playgrounds logs --follow`, the container usually exited). Run `fibe playgrounds status <id-or-name>` to check current state.
+
+### Sending a message to an Agent fails (`422`)
+
+Run with `--explain-errors` to inspect the error code:
+
+- `AGENT_BUSY`: the Agent is mid-turn. Wait and retry, or send with a queuing busy-policy.
+- `NEED_AUTH`: re-authenticate the Agent provider with `fibe agents authenticate <id>`.
+- `AGENT_RUNTIME_NOT_RUNNING`: start the Agent runtime first with `fibe agents start-chat <id>`.
+- `AGENT_RUNTIME_UNREACHABLE` / `AGENT_RUNTIME_ERROR`: check Host connectivity and `fibe agents runtime-status <id>`.
+
+### MCP: "Authorization required" despite sending a header
+
+Verify the server was started with `--http host:port` (plus `--streamable` for Streamable HTTP): stdio mode ignores HTTP headers and uses the local CLI profile. In HTTP mode, send `Authorization: Bearer <key>` or `X-Fibe-API-Key` (note that HTTP mode honors Bearer headers automatically; `--require-auth` / `FIBE_MCP_REQUIRE_AUTH=1` only rejects calls that carry no explicit credential).
 
 ### MCP: tools list is empty
 
-Likely one of:
+Check:
 
-- `FIBE_MCP_TOOLS` is set to a tier with no tools.
-- The MCP server isn't running (check the client's logs).
-- The client's MCP config points at the wrong binary path.
+- `FIBE_MCP_TOOLS` / `--tools` is set to valid tier names.
+- The MCP server process started cleanly (inspect the client's MCP logs / stderr).
+- The client's MCP config points at the right `fibe` executable path.
 
 ## Schema introspection
 
-When the shape of a resource is unknown, ask the API:
+Inspect the installed CLI's built-in resource schema registry locally (no server call required):
 
 ```sh
-fibe schema --list                  # discover resource names and operations
-fibe schema playground              # JSON schema for one resource
-fibe schema playground create       # schema for one operation's payload
-fibe schema spec | yq '.properties.metadata'  # drill down
+fibe schema --list                                      # list resource names and operations
+fibe schema playground                                  # schemas for all playground operations
+fibe schema playground create                           # schema for one operation's payload
+fibe schema spec create | jq '.["spec.create"].required'
 ```
 
-For agents, the same is exposed as `fibe_schema`. Use it liberally before composing a `fibe_resource_mutate` call.
+In MCP clients, `fibe_schema` exposes the same built-in schema registry (filtered by `--edition auto` on Community).
 
-## Looking up a specific tool's error
+## Looking up a specific tool's errors
 
-Every MCP tool's detail page (see the [Tools catalog](/sdk/tools-catalog/)) documents the errors it can return. The `--explain-errors` flag on the CLI does the same.
+Each MCP tool guide in the [Tools catalog](/sdk/tools-catalog/) lists its parameters and common errors; `--explain-errors` surfaces structured server errors from the CLI.
 
-## "Which command should run?"
+## Finding the right command
 
 ```sh
-fibe docs            # print the full CLI help for every command (pipe it into grep or an agent)
-fibe help            # CLI help
-fibe schema --list   # resource families
-fibe doctor          # is auth/setup OK
+fibe docs            # print full CLI help for every command
+fibe help            # top-level CLI help
+fibe schema --list   # local resource and operation catalog
+fibe doctor          # auth and connectivity check
 ```
 
-From an MCP client, the equivalent tools are `fibe_help`, `fibe_schema`, `fibe_doctor`, `fibe_tools_catalog`.
+The matching MCP tools are `fibe_help`, `fibe_schema`, `fibe_doctor`, and `fibe_tools_catalog`.
 
-## When to file a bug
+## Reporting an SDK bug
 
-If `fibe doctor` is green, scopes are right, and `--debug` and a fresh `fibe login` were tried, `--debug` and a fresh `fibe login`, and the same call works through the web UI but fails via the SDK, that's a real bug. Open an issue with:
+If `fibe doctor` passes, scopes are valid, `--debug` and a fresh `fibe auth login` did not resolve the issue, and the same action works in the web UI, open an issue with:
 
 - `fibe version`
 - `fibe doctor` output
-- `--debug` output of the failing call (redact the API key)
-- The expected vs actual behavior
+- `--debug` output from the failing command (with the API key redacted)
+- Expected vs actual behavior
 
-## When stuck
+## Asking an assistant for help
 
-Sometimes the fastest answer is an Agent. Open an AI assistant with access to the [reference library](/reference/intro/), give it the error message, and have it walk the relevant tool docs. The MCP server's tools (especially [`fibe_doctor`](/reference/tools/doctor/), [`fibe_status`](/reference/tools/status/), [`fibe_schema`](/reference/tools/schema/), and [`fibe_help`](/reference/tools/help/)) are designed for exactly this: they let an agent figure out the platform.
+When debugging with an AI assistant connected to the MCP server, [`fibe_doctor`](/reference/tools/doctor/), [`fibe_status`](/reference/tools/status/), [`fibe_schema`](/reference/tools/schema/), and [`fibe_help`](/reference/tools/help/) let it inspect auth, resource state, and payload shapes directly alongside the [reference library](/reference/intro/).
 
 ## Related
 
-- [Authentication](/sdk/authentication/): credential setup.
-- [Tools catalog](/sdk/tools-catalog/): every tool with annotations.
-- [Common problems & fixes (product-side)](/operate/common-problems/): errors that come from a template or a Playground, not the SDK.
+- [Authentication](/sdk/authentication/): profiles, keys, and environment variables.
+- [Tools catalog](/sdk/tools-catalog/): MCP tools and error references.
+- [Common problems & fixes](/operate/common-problems/): template and Playground runtime troubleshooting.

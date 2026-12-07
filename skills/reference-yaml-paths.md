@@ -5,19 +5,18 @@ description: Use as the definitive reference for the dotted-path syntax used by 
 
 # Reference: YAML path syntax for `path` / `paths` bindings
 
-The `path` and `paths` fields on a variable declaration are dotted paths into the compiled YAML document. After inline `$$var__` substitution runs, the compiler edits each path to the typed variable value.
+The `path` and `paths` fields on a variable declaration address YAML nodes in the Compose document. After inline `$$var__` substitution runs, the compiler writes each variable's typed value to its bound path(s).
 
-Pattern (schema-enforced): `^[A-Za-z0-9_./\[\]-]+$`.
+Schema-enforced character pattern: `^[A-Za-z0-9_./\[\]-]+$` (maximum depth: 64 segments). Note that backslashes (`\`) are **not** permitted by the schema.
 
 ## Segment rules
 
-Path is split on `.` with three special cases:
+Paths split on `.` with two key behaviors:
 
-1. **Escaped dot `\.`**: becomes a literal `.` in the segment. Use this when a key actually contains a dot (e.g. label keys like `fibe.gg/subdomain`: see below).
-2. **Bracketed index `[N]`**: normalized to `N`; used as an array index when the parent is an array.
-3. **Longest-prefix-key match**: when navigating a Hash, the editor first tries the longest contiguous run of dotted segments that matches an existing key, then falls back to single-segment descent. This is the reason `fibe.gg/subdomain` works as a single segment despite containing dots.
+1. **Longest existing key match**: when traversing a YAML mapping, the path editor tries the longest contiguous run of dot-separated segments that matches an **existing** key before descending one segment at a time. That is why `services.web.labels.fibe.gg/subdomain` resolves to the `fibe.gg/subdomain` label key when `fibe.gg/subdomain` is already declared in the Compose YAML. Do **not** write `fibe\.gg/subdomain` — backslashes fail JSON Schema validation.
+2. **Bracketed array index `[N]`**: normalized to index `N` when traversing an array. Write it as its own dot-separated segment (`.[0]` or `.0`), not attached to the key name (`command[0]` would address a literal mapping key named `"command[0]"`).
 
-## Practical paths to write
+## Practical path examples
 
 ### Environment scalar
 
@@ -27,22 +26,22 @@ paths:
   - services.web.environment.DEBUG
 ```
 
-### Replica count (deploy block)
+### Replica count (`deploy` block)
 
 ```yaml
 path: services.web.deploy.replicas
 ```
 
-### A `fibe.gg/*` label key (the dot in the key is matched automatically)
+### A `fibe.gg/*` label key
+
+Predeclare a placeholder value under `services.<name>.labels` (such as `fibe.gg/subdomain: demo`) so longest-key matching resolves the dotted label name directly:
 
 ```yaml
 paths:
   - services.web.labels.fibe.gg/port
   - services.web.labels.fibe.gg/subdomain
-  - services.gitea.labels.fibe.gg/subdomain
+  - services.api.labels.fibe.gg/subdomain
 ```
-
-Authors may also write `services.web.labels.fibe\.gg/subdomain` for clarity; both work.
 
 ### A namespace-level field
 
@@ -58,27 +57,27 @@ paths:
   - services.web.command.[2]
 ```
 
-The index must be its own dot-separated segment: `.[0]` (or plain `.0`). An attached form like `command[2]` is treated as a literal key named `command[2]`, not an index. And a numeric segment whose parent turns out to be a map writes a literal key (e.g. `"0"`) instead of indexing: double-check the parent is actually an array.
+Verify the parent node is actually a YAML sequence (array), not a mapping. Targeting `services.web.environment.[0]` when `environment:` is a mapping writes a literal `"0"` key instead of indexing a list.
 
-### A nested `configs` block
+### A top-level `configs` block
 
 ```yaml
 path: configs.app_config.content
 ```
 
-## Typing
+## Automatic value typing
 
-The value being written is detected from its string form:
+Path writes infer YAML types from the resolved string value:
 
-| Input | Type written |
-|---|---|
+| Resolved value pattern | YAML type written |
+| --- | --- |
 | `^[0-9]+$` | integer |
 | `^(?i)(true|false)$` | boolean |
 | anything else | string |
 
-So `default: 3` paths into `deploy.replicas` lands as YAML integer `3`. `default: "true"` paths into a boolean key lands as boolean `true`. A literal string `"3"` is not possible; accept the typing: the runtime does not currently support an explicit "string" hint.
+For example, `default: 3` targeting `deploy.replicas` writes YAML integer `3`, and `default: "true"` writes YAML boolean `true`. There is no type override to force a pure-digit string to remain a quoted string during path writes.
 
-## Multiple paths
+## Sharing one variable across multiple paths
 
 ```yaml
 DB_PASSWORD:
@@ -93,56 +92,47 @@ DB_PASSWORD:
     - services.jobs.environment.FIBE_DB_PASS
 ```
 
-Use this pattern when one generated value must be shared across all services that need it.
+## Single string vs array in `paths`
 
-## Single string vs array
-
-The `paths:` value accepts either a single template path OR an array of paths. The single-string form is identical to declaring `path:` alone, just under the `paths:` key: use the form that reads best:
+`paths` accepts either a single path string or a list of paths; prefer `path:` for a single destination and `paths:` (list form) for multiple destinations:
 
 ```yaml
-paths: services.web.environment.APP_NAME   # single
-paths:                                      # array
+path: services.web.environment.APP_NAME
+
+paths:
   - services.web.environment.APP_NAME
   - services.worker.environment.APP_NAME
 ```
 
-## When the path does not exist
+## Missing nodes and error behavior
 
-By default, `create_missing: true` is used: intermediate hashes are created if missing. The path is still expected to make sense (cannot index a scalar). For a path that touches a non-existent service, the compile fails silently for that path; runtime validation surfaces this only via missing-reference checks.
+- **Missing service root (`services.<name>`)**: rejected during template-variable validation (`invalid_path_service`).
+- **Missing leaf or intermediate mapping under an existing service**: created automatically during compilation (`create_missing: true`), though declaring parent blocks (such as `environment: {}`) and predeclaring dotted label keys (such as `fibe.gg/subdomain: demo`) avoids surprises.
+- **Unwritable path (compile error)**: if compilation cannot traverse or write a bound path (for example, descending through a scalar like `services.web.image.nested`, targeting a non-numeric key on an array, or exceeding 64 segments), compilation **fails with an error**: `Variable '<key>' path '<path>' could not be written: ...`. Path-write failures are never ignored silently.
 
-To be safe, ensure every path's parent already exists in the static portion of the template (declare the env block as an empty object if needed: `environment: {}`).
-
-### Edge behavior to expect
-
-- Path writes happen **after** inline substitution.
-- The compiler ignores write failures per-path (it does not fail the compile when one path cannot be written); this is most visible when the destination parent is a scalar, an out-of-range array index is targeted, or YAML shape has drifted.
-- `path` and `paths` are independent from inline `$$var__`; if both appear for a variable, the path write is the final value at that destination.
-- `paths` accepts either a single string or an array; prefer the explicit array form when the same variable touches multiple destination nodes.
+Valid vs invalid declaration examples:
 
 ```yaml
 x-fibe.gg:
   variables:
-    GOOD_PREFIX_PATH:
-      paths: services.web.labels.fibe.gg/path_rule   # explicit scalar-label destination
-    BAD_INDEX:
-      path: services.web.environment.[0]             # ❌ wrong shape: `environment` is a map — this writes a literal "0" key, not an index
-```
+    SUBDOMAIN:
+      name: "Subdomain"
+      default: "demo"
+      path: services.web.labels.fibe.gg/subdomain   # predeclare fibe.gg/subdomain under web.labels
 
-```yaml
-x-fibe.gg:
-  variables:
-    REPLIES:
+    APP_PREFIX:
+      name: "Path prefix"
+      default: "app"
       paths:
-        - services.web.environment.PATH_PREFIX
-        - services.web.labels.fibe.gg/path_rule
+        - services.web.environment.APP_PREFIX
+        - services.worker.environment.APP_PREFIX
 ```
 
-## Mixing inline + path on the same variable
+Avoid targeting a non-traversable scalar or wrong container type (such as `services.web.image.tag` when `image:` is a string, or `services.web.environment.[0]` when `environment:` is a map).
 
-If the same variable name appears as both `$$var__NAME` inline AND has a `path:`, both happen: inline substitution first, then whole-node write. Be careful: the path will overwrite anything at that node, including the result of inline substitution. Pick one mechanism per variable usage:
+## Mixing inline `$$var__` and `path:`
 
-- Inline when the variable is a fragment of a larger string (URL components, port numbers in colon-separated values, image tags).
-- Path when the whole value at that node is the variable (env scalars, label values, replica counts).
+Inline `$$var__NAME` substitution runs first, then `path:`/`paths:` writes run on the parsed YAML. Never combine both on the **same** YAML node, because the path write replaces the whole node and discards surrounding text. Use inline `$$var__NAME` only for fragments inside a larger string (such as `image: repo/app:$$var__TAG`), and `path:`/`paths:` for whole-node values.
 
 ## Related skills
 

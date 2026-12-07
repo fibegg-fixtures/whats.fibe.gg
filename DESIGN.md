@@ -124,7 +124,7 @@ components:
 
 ## Overview
 
-**Creative North Star: "The Platform Statement"**
+**Creative direction: "The Platform Statement"**
 
 One declarative sentence per screen, set huge, with the product's own artifact beside it as proof. The world was pinned by the owner as Apple-like: simple yet elegant. Full-bleed white and soft-grey bands alternate; each page has at most one black band, for its Agent or device moment, and the home page has one rounded black product tile for the apps. Text sections have no boxes or rules around them; structure is the only ornament, and every artifact part links to its guide line.
 
@@ -176,7 +176,7 @@ Cool neutral greys, near-black ink, one indigo, and two state colors that only a
 
 ## Layout
 
-Bands are full-bleed (`fx-band`, padding clamp 4.5rem to 8.5rem vertical, fluid gutter) holding a centred wrap of 1180px (`fx-wrap`) or 980px (`narrow`). Hero and demo content centre; split bands pair statement and product at 0.9fr/1.1fr and can reverse; the concept index sits beside a sticky headline at 0.85fr/1.6fr (stacked at 996px). Editions are two columns of rows at 58rem. The Compose demo is a three-column stage (file, launch line, Playground) that stacks at 900px. Spacing is fluid `clamp()` rather than a fixed scale. Navbar is 3.25rem tall.
+Bands are full-bleed (`fx-band`, padding clamp 4.5rem to 8.5rem vertical, fluid gutter) holding a centered wrap of 1180px (`fx-wrap`) or 980px (`narrow`). Hero and demo content center; split bands pair statement and product at 0.9fr/1.1fr and can reverse; the concept index sits beside a sticky headline at 0.85fr/1.6fr (stacked at 996px). Editions are two columns of rows at 58rem. The Compose demo is a three-column stage (file, launch line, Playground) that stacks at 900px. Spacing is fluid `clamp()` rather than a fixed scale. Navbar is 3.25rem tall.
 
 ### Named Rules
 **The Band Rhythm Rule.** Alternate white and grey bands; at most one black band per page, for its Agent or device moment (home: Agents); the home page's app tile is the one dark object on a light band.
@@ -198,7 +198,7 @@ Soft and consistent: pills (980px) for actions, status and fields; 18px media fr
 ## Components
 
 ### Buttons and links
-Pill, 400 weight, 1rem. **Primary** indigo fill, white text; on black it inverts to white with black text. **Secondary** indigo outline that fills on hover. **Chevron link** (`MoreLink`, `fx-more`): indigo text plus a small drawn chevron that slides 2px on hover. Colour changes take 0.2s on `--fx-ease` (cubic-bezier(0.22, 1, 0.36, 1)). Focus is a 2px indigo outline at 3px offset.
+Pill, 400 weight, 1rem. **Primary** indigo fill, white text; on black it inverts to white with black text. **Secondary** indigo outline that fills on hover. **Chevron link** (`MoreLink`, `fx-more`): indigo text plus a small drawn chevron that slides 2px on hover. Color changes take 0.2s on `--fx-ease` (cubic-bezier(0.22, 1, 0.36, 1)). Focus is a 2px indigo outline at 3px offset.
 
 ### Compose demo (signature)
 A grey file panel (18px) shows three `fibe.gg` labels in indigo 600; a launch line with an indigo pill draws between it and a white Playground panel that lifts. Status steps pending, in progress (blinking dot), running; the URL appears last. Every part is a link to its guide page. A replay control resets it. Animation is choreographed in one sequence; reduced motion collapses it.
@@ -225,7 +225,7 @@ Thin translucent bar with a 0.82rem link size, an indigo period after the brand,
 - **Do** show real screenshots; never invent logos, numbers or prices.
 
 ### Don't:
-- **Don't** add a second accent colour, gradients, or dark mode.
+- **Don't** add a second accent color, gradients, or dark mode.
 - **Don't** wrap sections in bordered or shadowed cards, or return to edition cards with bullet lists over a grid of icon cards.
 - **Don't** use hard offset shadows or rectangular buttons.
 - **Don't** write "you", "your" or "we" in copy.

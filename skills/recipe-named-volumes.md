@@ -1,11 +1,11 @@
 ---
 name: recipe-named-volumes
-description: Use to declare Compose named volumes for persistent data (databases, uploads, caches), and to replace host bind mounts that don't survive Host filesystem rules.
+description: Use to declare Compose named volumes for persistent data (databases, uploads, caches) and understand how Fibe handles named volumes, persistent Specs, and bind mounts.
 ---
 
 # Recipe: named volumes for persistence
 
-Stateful services (Postgres, MinIO, Redis with AOF, Git service data) need persistent storage. Use Compose **named volumes**. The reviewed Native deployment path rejects authored host bind mounts (`./data:/var/lib/...`); templates must not assume a Host filesystem layout.
+Stateful services (Postgres, MinIO, Redis with persistence, Git data) need durable storage that survives container restarts and recreations. Use Compose **named volumes** so storage is portable across Hosts and integrates with Fibe's persistent-volume Spec option.
 
 ## Pattern
 
@@ -44,38 +44,37 @@ x-fibe.gg:
       path: services.postgres.environment.POSTGRES_PASSWORD
 ```
 
-The `volumes:` top-level block declares the named volumes; the per-service `volumes:` array mounts them.
+Declare each volume under top-level `volumes:` and mount it inside each service's `volumes:` list.
 
-When a Spec persists volumes, Fibe keys each named volume by the Spec, the Host, and the Compose volume key. The same Spec/Host/key reuses that volume across runs, even if a different service mounts it. A different Spec or Host gets a separate volume. Keep the Compose volume key stable when the data must remain attached.
+When a Spec has persistent volumes enabled (`persist_volumes`), Fibe renames every top-level volume to `pv-<spec-id>-<host-id>_<volume-key>`. Because the volume name is tied to the Spec and Host rather than a single Playground, the data outlives Playground teardown and re-attaches automatically on the next Playground of that Spec on the same Host. Keep the Compose volume key stable whenever data must stay attached.
 
-## Named vs bind
+## Volume mount types on Fibe
 
-| Form | Example | Use on Fibe |
+| Form | Example | Behavior on Fibe |
 |---|---|---|
-| Named volume | `postgres_data:/var/lib/postgresql/data` | YES: Fibe manages the volume |
-| Anonymous volume | `/var/lib/postgresql/data` | Not supported by the reviewed Native deployment path; declare a named volume |
-| Host bind | `./data:/var/lib/postgresql/data` | Authored host binds are not supported by the reviewed Native deployment path; use an injected source mount for Repository files |
-| Source mount (Fibe-injected) | (via `working_dir`) | YES: Fibe injects automatically |
+| Named volume | `postgres_data:/var/lib/postgresql/data` | Recommended for stateful data; supports Spec `persist_volumes` |
+| Relative bind mount | `./data:/var/lib/app/data` | Supported; Fibe creates missing relative directories under the Playground path on the Host, so they start empty rather than shipping local workstation files |
+| Absolute host bind | `/srv/data:/var/lib/app/data` | Depends on Host-specific filesystem paths; avoid in portable templates |
+| Anonymous volume | `/var/lib/postgresql/data` | Passed to Compose with an opaque Docker ID; not tracked by Spec `persist_volumes`—prefer a named volume |
+| Source mount (Fibe-managed) | Via `working_dir` or `fibe.gg/source_mount` with `fibe.gg/repo_url` | Recommended for Repository code in development mode |
 
 ## Read-only mounts
 
-Use `:ro` suffix for read-only:
+Append `:ro` when a consumer service should only read files produced by another service:
 
 ```yaml
 services:
   web:
     volumes:
-      - gitea_data:/gitea-data:ro
+      - shared_assets:/srv/assets:ro
 
 volumes:
-  gitea_data:
+  shared_assets:
 ```
 
-Use read-only mounts when one service owns the data and another service only needs to inspect generated files.
+## Sharing a volume across services
 
-## Shared between services
-
-A named volume can be mounted into multiple services for shared storage:
+Multiple services can mount the same named volume:
 
 ```yaml
 services:
@@ -93,54 +92,52 @@ volumes:
   storage:
 ```
 
-This is the standard pattern for app uploads or generated files that more than one role needs to access.
-
-## Volume backups
-
-Fibe does not automatically back up named volumes. If the app's data must survive Host destruction:
-
-- For data that must outlive a Host failure, include the storage service and its recovery procedure in the installation's backup plan.
-- For Postgres on a named volume, the application is responsible for backup. Schedule a `pg_dump` job (`mode-schedule-cron`) that uploads to S3.
-- or consider using something like https://hub.docker.com/r/offen/docker-volume-backup
+Use this for uploads or generated files shared by web and worker roles.
 
 ## Volume options
 
-Use plain named-volume declarations on the reviewed Native build:
+Plain declarations are the most portable:
 
 ```yaml
 volumes:
   pg_data:
 ```
 
-The current deployment validator accepts plain declarations and labels, but rejects authored `driver`, `driver_opts`, `external`, and custom `name` options before deployment. Use the plain declaration above for supported persistent storage.
+When a Spec enables `persist_volumes`, Fibe preserves user-defined volume `labels`, `driver`, `driver_opts`, and `external: true` volume references while setting the managed persistent volume name (`pv-<spec-id>-<host-id>_<key>`). Keep in mind that custom drivers or `external: true` volumes require matching setup on the target Host.
 
-## Replacing host binds: common rewrites
+## Volume backups
+
+Fibe does not automatically back up workload volumes. If application data must survive Host loss:
+
+- Include the Host's Docker volumes or external database/storage services in your backup plan.
+- For Postgres on a named volume, schedule a `pg_dump` backup Task to object storage (Enterprise; see [playbook-cron-scheduled](playbook-cron-scheduled.md)).
+- Or run a backup sidecar such as `offen/docker-volume-backup`.
+
+## Replacing workstation bind mounts
 
 ```yaml
-# BAD (Compose / docker-compose.yml on dev laptop)
+# LOCAL WORKSTATION COMPOSE
 services:
   app:
     volumes:
-      - ./public:/usr/share/nginx/html
+      - ./uploads:/app/uploads
       - ./logs:/var/log/app
 
-# GOOD (Fibe template)
+# PORTABLE FIBE TEMPLATE
 services:
   app:
     volumes:
-      - app_static:/usr/share/nginx/html
+      - app_uploads:/app/uploads
       - app_logs:/var/log/app
 
 volumes:
-  app_static:
+  app_uploads:
   app_logs:
 ```
 
-If the app actually needs source files in `/usr/share/nginx/html`, that's a dynamic service: use `working_dir` and `fibe.gg/repo_url`.
+If a service needs files from a Git Repository (for example HTML in `/usr/share/nginx/html`), use `fibe.gg/repo_url` with `working_dir` or `fibe.gg/source_mount` instead of a local bind mount. For small static config files, use top-level `configs:` (see [recipe-configs-block](recipe-configs-block.md)).
 
-## Variable-driven volume options
-
-The volume itself is usually not parameterized, but a path inside might be:
+## Parameterizing a container mount path
 
 ```yaml
 services:
@@ -160,10 +157,10 @@ x-fibe.gg:
 
 ## Pitfalls
 
-- **Forgetting the top-level `volumes:` block**: Fibe rejects an undeclared named volume before deployment. Declare every named volume used by a service.
-- **Bind mounts assuming repo paths**: `./Dockerfile:/app/Dockerfile` is a local Compose bind and is rejected by the reviewed Native deployment path. Use `working_dir` and `fibe.gg/repo_url` when the service needs Repository files.
-- **Mounting a volume into a path the image already populates**: the volume gets the image's first-write data only; subsequent image updates don't repopulate. For init data, copy from `/opt/init-data` to the volume on first start (entrypoint script pattern).
-- **Mounting a volume into multiple services with read-write**: possible but careful: Postgres specifically refuses to start if its data dir is owned by something else. Use `:ro` on the read-only consumers, leave RW only for the writer.
+- **Forgetting the top-level `volumes:` entry**: every named volume referenced by a service must be declared under top-level `volumes:`.
+- **Expecting relative bind mounts to carry local files**: Fibe creates missing relative directories under the Playground directory on the Host, so `./public:/usr/share/nginx/html` starts empty on a remote Host. Use `configs:`, a Repository source mount, or a pre-built image to ship files.
+- **Mounting a volume over image-seeded data**: Docker copies image contents into a named volume only when the volume is first created; later image updates do not overwrite existing files in the volume.
+- **Concurrent write access to database directories**: never mount a Postgres or MariaDB data volume read-write into two database containers at once. Use `:ro` for read-only consumers.
 
 ## Related skills
 

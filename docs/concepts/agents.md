@@ -2,23 +2,18 @@
 title: Agents
 description: Configured AI assistants (Agents), Build in Public, and the artefacts and activity they leave behind.
 slug: /concepts/agents
-sidebar_position: 1
+sidebar_position: 5
 image: /img/og/concepts-agents.png
 keywords: [Agent, AI assistant, providers, conversations, Build in Public, Schedules, Artefact, Mutter, Feedback]
 ---
 
-A **Agent** is a configured AI assistant. Users can keep one per job and run several conversations in each.
-
-Two ways to use one:
-
-- **Standalone chat:** Fibe starts a chat with its own URL on a chosen Host.
-- **Inside a Playground:** open the Agent in a side panel to read logs, run commands, and edit source.
+An **Agent** is a configured AI assistant that runs on its own Host runtime and serves a protected chat URL in Bridge. Keep separate Agents for different roles and run multiple Conversations in each.
 
 ## Create an Agent
 
-Open Bridge and click **Create Agent**, the row below the Agent list. With no Agents yet, Bridge shows "No agents yet" and the same Create Agent action. A new Agent that still needs credentials shows **Authenticate** in its pane.
+Open **Bridge** and click **Create Agent** below the Agent list (or use the floating Agent button from any screen). With no Agents yet, Bridge shows **No agents yet** alongside the same **Create Agent** action. A new Agent that still needs credentials displays **Authenticate** in its pane.
 
-For a guided first run through Hosts, Specs, Playgrounds and Agents, open **Profile → Advanced Settings → Setup guide** and click **Start setup wizard** (`/wizard`). The wizard runs on its own page; **Exit** returns to the Setup guide, and its last step opens the new Agent in Bridge.
+On Enterprise, a guided setup wizard walks through Hosts, Specs, Playgrounds, and Agents: open **Profile → Advanced Settings → Setup guide** and click **Start setup wizard** (`/wizard`). Clicking **Exit** returns to the Setup guide, and finishing the final step opens the new Agent in Bridge.
 
 <figure className="screenshot">
   <img src="/img/screens/community/configure-agent.jpg" alt="Configure Your AI Agent dialog with Gemini, Antigravity, Claude, Codex and OpenCode providers" loading="lazy" />
@@ -27,94 +22,75 @@ For a guided first run through Hosts, Specs, Playgrounds and Agents, open **Prof
 
 ## Configure an Agent
 
-- **Provider:** choose from the provider options exposed by this installation.
-- **Credentials:** OAuth, a device code, a credential bundle, an API key, or provider credentials configured for that Agent. Provider login availability depends on the selected provider and the installation configuration.
-- **System prompt:** instructions that shape behavior.
-- **Environment values:** variables available to the Agent process.
-- **Model options:** context window, temperature, and provider settings.
-- **Tool servers:** additional MCP servers.
-- **Mounted files:** docs, prompts, fixtures, and scripts added to every working tree.
-- **Post-init script:** setup such as `npm install`, run once when the environment starts.
-- **Agent password:** protects the chat URL. Set a custom passphrase before the chat first starts on a Host. Existing chats keep their original password. Start on another Host or duplicate the Agent to get a new one.
+- **Provider:** choose from the providers enabled on this installation.
+- **Credentials:** OAuth, device flow, API key, or a credential bundle, depending on the selected provider and installation configuration.
+- **System prompt:** instructions that shape the Agent's behavior.
+- **Environment values:** variables exposed to the Agent process.
+- **Model options:** model selection, context window, temperature, and provider-specific settings.
+- **Tool servers:** additional MCP servers available to the Agent.
+- **Mounted files:** docs, prompts, fixtures, and scripts mounted into the Agent's workspace.
+- **Post-init script:** setup commands such as `npm install`, run once when the Agent runtime initializes.
+- **Agent password:** protects the chat URL. Set a custom passphrase before the chat first starts on a Host; existing chats keep their original password. Start on another Host or duplicate the Agent to assign a new passphrase.
 
 ## Credentials and status
 
-A Agent can authenticate in three ways:
+An Agent authenticates with its AI provider through one of the flows enabled for that provider on the installation:
 
-- **OAuth or device flow:** connect through the provider's browser flow.
-- **API key or credential bundle:** store provider credentials on the Agent.
-- **Provider credentials:** authenticate with the provider using the supported flow for that provider and installation.
+- **OAuth or device flow:** sign in through the provider's browser flow.
+- **API key or credential bundle:** store provider credentials directly on the Agent.
 
-If a linked Fibe API key stops working but provider credentials are still stored on the Agent, Fibe falls back to those provider credentials. If neither path works, the Agent needs re-authentication before it can run.
+If a linked Fibe API key stops working while valid provider credentials remain stored on the Agent, Fibe falls back to those provider credentials. If neither path works, the Agent must be re-authenticated before it can run.
 
 Agents move through five authentication statuses:
 
 | Status | Meaning |
 | --- | --- |
 | **pending** | Created but not authenticated yet. |
-| **authenticated** | Ready to run, as long as any expiration time is still in the future. |
+| **authenticated** | Ready to run, as long as any credential expiration time is still in the future. |
 | **expired** | Credential expired; re-authenticate before starting work. |
 | **revoked** | Credentials and linked API key were cleared. |
 | **deleting** | Cleanup is in progress. |
 
-A Agent is usable only when it is **authenticated** and not expired.
+An Agent can start or process messages only when it is **authenticated** and not expired.
 
 ## Settings cascade
 
-Resolution order (most specific to most generic):
+When resolving effective Agent settings, more specific levels override more generic ones:
 
 1. This Agent.
-2. The per-provider account default.
-3. The general account default.
-4. Platform defaults.
+2. Per-provider account or Team default (Enterprise).
+3. General account or Team default (Enterprise).
+4. Installation defaults.
 5. Built-in defaults.
 
-Map settings, including custom environment values and tool toggles, merge across levels. Account-level provider defaults apply to every matching Agent.
+Map settings, including custom environment values and tool toggles, merge across levels. On Enterprise, account-level and Team-level [Agent Defaults](/advanced/agent-defaults/) apply to every matching Agent in that workspace; Community installations resolve directly from the Agent to installation and built-in defaults.
 
-## Standalone chat
+## Running an Agent chat
 
-Pick an authenticated Agent and a Host. Fibe starts a chat with a protected URL. From there, users can:
+Pick an authenticated Agent and a reachable [Host](/concepts/hosts/) configured for Agent workloads. Fibe starts the Agent container and serves its chat at a protected URL in Bridge.
 
-- Stop it (preserves history; restart later).
-- Clean it up to also delete its working data.
+Agent chats do not expire on their own. They stay running until stopped or cleaned up, and are independent of any [Playground](/concepts/playgrounds/) — Agents can inspect and manage Playgrounds, Repositories, and Specs through their configured tools (such as the Fibe MCP server).
 
-Standalone chats do not expire. They run and recover automatically until stopped or cleaned up. They have no Playground.
-
-Agent runtime operations contact the selected Host and require it to be reachable and configured for Agent workloads. If a runtime action fails, inspect the Host and Agent runtime status before retrying.
-
-Other failures return stable codes. A busy Agent can queue the message. Invalid provider credentials require authentication. Stopped or unreachable chats report their state.
+If a runtime operation fails, inspect the Host status and Agent runtime status before retrying. Runtime errors return stable status codes: a busy Agent can queue messages, invalid credentials prompt re-authentication, and stopped or unreachable chats report their current state.
 
 ### Stop or clean up
 
-A running Agent keeps chat state and caches in a Host workspace.
+A running Agent keeps chat state and caches in a Host workspace:
 
-- **Stop:** turn off the runtime and keep its workspace. Restarting resumes it.
-- **Clean up / purge:** remove the runtime and permanently delete its workspace. Use this to reclaim space or start fresh.
+- **Stop:** shut down the runtime while keeping its workspace. Restarting resumes it.
+- **Clean up / Purge Volumes:** stop the runtime and permanently delete its container workspace and local message history. Use this to reclaim disk space or start fresh.
 
-Agent settings, mounted files, credentials, and Build-in-Public options survive both actions. Cleanup removes only the Host workspace.
+Agent configuration, mounted files, credentials, and Build-in-Public settings survive both actions; cleanup deletes only the Host workspace data.
 
-### Its name and URL
+### Name and URL
 
-Each chat gets a stable subdomain such as `gandalf.<your-host-domain>`, covered by the Host's wildcard HTTPS certificate. A Agent has at most one live chat. Restarting it on the same Host reuses the address; starting it elsewhere assigns another stable address.
-
-## Inside a Playground
-
-Open an Agent in the side panel with access to the run's logs, terminal, source, and environment. It can:
-
-- Debug failing services.
-- Edit source.
-- Run terminal commands.
-- Generate artefacts (reports, diffs, mockups) (Enterprise).
-- Commit changes via in-browser git.
-- Stay open while work continues in other panes.
-
-Switch Agents inside a Playground anytime.
+Each chat gets a stable subdomain such as `gandalf.<host-domain>`, covered by the Host's wildcard HTTPS certificate. An Agent has at most one live chat at a time. Restarting it on the same Host reuses the same address; starting it on a different Host assigns a new stable address.
 
 ## Conversations
 
-Every chat is a **Conversation**: messages, replies, related activity stored together. A Agent holds many Conversations in parallel. Resume any later.
+Every chat thread is a **Conversation** storing its messages, replies, and related activity together. An Agent can hold many Conversations in parallel, and any Conversation can be resumed later.
 
-The **Inbox** collects activity outside a conversation, including notifications, scheduled prompts, and broadcasts (notifications and scheduled prompts are Enterprise).
+The **Inbox** collects activity outside a specific conversation, including broadcasts and, on Enterprise, notifications and scheduled prompts.
 
 <span id="scheduled-prompts" />
 
@@ -124,23 +100,23 @@ The **Inbox** collects activity outside a conversation, including notifications,
 Agent schedules are Enterprise-only; Community installations do not have them.
 :::
 
-Open **Agent settings → Schedules** to send a prompt to a Conversation at a recurring time. Examples include
+Open **Agent settings → Schedules** to send a recurring prompt to a Conversation. Common uses include:
 
-- Morning summary of new commits.
-- Hourly deploy-log check.
-- Weekly roadmap draft from open issues.
+- A morning summary of recent commits.
+- An hourly check on deployment logs.
+- A weekly summary of open issues or tasks.
 
-For each schedule, choose
+For each schedule, configure:
 
-- A **cron schedule** (5-field POSIX).
-- A **prompt body**.
-- An optional **target Conversation**. The Inbox cannot be selected explicitly; leave the target empty to use it.
+- **Schedule:** a 5-field POSIX cron expression (such as `0 9 * * 1-5`), a macro like `@daily`, or a plain-language schedule (such as `every day at 9am`, `every 5 minutes`, or `every weekday at 17:30`).
+- **Prompt body:** the message sent on each run.
+- **Target Conversation (optional):** leave blank to deliver to the Inbox (the Inbox cannot be selected explicitly by ID).
 
-The minimum interval is five minutes. Pause or resume a schedule in Agent settings. If its target is deleted, scheduled runs fail until the schedule is paused or another Conversation is chosen another Conversation.
+The minimum interval between runs is five minutes. Pause or resume a schedule from Agent settings. If its target Conversation is deleted, scheduled runs fail until the schedule is paused or another Conversation is chosen.
 
-Delivery requires the Agent runtime to be reachable on its configured Host. Inspect the schedule status and Agent runtime diagnostics if delivery fails.
+Delivery requires the Agent runtime to be reachable on its Host. Inspect the schedule status and Agent runtime diagnostics if a scheduled prompt does not arrive.
 
-Schedules count toward the `agent_pokes` owner quota (default 20). The current quota may be configured by the installation administrator.
+Schedules count toward the `agent_pokes` owner quota (default 20 across the owner's Agents, configurable by the installation administrator).
 
 ## Notifications on activity
 
@@ -148,23 +124,23 @@ Schedules count toward the `agent_pokes` owner quota (default 20). The current q
 Activity notifications are Enterprise-only; Community installations do not have them.
 :::
 
-When an Agent sends a message:
+When an Agent sends a message, Fibe surfaces:
 
 - An immediate in-app notification.
-- An entry in the floating action button.
-- A browser push notification, if enabled.
+- An unread entry in the floating action button's Inbox drawer.
+- A browser push notification, when enabled in Profile settings.
 
-Audit-log entries don't notify. See [Audit log](/advanced/audit-log/).
+Audit log events do not send notifications. See [Audit Logs](/advanced/audit-log/).
 
 ## Agent example
 
 ```yaml
 name: Refactorer
-provider: Claude Code
+provider: claude-code
 system_prompt: |
   Careful refactoring assistant. Prefer the smallest possible diff. Run
   the relevant tests before claiming a change is done. Quote the test
-  output back to me.
+  output back.
 mounted_files:
   - ARCHITECTURE.md
   - STYLE_GUIDE.md
@@ -173,7 +149,7 @@ custom_env:
   NODE_ENV: test
 ```
 
-In a Playground, this Agent starts with the files, environment values, and installed dependencies.
+When started on a Host, this Agent runs with these mounted files, environment values, and installed dependencies.
 
 ## Build in Public
 
@@ -181,166 +157,146 @@ In a Playground, this Agent starts with the files, environment values, and insta
 Build in Public is Enterprise-only; Community installations do not have it.
 :::
 
-Opt selected Agents into the public profile. Visitors browse what a user is working on without a Fibe account.
+Opt selected Agents into a public profile so visitors can browse project progress without a Fibe account.
 
 ### Per-Agent toggle
 
-The opt-in is per Agent: flip the toggle in an Agent's settings and that Agent appears on the user's public profile (which itself must be switched on in account settings). Other Agents stay private.
+Opt-in is per Agent: enable Build in Public in an Agent's settings and switch on the public profile in account settings. Other Agents stay private.
 
-Examples:
-
-- Public main side project, private client work.
-- Experimental Agent kept private until it is ready.
-- Public-facing demo Agent alongside private day-to-day Agents.
+For example, keep a public side-project or demo Agent visible while keeping client work and experimental Agents private.
 
 ### Feature a Playground
 
-With the toggle on, choose a Playground to feature, such as a live demo.
+With Build in Public enabled, optionally feature a live Playground (such as a public demo) on the Agent's public page:
 
-Rules:
-
-- Only Playgrounds the user can access are eligible.
+- Only Playgrounds accessible to the account can be featured.
 - Turning Build in Public off clears the featured Playground.
-- Featuring does **not** auto-publish the Playground. Public visibility of the Playground is separate.
+- Featuring a Playground does **not** make it public on its own; Playground visibility is controlled separately.
 
 ### What visitors see
 
-The public profile lists a user's build-in-public Agents. Visitors browse them. They can't sign in as the user or modify anything. Account-level settings and other Agents stay private.
+The public profile lists opted-in Build-in-Public Agents in read-only mode. Visitors cannot sign in, send messages, or modify anything, and account settings and non-opted-in Agents stay private.
 
-Each public Agent page shows:
+Each public Agent page displays:
 
 - Name and short description.
 - Featured Playground (if set) with its public URL.
-- A timeline with artefact names, Mutter activity without note text, feedback, featured Playground rollouts, and the user's recent prompts to the Agent.
+- A timeline containing artefact names, Mutter activity (without note text), feedback, featured Playground rollouts, and recent user prompts to the Agent.
 
-:::warning Opting in publishes the Agent's whole activity trail
-A Build-in-Public page includes the user's recent messages to the Agent. Keep any Agent with private conversations out of Build in Public.
+:::warning Opting in publishes the Agent's activity trail
+A Build-in-Public page includes recent messages sent to the Agent. Keep any Agent with private conversations out of Build in Public.
 :::
 
 ### Typical setup
 
-1. Create an Agent dedicated to the project's public work.
-2. Run a dev Playground with a public URL.
+1. Create an Agent dedicated to public project work.
+2. Run a Playground with a public URL.
 3. Feature the Playground on the Agent.
-4. Capture milestones as artefacts and Mutters for the public timeline.
+4. Record milestones as artefacts and Mutters for the timeline.
 5. Share the public profile URL.
 
-## Artefacts, mutters, feedback
+## Artefacts, Mutters, and feedback
 
 :::info[Enterprise]
-Artefacts, Mutters and feedback are Enterprise-only; Community installations do not have them.
+Artefacts, Mutters, feedback, and activity timelines are Enterprise-only; Community installations do not have them.
 :::
 
-The trail that work leaves behind.
+These records capture the durable trail produced while working with Agents and Playgrounds, all searchable in [Library](/concepts/library/).
 
 ### Artefact
 
-An output worth keeping, such as a report, screenshot, mockup, CSV, configuration, or preview. It attaches to the Playground or Agent that produced it.
+An output worth keeping — such as a report, screenshot, mockup, CSV, configuration snippet, or interactive preview — attached to the Playground or Agent that produced it.
 
-Use when:
+Use artefacts when:
 
-- A Agent generates a useful file.
+- An Agent generates a reusable file or document.
 - A Playground produces a build output (logs, report, diagram).
-- A moment needs marking.
+- A milestone snapshot needs to be preserved.
 
-All artefacts from a Build-in-Public Agent appear on its public timeline. There is no per-artefact visibility setting.
+All artefacts from a Build-in-Public Agent appear on its public timeline; there is no per-artefact visibility toggle.
 
 ### Mutter
 
-A short note about progress, evidence, or a problem, with optional screenshots.
+A short progress note about what happened, what evidence was observed, or what broke, with optional screenshots.
 
-Mutters describe **what happened**, not how. Good:
+Good Mutters summarize outcomes concisely:
 
 - "Migration on a fresh DB ran in 12s."
 - "Healthcheck flapping. `start_period` is probably too short."
-- "Pushed v2 of the auth flow. Preview at &lt;url&gt;."
+- "Pushed the updated auth flow. Preview at &lt;url&gt;."
 
-Bad:
-
-- "ERROR: connection refused." Paste the log into an artefact instead.
-- "Refactored to use new ORM." This does not say what changed, why, or what remains.
+Avoid dumping raw logs into a Mutter (save logs as an artefact instead) or writing vague notes that omit what changed or what remains.
 
 ### Feedback
 
-Rate or review an Agent's output. Feeds back into how users judge an assistant for a given task.
-
-Use when:
-
-- A response was particularly useful or particularly off.
-- It helps to remember which Agent was good at which task.
-- Providers or system prompts are under evaluation.
+Ratings and comments on an Agent's output, useful when evaluating providers, prompts, or which Agent handles a particular kind of work best.
 
 ### Activity timelines
 
-:::info[Enterprise]
-Activity timelines are Enterprise-only; Community installations do not have them.
-:::
-
-Artefacts, Mutters, feedback, messages, failed Tasks, and rollouts appear chronologically in Playground and Agent timelines.
-
-With Build in Public on, that Agent's timeline appears on the user's public profile.
+Artefacts, Mutters, feedback, messages, failed Tasks, and rollouts appear chronologically in Playground and Agent timelines. When Build in Public is enabled, the Agent's timeline also appears on the public profile.
 
 ## FAQ
 
 <details>
-<summary>How many Agents can a user have?</summary>
+<summary>How many Agents can an owner have?</summary>
 
-Agent creation is subject to the installation quota policy where that admission check is enabled. Inspect the current owner quota before creating large batches; see [Limits & Quotas](/advanced/limits/).
+On Enterprise, Agent creation is governed by the installation's quota policy (default 10 Agents per owner, configurable by the administrator); see [Limits & Quotas](/advanced/limits/). Community installations have no owner resource quotas.
 </details>
 
 <details>
-<summary>Two Agents share a Conversation?</summary>
+<summary>Can two Agents share a Conversation?</summary>
 
-No. Each Conversation belongs to one Agent. Switch Agents (new Conversation) or copy context across.
+No. Each Conversation belongs to one Agent. Start a new Conversation with another Agent or copy context across.
 </details>
 
 <details>
-<summary>Does an Agent see a user's code?</summary>
+<summary>What code and files can an Agent see?</summary>
 
-In a Playground, it sees mounted files. In standalone chat, it sees prompts and files mounted on that Agent. Files do not leak across Agents.
+An Agent sees its configured prompts, mounted files, and whatever Repositories, Playgrounds, or files it accesses through its enabled tools (such as the Fibe MCP server or Git credentials). Mounted files do not leak across Agents.
 </details>
 
 <details>
-<summary>How many schedules can a user create? (Enterprise)</summary>
+<summary>How many schedules can an owner create? (Enterprise)</summary>
 
-The default limit is 20 schedules across the owner’s Agents. The installation administrator can change it.
+The default limit is 20 schedules across an owner's Agents. The installation administrator can adjust this quota.
 </details>
 
 <details>
 <summary>Can visitors chat with a public Agent? (Enterprise)</summary>
 
-No. Visitors can only read the profile and timeline. They cannot send messages or change anything.
+No. Visitors have read-only access to the public profile and timeline; they cannot send messages or change anything.
 </details>
 
 <details>
-<summary>Turning Build in Public off? (Enterprise)</summary>
+<summary>What happens when Build in Public is turned off? (Enterprise)</summary>
 
-The Agent disappears from the public profile. Old URLs return 404. Re-enable to restore.
+The Agent disappears from the public profile and its public URLs return 404. Re-enabling Build in Public restores access.
 </details>
 
 <details>
-<summary>Profile public without opt-in Agents? (Enterprise)</summary>
+<summary>What if the public profile is on without any opted-in Agents? (Enterprise)</summary>
 
-A profile page is private by default. Turn the public profile on in account settings; visitors then see the user's Build-in-Public Agents there. Both switches matter: the account-level profile *and* the per-Agent opt-in.
+Profiles are private by default. Turning on the public profile in account settings makes the profile page reachable, and only Agents with their per-Agent Build-in-Public toggle enabled appear there. Both switches must be on for an Agent to be publicly visible.
 </details>
 
 <details>
-<summary>Artefacts stored forever? (Enterprise)</summary>
+<summary>Are artefacts stored forever? (Enterprise)</summary>
 
-Agent artefacts are immutable. They remain in the user's account after the Playground or Agent is deleted. Artefacts created manually in the library can be edited or deleted.
+Agent-created artefacts are read-only and remain in Library even if the Playground or Agent is deleted. Artefacts created manually in Library can be edited or deleted.
 
-This matters for Build in Public: the only way to take an Agent's artefacts off the public timeline is to turn that Agent's opt-in off.
+For Build in Public, turning off the Agent's Build-in-Public toggle is the only way to remove its artefacts from the public timeline.
 </details>
 
 <details>
-<summary>Artefact vs file in a Repository? (Enterprise)</summary>
+<summary>What is the difference between an artefact and a Repository file? (Enterprise)</summary>
 
-A **Repository file** is source code in Git. An **artefact** is an output or snapshot.
+A **Repository file** is source code versioned in Git. An **artefact** is a saved output, report, or snapshot stored in Library.
 </details>
 
 ## Related
 
-- [Playgrounds](/concepts/playgrounds/): where Agents attach.
-- [Run the MCP server](/sdk/mcp-server/): how Agents and external agents call Fibe.
-- [Advanced → Agent Defaults](/advanced/agent-defaults/): account defaults for new Agents.
+- [Playgrounds](/concepts/playgrounds/): long-running Docker Compose environments managed alongside Agents.
+- [Agent Presets](/concepts/agent-presets/) (Enterprise): reusable starter configurations for new Agents.
+- [Run the MCP server](/sdk/mcp-server/): how Agents and external tools call Fibe.
+- [Advanced → Agent Defaults](/advanced/agent-defaults/) (Enterprise): account and Team defaults for Agents.
 - Reference: [`fibe-agents-and-automation`](/reference/fibe-agents-and-automation/).

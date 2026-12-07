@@ -1,13 +1,13 @@
 ---
 name: playbook-wikijs
-description: Use to convert a typical Wiki.js docker-compose.yml (Node app + Postgres) into a Fibe template - end-to-end before/after with all labels, variables, and metadata explained.
+description: Use to convert a Wiki.js docker-compose.yml (Node app + Postgres) into a Fibe template, with labels, variables, healthchecks, and metadata explained end to end.
 ---
 
 # Playbook: Wiki.js
 
-[Wiki.js](https://js.wiki/) is a Node-based wiki platform. The official docker-compose has two services: `db` (Postgres) and `wiki` (Wiki.js). Convert to Fibe end-to-end.
+[Wiki.js](https://js.wiki/) is a Node-based wiki platform. Its standard Compose file has two services: `db` (Postgres) and `wiki` (Wiki.js). This playbook walks through converting it into a Fibe template.
 
-## Input (typical Wiki.js docker-compose.yml)
+## Input (typical Wiki.js `docker-compose.yml`)
 
 ```yaml
 version: "3"
@@ -45,14 +45,13 @@ volumes:
 
 ## Conversion steps
 
-1. **`wiki` is the user-facing service**: public HTTP. Replace `ports: ["8080:3000"]` with `fibe.gg/port: 3000` + `fibe.gg/visibility: external` (container port, not host).
-2. **`db` is internal-only**: remove `ports:` if any; talk via service-name DNS (`db:5432`).
-3. **Hardcoded `wikijsrocks` password is unsafe**: convert to a `random: true` variable.
-4. **`DB_NAME=wiki` and other constants**: keep hardcoded.
-5. **Add `x-fibe.gg.metadata`**: description, category.
-6. **Add `x-fibe.gg.variables`**: subdomain, replicas (optional), DB password.
-7. **No `build:`**: both images are pre-built, so this is a fully **static** template.
-8. **No `fibe.gg/repo_url`** anywhere: no source backing.
+1. **Expose `wiki` through Traefik**: replace `ports: ["8080:3000"]` with `fibe.gg/port: 3000` and `fibe.gg/visibility: external` (using the container port, not the host port).
+2. **Keep `db` internal**: omit `ports:` and `fibe.gg/port`; `wiki` reaches Postgres over Compose DNS at `db:5432`.
+3. **Replace the hardcoded `wikijsrocks` password**: use a `random: true` variable bound to both `db` and `wiki`.
+4. **Keep fixed constants hardcoded**: values like `DB_TYPE: postgres` and `DB_NAME: wiki` do not need variables.
+5. **Add `x-fibe.gg.metadata`**: set `description` and `category`.
+6. **Add `x-fibe.gg.variables`**: expose `SUBDOMAIN` and generate `DB_PASSWORD`.
+7. **Keep both services static**: neither service uses `build:` or `fibe.gg/repo_url`.
 
 ## Output (Fibe template)
 
@@ -123,19 +122,19 @@ x-fibe.gg:
 
 | Before | After | Why |
 |---|---|---|
-| `ports: ["8080:3000"]` on `wiki` | `fibe.gg/port: 3000` + `fibe.gg/visibility: external` | Fibe routes via Traefik on subdomain, not host port |
-| `POSTGRES_PASSWORD: wikijsrocks` | `POSTGRES_PASSWORD: placeholder` + `path` binding | Generated secret stored with the Spec |
-| `DB_PASS: wikijsrocks` | `DB_PASS: placeholder` + `path` binding | Same random as DB password |
-| `depends_on: - db` (short form) | `depends_on: db: { condition: service_healthy }` + `healthcheck:` on db | App waits until DB accepts connections |
-| `volumes: - db-data:...` (hyphen) | `db_data` (underscore) | YAML safety; both work but `_` is conventional |
-| No metadata | `x-fibe.gg.metadata.{description,category}` | Library template or Spec form |
-| No subdomain | `fibe.gg/subdomain: wiki` + `SUBDOMAIN.path` | Launcher chooses while local Compose keeps a concrete label |
+| `ports: ["8080:3000"]` on `wiki` | `fibe.gg/port: 3000` + `fibe.gg/visibility: external` | Routes HTTPS through Traefik on a subdomain instead of binding a host port |
+| `POSTGRES_PASSWORD: wikijsrocks` | `POSTGRES_PASSWORD: placeholder` + `paths:` binding | Generates a unique password and stores it encrypted with the Spec |
+| `DB_PASS: wikijsrocks` | `DB_PASS: placeholder` + `paths:` binding | Shares the same generated password with `wiki` |
+| `depends_on: - db` | `depends_on: { db: { condition: service_healthy } }` + `healthcheck:` | Waits until Postgres accepts connections before starting `wiki` |
+| `volumes: - db-data:...` | `db_data` | Underscore naming is conventional and avoids identifier friction |
+| No metadata | `x-fibe.gg.metadata.{description,category}` | Populates Spec forms and template catalog entries |
+| No subdomain | `fibe.gg/subdomain: wiki` + `SUBDOMAIN.path` | Lets the launcher pick a subdomain while keeping a valid default |
 
 ## Optional additions
 
-### Add zero-downtime for the `wiki` service
+### Enable zero-downtime for `wiki`
 
-Wiki.js can run with multiple replicas. To opt in:
+Wiki.js supports multiple replicas. Opt in to zero-downtime rollouts using its `/healthz` endpoint:
 
 ```yaml
 services:
@@ -154,8 +153,6 @@ services:
       fibe.gg/healthcheck_start_period: 60s
 ```
 
-(Wiki.js exposes `/healthz` on the same port.)
-
 ### Variable-driven image tag
 
 ```yaml
@@ -171,9 +168,7 @@ x-fibe.gg:
       validation: "/^[A-Za-z0-9_.-]+$/"
 ```
 
-### Object storage for uploads (production)
-
-Wiki.js supports S3-compatible storage for assets. Add envs:
+### S3-compatible object storage for uploads
 
 ```yaml
 services:
@@ -206,9 +201,11 @@ x-fibe.gg:
       path: services.wiki.environment.S3_BUCKET
 ```
 
-## Validate
+## Validate and launch
 
-```
+Check the template against Fibe's Compose validator before launching:
+
+```text
 fibe_schema(
   resource: "compose",
   operation: "validate",
@@ -218,7 +215,7 @@ fibe_schema(
 )
 ```
 
-Schema passes. Runtime validation accepts. Launch via `fibe_launch`.
+Once validation succeeds with no errors, deploy the Spec with `fibe_launch`.
 
 ## Related skills
 

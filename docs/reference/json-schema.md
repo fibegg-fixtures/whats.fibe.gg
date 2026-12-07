@@ -1,28 +1,28 @@
 ---
-title: Native Fibe Compose JSON Schema
-description: The versioned JSON Schema used to describe Native Fibe Compose Specs, labels, and variables.
+title: Fibe Compose JSON Schema
+description: Versioned JSON Schema for editor autocomplete and CI validation of Fibe Compose Specs, fibe.gg labels, and x-fibe.gg variables.
 slug: /reference/json-schema
 sidebar_label: JSON Schema
 sidebar_position: 99
 image: /img/og/reference-json-schema.png
-keywords: [Fibe, Native, JSON Schema, Compose, validation, autocomplete]
+keywords: [Fibe, JSON Schema, Compose, validation, autocomplete]
 tags: [reference, schema, compose]
 format: md
 ---
 
-The Native Compose schema describes the Compose shape and Fibe-specific configuration accepted for Specs, including `fibe.gg/*` labels, the `x-fibe.gg` block, and variables. Use it for editor assistance and early validation. Runtime checks can still depend on a Host, Repository, or other resource.
+The Fibe Compose JSON Schema defines the Compose document structure, `fibe.gg/*` service labels, `x-fibe.gg` settings block, and variable declarations accepted by Fibe Specs. Use it for editor autocompletion and early syntax validation before uploading or launching a Spec.
 
 ## Download the schema
 
 - [Versioned Fibe Compose schema](https://whats.fibe.gg/schemas/fibe-compose.v1.schema.json)
 - [Schema alias](https://whats.fibe.gg/schema.json)
-- [Native OpenAPI contract](https://whats.fibe.gg/native/openapi.json)
+- [OpenAPI specification](https://whats.fibe.gg/native/openapi.json)
 
-The published schema is copied from the pinned Native API source. Refer to the versioned file when a project needs a stable schema URL.
+Use the versioned URL (`fibe-compose.v1.schema.json`) in projects that need a stable schema path.
 
-## Use it in an editor
+## Use in an editor
 
-For VS Code with the YAML extension, map the schema to Compose files in `.vscode/settings.json`:
+In VS Code with the YAML extension, associate the schema with Compose filenames in `.vscode/settings.json`:
 
 ```json
 {
@@ -37,7 +37,7 @@ For VS Code with the YAML extension, map the schema to Compose files in `.vscode
 }
 ```
 
-For an individual file, add the YAML language-server directive:
+Or attach it to an individual Compose file with a language-server comment at the top:
 
 ```yaml
 # yaml-language-server: $schema=https://whats.fibe.gg/schemas/fibe-compose.v1.schema.json
@@ -51,7 +51,7 @@ services:
 
 ## Validate in CI
 
-Use any JSON Schema validator that supports the schema dialect declared by the file. For example, with `check-jsonschema`:
+Run any JSON Schema validator supporting the schema dialect—for example, `check-jsonschema`:
 
 ```sh
 pipx run check-jsonschema \
@@ -59,16 +59,13 @@ pipx run check-jsonschema \
   compose.yaml
 ```
 
-Schema validation catches malformed Compose shape and invalid Fibe-specific values. It does not establish that a Repository is accessible, a Host is ready, or a runtime operation will succeed. Use the Native interface or API validation operation for those checks.
-
 ## Supported label set
 
-The versioned schema defines the supported `fibe.gg/` labels and their accepted
-values. [Label meanings, defaults and examples](/reference/reference-fibe-labels/)
+The schema defines the supported `fibe.gg/` labels and their accepted types and values. For full label semantics, defaults, and examples, see [`reference-fibe-labels`](/reference/reference-fibe-labels/).
 
 ## Variables
 
-Variables are declared under `x-fibe.gg.variables` and can provide values to Compose paths:
+Declare user-configurable variables under `x-fibe.gg.variables` and bind them to Compose YAML paths:
 
 ```yaml
 services:
@@ -86,8 +83,8 @@ x-fibe.gg:
       path: services.web.labels.fibe.gg/subdomain
 ```
 
-See [template variables](/reference/reference-template-variables) for declarations, interpolation, defaults, and path bindings.
+See [`reference-template-variables`](/reference/reference-template-variables/) for variable types, interpolation rules, defaults, and path bindings.
 
-## Schema limits
+## What schema validation does not check
 
-The schema validates document shape and declared constraints. It cannot prove that a Host or Repository identifier is available to the current owner, that source access works, or that a generated runtime plan will start successfully. Consult the [validation pipeline](/reference/reference-validation-pipeline) for the stages after schema validation.
+JSON Schema validates document syntax and declared field constraints locally. Checks that depend on live workspace state—such as Host readiness, Repository access, `job_mode` rules, or container startup—run during Fibe's server-side Compose validation (`POST /api/compose_validations` or the Spec editor). See [`reference-validation-pipeline`](/reference/reference-validation-pipeline/) for the full validation stages.

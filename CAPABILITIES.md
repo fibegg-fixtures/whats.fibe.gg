@@ -1,32 +1,30 @@
-# Native FIBE public skill capabilities
+# Fibe public skill capabilities
 
-This repository helps people understand and author workloads for a self-hosted
-FIBE installation. It describes the API and React commits in
-[content-sources.json](content-sources.json); loading a guide does not grant
-credentials or establish that a remote workflow has passed qualification.
+This repository documents how to operate and author workloads for a self-hosted
+Fibe installation, covering the API, React UI and SDK snapshots pinned in
+[content-sources.json](content-sources.json).
 
 | Outcome | Canonical guides |
 | --- | --- |
-| Choose Hosts, Repositories, Specs, Playgrounds, Tasks, Agents and Library resources | [Product map](skills/fibe-product-map.md), [glossary](skills/glossary.md) |
-| Understand personal and Team ownership, permissions, quotas and integrations | [Security and access](skills/fibe-security-access-and-integrations.md) |
+| Choose Hosts, Repositories, Specs, Playgrounds, Tasks (Enterprise), Agents and Library (Enterprise) resources | [Product map](skills/fibe-product-map.md), [glossary](skills/glossary.md) |
+| Understand Personal and Team (Enterprise) ownership, permissions, quotas (Enterprise) and integrations | [Security and access](skills/fibe-security-access-and-integrations.md) |
 | Follow creation, asynchronous work, failure, recovery and deletion boundaries | [Resource lifecycles](skills/fibe-resource-lifecycles.md) |
-| Configure Agent workflows, conversation controls and Library context | [Agents and automation](skills/fibe-agents-and-automation.md) |
+| Configure Agent workflows, conversation controls and Library (Enterprise) context | [Agents and automation](skills/fibe-agents-and-automation.md) |
 | Convert a Compose application into a reusable template | [Compose conversion](skills/convert-compose-to-fibe.md), [validation](skills/reference-validation-pipeline.md) |
-| Choose service exposure, source mounting, variables, Secrets and Job ENV | [Feature surface](skills/fibe-feature-surface.md), [template variables](skills/reference-template-variables.md) |
-| Prepare long-running services, one-shot Tasks, schedules and VCS triggers | [Job mode](skills/mode-job-task.md), [schedule mode](skills/mode-schedule-cron.md), [VCS mode](skills/mode-trigger-vcs.md) |
-| Discover released SDK/CLI/MCP consumer commands | [Published tool catalog](https://whats.fibe.gg/sdk/tools-catalog/), [machine-readable schemas](static/native/sdk-tool-schemas.json) |
-| Inspect exact Native API request, response and security contracts | [API introduction](docs/api/intro.md), [OpenAPI](static/native/openapi.json) |
+| Choose service exposure, source mounting, variables, Secrets (Enterprise) and Job ENV (Enterprise) | [Feature surface](skills/fibe-feature-surface.md), [template variables](skills/reference-template-variables.md) |
+| Prepare long-running services and Enterprise one-shot Tasks, schedules and VCS triggers | [Job mode](skills/mode-job-task.md), [schedule mode](skills/mode-schedule-cron.md), [VCS mode](skills/mode-trigger-vcs.md) |
+| Discover SDK, CLI and MCP commands | [Published tool catalog](https://whats.fibe.gg/sdk/tools-catalog/), [machine-readable schemas](static/native/sdk-tool-schemas.json) |
+| Inspect Fibe API request, response and security contracts | [API introduction](docs/api/intro.md), [OpenAPI](static/native/openapi.json) |
 
-The authoring guides retain runnable Compose shapes for static images, optional
-source-backed inputs, routes, named volumes, dependencies, configs, build arguments
-and typed template variables. Whether a selected source build, rollout, provider
-or Agent workflow completes depends on the installed build and its configuration;
-check the operation's result and current runtime state.
+The authoring guides cover Compose shapes for static images, source-backed
+repositories, routes, named volumes, relative bind mounts, dependencies,
+configs, build arguments and typed template variables.
 
-Accounts, supported authentication, Teams, access restrictions, Audit Logs,
-nonfinancial quotas and operator settings are part of the product. Public content
-follows the approved product scope even when implementation cleanup is incomplete.
+Community includes single-account access, Hosts, Repositories, Specs,
+Playgrounds, Agents, Fibe Templates and the SDK, CLI and MCP server. Enterprise
+adds Teams, Library, Bazaar, Tasks, ENV packs, Agent Presets, Agent Defaults,
+Secret Vault, Job ENV, webhooks, resource quotas and Audit Logs.
 
-The public guide and skills contain product help. Contributor bootstrap,
-qualification matrices and deployment procedures belong to their owning Native
-workspace repositories and are not exposed as public automation skills here.
+This repository contains public product documentation and authoring guides.
+Internal contributor tooling and release procedures live in the application
+repositories.

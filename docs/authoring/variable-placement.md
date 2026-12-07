@@ -7,7 +7,7 @@ image: /img/og/authoring-variable-placement.png
 keywords: [path, paths, YAML path, dotted notation, array index, fibe.gg/port]
 ---
 
-When a variable is bound to a location with `path:` or `paths:`, the location is a dotted reference into the template body.
+When a variable is bound with `path:` or `paths:`, the location is a dotted path into the template body.
 
 ## Typical paths
 
@@ -21,9 +21,9 @@ services.web.environment.[0]
 services.web.command.[2]
 ```
 
-Write the array index as its own dot-separated segment: `services.web.environment.[0]` and `services.web.command.[2]` (or plain `.0` / `.2`). A bracket attached to the key name, like `command[2]`, is treated as a literal key named `command[2]`, not an index.
+Write array indexes as their own dot-separated segment: `services.web.environment.[0]` and `services.web.command.[2]` (or `.0` and `.2`). A bracket attached directly to a key name, such as `command[2]`, is treated as a literal key name rather than an array index.
 
-Dotted label keys such as `fibe.gg/port` are matched as single keys only when that label already exists under `labels:`. If a path binding is meant to set a `fibe.gg/*` label, put the label in the template first, even with an empty or placeholder value, then bind the variable to it; otherwise the path writer treats the dots as nested map segments instead of inventing a single dotted label key.
+Dotted label keys such as `fibe.gg/port` and `fibe.gg/subdomain` are matched as single keys only when that label already exists under `labels:`. Put the label in the template first (even with an empty or placeholder value), then point `path:` at it. Do not try to escape dots with backslashes (`\.`): the template schema rejects backslashes in `path` and `paths`.
 
 ## Same value, many destinations
 
@@ -39,25 +39,25 @@ DB_PASSWORD:
     - services.jobs.environment.FIBE_DB_PASS
 ```
 
-One random value, four destinations. All four read the same value at launch time.
+One generated value is written to all four destinations at compile time.
 
 ## How writes are typed
 
-Fibe infers the type of the written value:
+Fibe infers the YAML type of the written value:
 
 - All-digit strings → integers.
-- `true` / `false` in any letter case → booleans.
-- Anything else → strings.
+- `true` / `false` (any letter case) → booleans.
+- Everything else → strings.
 
-A literal `"3"` has to be supplied with quotes via a different mechanism: a path write of `3` will become an integer.
+If a value such as `"3"` must stay a string rather than becoming an integer, substitute it inside a string with inline `$$var__NAME` rather than a whole-node path write.
 
-## Useful behaviors
+## Key behaviors
 
-- **Path writes happen after any inline substitution.** If both target the same value, the path write wins.
-- **Missing intermediate maps are created automatically**, but they are ordinary nested maps. They don't invent new dotted label keys under `labels:`.
-- **Missing leaf nodes under existing services can be created.** A path that targets a missing `services.<name>` root is rejected during validation, and path-write failures are returned as compile errors. Always double-check paths against the template's actual YAML structure.
+- **Path writes run after inline substitution.** If both target the same node, the path write wins.
+- **Missing intermediate maps are created automatically** as ordinary nested maps; they do not create new dotted label keys under `labels:`.
+- **Missing leaf keys under an existing service can be created**, while a path aimed at a missing `services.<name>` root fails validation. Any path-write failure aborts compilation with an error, so double-check paths against the template's actual structure.
 
 ## Related
 
-- [Launch variables](/authoring/variables/): what's in a variable definition.
+- [Launch variables](/authoring/variables/): variable options and defaults.
 - Reference: [`reference-yaml-paths`](/reference/reference-yaml-paths/).

@@ -1,13 +1,13 @@
 ---
 name: playbook-cron-scheduled
-description: "Use to build a Fibe template for a scheduled cron job - daily DB backup, periodic data sync, log cleanup. Combines `metadata.job_mode: true` + `metadata.schedule_config` + watched service."
+description: "Use to build an Enterprise Fibe template for a scheduled cron Task (daily DB backup, periodic data sync, log cleanup) using `metadata.job_mode: true`, `metadata.schedule_config`, and a watched service."
 ---
 
-# Playbook: scheduled cron job
+# Playbook: scheduled cron Task (Enterprise)
 
-A complete worked example of a job-mode template with `metadata.schedule_config`. Use as a starting point for any "run this on a schedule" need.
+A complete worked example of a job-mode template with `metadata.schedule_config`. Scheduled Tasks (`job_mode`, `schedule_config`, and `fibe.gg/job_watch`) are Enterprise features.
 
-## Example: nightly Postgres → S3 backup
+## Example: nightly Postgres to S3 backup
 
 ```yaml
 services:
@@ -26,7 +26,7 @@ services:
       - /bin/bash
       - -ec
       - |
-        # install aws cli (alpine image; do it inline to keep template small)
+        # Install aws-cli inline to keep the template self-contained
         apk add --no-cache aws-cli ca-certificates
         TS=$$(date -u +%Y%m%dT%H%M%SZ)
         FILE="/tmp/$${PGDATABASE}-$${TS}.sql.gz"
@@ -92,24 +92,24 @@ x-fibe.gg:
 
 ## What this does
 
-- Every day at 03:00 UTC, Fibe creates a new Playground from this template on Host `1`.
-- The `backup` container starts. It dumps Postgres, gzips, uploads to S3.
-- `fibe.gg/job_watch: "true"` says: "watch this service's exit code". Exit 0 → success. Exit non-zero → failure.
-- After the container exits, Fibe tears down the Playground.
-- The run result is logged for inspection via `fibe_resource_list(resource: "task", ...)`.
+- Every day at 03:00 UTC, Fibe launches a Task run from this Spec on Host `1`.
+- The `backup` container starts, dumps Postgres, compresses the archive, and uploads it to S3.
+- `fibe.gg/job_watch: "true"` tells Fibe to track this service's exit code (`0` succeeds; any non-zero code fails the Task).
+- After the container exits, Fibe tears down the Task Playground.
+- The run result is recorded and can be inspected with `fibe_resource_list(resource: "task", ...)`.
 
 ## Why this is the right shape
 
 | Decision | Reason |
 |---|---|
-| No `fibe.gg/port` | Job-mode strips exposure labels before launch |
-| `fibe.gg/job_watch: "true"` | One watched service decides success/failure |
-| `restart: "no"` | Required behavior; runtime forces it anyway |
-| `command:` inline shell | Self-contained: no Dockerfile build needed |
-| `$$var__NAME` for secrets | Generated via Spec form, masked with `secret: true` |
-| Cron in UTC | Default; if the org needs local time, document explicitly |
+| No `fibe.gg/port` | Job-mode validation rejects templates with any exposed service |
+| `fibe.gg/job_watch: "true"` | Required by job-mode validation; watched services determine success or failure |
+| `restart: "no"` | Prevents restart loops; the runtime also enforces `restart: "no"` for job-mode runs |
+| Inline shell `command:` | Self-contained with no Dockerfile build needed |
+| `path:` bindings for credentials | Supplied via the Spec form and masked with `secret: true` |
+| Schedules in UTC | The Enterprise scheduler evaluates schedules in UTC; convert local times explicitly |
 
-## Variant: cleanup old data
+## Variant: clean up old data
 
 ```yaml
 services:
@@ -147,41 +147,54 @@ x-fibe.gg:
       host_id: 1
 ```
 
-## Variant: fan-out across repositories
+## Variant: fan-out across Repositories
 
-To run the same scheduled job to run for several Repositories (e.g. backups across multiple user DBs), create one template per Repository, each with its own `schedule_config.host_id` and Repository-specific variables. There is no "for each Repository" in `schedule_config`: schedule fires one job at a time.
+To run the same scheduled Task for several Repositories (such as backups across separate databases), create one Spec per target, each with its own `schedule_config.host_id` and target-specific variables. A schedule fires one Task per Spec; there is no built-in fan-out loop inside `schedule_config`.
 
-## Cron expressions cheat sheet
+## Supported schedule expressions
 
+The Enterprise scheduler accepts standard 5-field POSIX cron expressions, macros such as `@daily`, and plain-language schedules (evaluated in UTC, with a minimum 5-minute spacing between runs):
+
+```text
+0 3 * * *                # 03:00 UTC daily
+*/15 * * * *             # every 15 minutes
+0 */2 * * *              # every 2 hours
+0 9 * * 1-5              # 09:00 UTC Monday–Friday
+0 0 1 * *                # midnight UTC, first of the month
+@daily                   # midnight UTC daily
+every day at 9am         # 09:00 UTC daily
+every 5 minutes          # every 5 minutes
+every weekday at 17:30   # 17:30 UTC Monday–Friday
 ```
-0 3 * * *        ← 03:00 daily
-*/15 * * * *     ← every 15 minutes
-0 */2 * * *      ← every 2 hours
-0 9 * * 1-5      ← 09:00 Monday–Friday
-0 0 1 * *        ← midnight, first of month
-0 0 * * 0        ← midnight Sunday
+
+For 5-field POSIX cron, the fields are `minute hour day-of-month month day-of-week`. Test unfamiliar cron expressions with https://crontab.guru/ before saving.
+
+## Running on demand
+
+Trigger a manual run outside the schedule with:
+
+```text
+fibe_resource_mutate(resource: "task", operation: "trigger", payload: { spec_id_or_name: ... })
 ```
 
-5 fields: `min hour day-of-month month day-of-week`. Standard POSIX cron syntax. Test with an external tool like https://crontab.guru/ before deploying.
+Re-run an existing Task with:
 
-## Running on demand (one-off manual)
-
-`fibe_resource_mutate(resource: "task", operation: "trigger", payload: { spec_id_or_name: ... })` to fire the same template outside the schedule. Useful for testing.
-
-To re-run the last fire: `fibe_resource_mutate(resource: "task", operation: "rerun", payload: { id_or_name: ... })`.
+```text
+fibe_resource_mutate(resource: "task", operation: "rerun", payload: { id_or_name: ... })
+```
 
 ## Inspecting results
 
-`fibe_resource_list(resource: "task", params: { spec_id: ... })` shows recent runs. Each has status, started/finished timestamps, exit code, log location.
+Use `fibe_resource_list(resource: "task", params: { spec_id: ... })` to inspect recent runs, including status, timestamps, exit result, and logs.
 
 ## Pitfalls
 
-- **Missing `job_watch`**: without a watched service the run is "always succeeding" or undefined. Always set on the service whose exit defines outcome.
-- **Bash with single `$VAR`**: Compose substitutes `$VAR` from its env, leaving an empty string if not set. Use `$$VAR` to escape and get a literal `$VAR` for the shell to expand.
-- **Fibe template `$$var__NAME`** vs **shell `$$VAR`**: easy to confuse. `$$var__NAME` is substituted by Fibe at compile time; `$$VAR` is `$VAR` to the shell at runtime.
-- **Job exceeding the next cron interval**: runs overlap. Make the cron sparse enough or gate with a flock/distributed lock.
-- **Cron in wrong timezone**: schedule is UTC by default. If the team thinks in local time, document or convert.
-- **Missing AWS config / IAM creds**: silent S3 upload failure. Log diagnostics in the script.
+- **Missing `fibe.gg/job_watch: "true"`**: job-mode validation fails unless at least one service declares `fibe.gg/job_watch: "true"`.
+- **Single `$VAR` in an inline shell script**: Compose interpolates `$VAR` from its own environment before starting the container, leaving an empty string if unset. Escape runtime shell variables as `$$VAR` so the container shell receives `$VAR`.
+- **Confusing `$$var__NAME` with shell `$$VAR`**: Fibe substitutes `$$var__NAME` at template compile time; Compose turns `$$VAR` into a literal `$VAR` for the shell at runtime.
+- **Overlapping runs**: stateless Tasks can overlap and run in parallel if a run exceeds the schedule interval, so either space the schedule out or add a lock in your script. Stateful Tasks (`persist_volumes` enabled on the Spec) automatically queue overlapping runs one at a time.
+- **Timezone assumptions**: schedules run in UTC. Document or convert local team times explicitly.
+- **Silent upload failures**: pass `-e` to the shell and log command output so missing S3 permissions or endpoint errors fail the Task clearly.
 
 ## Related skills
 

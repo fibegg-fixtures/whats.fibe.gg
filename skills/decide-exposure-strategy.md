@@ -5,46 +5,48 @@ description: Use to decide how a service should be reachable - external public H
 
 # Decide: exposure strategy
 
-The output of this decision is `fibe.gg/port`, optional `fibe.gg/visibility`, plus optionally `fibe.gg/subdomain` and `fibe.gg/path_rule`.
+This decision selects `fibe.gg/port`, optional `fibe.gg/visibility`, and optional `fibe.gg/subdomain` and `fibe.gg/path_rule`.
 
-## Step 1: Should this service be reachable at all?
+## Step 1: Should this service be reachable over HTTP?
 
 | Service kind | Reachable? |
-|---|---|
-| Public web app | yes: `fibe.gg/port: PORT` and `fibe.gg/visibility: external` |
-| Internal admin / metrics / status page | yes: `fibe.gg/port: PORT` and `fibe.gg/visibility: internal` |
-| Background worker (Sidekiq, RQ, Celery) | no: omit `fibe.gg/port` |
-| Database / cache / queue | no: omit `fibe.gg/port` (they communicate inside the Compose network) |
-| Auxiliary build-time service (setup, migrate, notify) | no |
-| AnyCable/WebSocket server (talked-to from a public web service) | no |
+| --- | --- |
+| Public web app | Yes: `fibe.gg/port: PORT` and `fibe.gg/visibility: external` |
+| Internal admin, metrics, or status UI | Yes: `fibe.gg/port: PORT` and `fibe.gg/visibility: internal` |
+| Background worker (Sidekiq, RQ, Celery) | No: omit `fibe.gg/port` |
+| Database, cache, or message queue | No: omit `fibe.gg/port` (containers communicate on the Compose network) |
+| Auxiliary setup or migration service | No: omit `fibe.gg/port` |
+| Internal WebSocket/RPC service called only by another container | No: omit `fibe.gg/port` |
 
-Internal services talk over the Compose `default` network using their service name as DNS (`db`, `redis`, `web-for-anycable`). Do not expose them externally just because the app needs to reach them.
+Services communicate over the Compose `default` network using service names as DNS (`db`, `redis`, `ws`). Never expose databases or internal dependencies just so the web container can reach them.
 
-## Step 2: Pick internal vs external
+## Step 2: Pick external vs internal visibility
 
-- **`fibe.gg/visibility: external`**: public HTTPS route via Traefik on `https://<subdomain>.<host-root-domain>`. No additional auth from Fibe. Use for the user-facing app.
-- **`fibe.gg/visibility: internal`**: same routing, but Fibe protects the route with Basic Auth using the Playground's internal access credentials (shown on the Playground page). Use for admin consoles (Sidekiq Dashboard, RailsAdmin, Grafana, pgAdmin) that shouldn't be public but still need a browser URL.
+- **`fibe.gg/visibility: external`** (default when `fibe.gg/port` is set): public HTTPS route via Traefik at `https://<subdomain>.<host-root-domain>` with no Fibe Basic Auth layer. Use for user-facing apps.
+- **`fibe.gg/visibility: internal`**: same HTTPS routing, protected by HTTP Basic Auth using the Playground's internal access credentials (shown on the Playground page). Use for admin consoles (Sidekiq Dashboard, Grafana, pgAdmin) that need browser access without public exposure.
 
-For no public surface at all (only reachable from other containers in the network), do NOT set `fibe.gg/port`. The service is then only reachable inside Compose's network.
+To keep a service private to the Compose network, omit `fibe.gg/port` entirely.
 
 ## Step 3: Pick the subdomain
 
-The subdomain is the leftmost label of the public host. Default: the service name. Override with `fibe.gg/subdomain`.
+The subdomain is the leftmost label of the public hostname. By default it matches the Compose service name; override it with `fibe.gg/subdomain`.
 
 | `fibe.gg/subdomain` value | Resulting host |
-|---|---|
+| --- | --- |
 | omitted | `<service-name>.<host-root-domain>` |
 | `api` | `api.<host-root-domain>` |
-| `@` | `<host-root-domain>` (the root) |
-| `$$var__SUBDOMAIN` | configured at launch |
+| `@` | `<host-root-domain>` (Host root domain) |
+| `demo` + `x-fibe.gg.variables.SUBDOMAIN.path` | Configured at launch via Spec form |
 
-Subdomain regex: `^[a-z0-9]([a-z0-9-]*[a-z0-9])?$`. Lowercase alphanumeric and hyphens, cannot start or end with hyphen.
+Subdomain pattern: `^[a-z0-9]([a-z0-9-]*[a-z0-9])?$` (lowercase alphanumeric and hyphens; cannot start or end with a hyphen).
 
-Use `@` when this service should answer at the root of the Host: typically the "front door" web app. At most one service per Host can use `@` for a given path; conflicts surface at launch.
+To let the launch form pick the subdomain without triggering a `whole_node_inline_var` warning, keep a concrete placeholder such as `fibe.gg/subdomain: demo` and bind `x-fibe.gg.variables.SUBDOMAIN.path: services.<name>.labels.fibe.gg/subdomain`.
 
-## Step 4: Decide whether to share a subdomain with `path_rule`
+Use `@` when a service should answer at the Host's root domain. Only one service per Host can claim `@` for a given path; conflicts surface at launch.
 
-Sometimes two services share one host but differ by URL path. The classic case is a Rails web app + an AnyCable WebSocket server: both at `apps.example.test`, but `/cable` and `/health` route to the WebSocket service.
+## Step 4: Share a subdomain with `fibe.gg/path_rule`
+
+When two services share one hostname on different paths (for example, a Rails web app and a WebSocket service serving `/cable` and `/health`), set the same subdomain on both and add `fibe.gg/path_rule` on the path-scoped service:
 
 ```yaml
 services:
@@ -65,23 +67,21 @@ x-fibe.gg:
   variables:
     SUBDOMAIN:
       name: "Subdomain"
-      default: "next"
+      default: "demo"
       paths:
         - services.web.labels.fibe.gg/subdomain
         - services.ws.labels.fibe.gg/subdomain
 ```
 
-Both services must use the same subdomain value. Use one `SUBDOMAIN` variable with `paths:` to update both labels. Compose-style `${VAR:-default}` is not valid inside `fibe.gg/*` labels, and inline `$$var__SUBDOMAIN` should not be used for whole-label values.
+Both services must share the same subdomain value. Use one `SUBDOMAIN` variable with `paths:` to update both labels cleanly; avoid `${VAR:-default}` inside `fibe.gg/*` labels and avoid whole-node inline `$$var__SUBDOMAIN`.
 
-Path rule allowed matchers only: `Path`, `PathPrefix`, `PathRegexp`. Forbidden: Host, HostRegexp, HostSNI, HostSNIRegexp, Headers, HeadersRegexp, Method, Query, ClientIP: Fibe owns those.
+Allowed path-rule matchers: `Path`, `PathPrefix`, `PathRegexp`. Forbidden matchers (owned by Fibe): `Host`, `HostRegexp`, `HostSNI`, `HostSNIRegexp`, `Headers`, `HeadersRegexp`, `Method`, `Query`, `ClientIP`.
 
 See [recipe-add-path-rule](recipe-add-path-rule.md).
 
-## Step 5: Pick the port
+## Step 5: Pick the container port
 
-`fibe.gg/port: PORT` is the **container** port the service listens on, not a host port. Set `fibe.gg/visibility` separately when `internal` is needed; otherwise visibility defaults to `external`. Fibe owns host port allocation.
-
-The PORT must be `1..65535`. Omitting `fibe.gg/visibility` defaults to `external`.
+`fibe.gg/port` is the **container** port the process listens on (`1..65535`), not a host port. Omitting `fibe.gg/visibility` defaults to `external`.
 
 ```yaml
 fibe.gg/port: 80      # nginx static
@@ -94,50 +94,49 @@ fibe.gg/port: 8000    # python
 fibe.gg/visibility: external
 fibe.gg/port: 9000    # admin console
 fibe.gg/visibility: internal
-fibe.gg/port: "8080"  # template uses Spec form's port choice via path binding
+fibe.gg/port: "8080"  # placeholder updated via x-fibe.gg.variables.PORT.path
 fibe.gg/visibility: external
 ```
 
-## Step 6: Verify the app listens on `0.0.0.0`
+## Step 6: Bind `0.0.0.0` inside the container
 
-A service exposed via Fibe must bind `0.0.0.0` inside the container. `localhost`/`127.0.0.1` is not reachable from the Compose network. Common one-off fixes:
+Exposed services must listen on `0.0.0.0`, not `127.0.0.1` or `localhost`, so Traefik can reach them over the Compose network:
 
-| App | Correct bind |
-|---|---|
+| Stack | Correct bind |
+| --- | --- |
 | Rails | `bundle exec puma -b tcp://0.0.0.0:3000` |
 | Node/Express | `app.listen(PORT, '0.0.0.0')` |
 | Next.js | `next dev -H 0.0.0.0` |
 | Vite | `vite --host 0.0.0.0` |
 | Django dev server | `python manage.py runserver 0.0.0.0:8000` |
-| FastAPI/uvicorn | `uvicorn app:main --host 0.0.0.0` |
+| FastAPI / uvicorn | `uvicorn app:main --host 0.0.0.0` |
 | Flask dev | `flask run --host 0.0.0.0` |
 
-For Vite, add the Playground hostname to
-[`server.allowedHosts`](playbook-nodejs-dev.md#vite-specific-essential-for-vite-6).
+For Vite 6+, add the Playground hostname to [`server.allowedHosts`](playbook-nodejs-dev.md#vite-6-allowed-hosts).
 
-## Step 7: Do not route with Compose `ports:`
+## Step 7: Do not route HTTP with Compose `ports:`
 
-Compose `ports:` exposes a host port directly. Fibe strips those bindings by default, so they are fine as local-only development convenience but they do not create a public route. If preserved explicitly, they bypass Traefik:
+Compose `ports:` publishes raw host ports. Fibe strips `ports:` by default (emitting a warning) so local-dev bindings do not break multi-Playground deploys, and `ports:` never creates a Traefik HTTPS route. When preserved explicitly via `x-fibe.gg.metadata.preserve_ports: true`, raw host bindings:
 
-- doesn't get TLS,
-- doesn't get a public URL via the Host root domain,
-- conflicts with `fibe.gg/zerodowntime: "true"` (validator rejects when `preserve_ports: true`).
+- Bypass Traefik and receive no automatic TLS.
+- Receive no Host root-domain URL.
+- Are rejected on any service with `fibe.gg/zerodowntime: "true"`.
 
-Always add `fibe.gg/port` for routed HTTP. See [recipe-ports-to-expose](recipe-ports-to-expose.md).
+Always use `fibe.gg/port` for HTTP routing. See [recipe-ports-to-expose](recipe-ports-to-expose.md).
 
 ## Decision tree summary
 
 ```
-Should service be reachable?
-├─ No  → omit fibe.gg/port entirely
+Should the service be reachable over HTTP?
+├─ No  → omit fibe.gg/port
 └─ Yes
-   ├─ Public user-facing       → fibe.gg/port: PORT and fibe.gg/visibility: external
-   │  ├─ Default service-name routing? → no extra labels
-   │  ├─ Different subdomain?         → fibe.gg/subdomain: <name>
-   │  ├─ At root of Host?          → fibe.gg/subdomain: "@"
-   │  └─ Sharing subdomain with another service? → fibe.gg/path_rule + same subdomain
-   └─ Admin / staff only       → fibe.gg/port: PORT and fibe.gg/visibility: internal
-      (Basic Auth with the Playground's credentials is applied automatically)
+   ├─ Public user-facing → fibe.gg/port: PORT + fibe.gg/visibility: external
+   │  ├─ Default service-name subdomain?       → no extra labels
+   │  ├─ Custom subdomain?                     → fibe.gg/subdomain: <name>
+   │  ├─ Host root domain?                     → fibe.gg/subdomain: "@"
+   │  └─ Sharing subdomain with another service? → same subdomain + fibe.gg/path_rule
+   └─ Internal / admin only → fibe.gg/port: PORT + fibe.gg/visibility: internal
+      (Basic Auth with Playground internal credentials applied automatically)
 ```
 
 ## Related skills

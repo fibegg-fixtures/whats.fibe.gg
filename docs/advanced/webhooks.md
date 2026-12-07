@@ -1,75 +1,85 @@
 ---
 title: Webhooks
-description: Signed event callbacks to external systems. Family subscription plus granular event filters, HMAC signing, test deliveries.
+description: Outbound HMAC-signed HTTP event callbacks on Enterprise with granular filters, retries, and test deliveries.
 slug: /advanced/webhooks
-sidebar_position: 6
-keywords: [webhooks, HTTP, notifications, events, signature, HMAC, granular filters, event_filters]
+sidebar_position: 8
+image: /img/og/advanced-webhooks.png
+keywords: [webhooks, HTTP, notifications, events, signature, HMAC, granular filters, event_filters, Enterprise]
 ---
 
-Send signed event callbacks to external systems when Fibe resources change. Outbound counterpart to API keys: API keys let things call **into** Fibe; webhooks let Fibe call **out**.
+:::info[Enterprise]
+Outbound webhooks are Enterprise-only; Community installations do not include them.
+:::
 
-## Subscribing to event families
+Webhooks send signed HTTP callbacks to external systems when workspace resources change. They are the outbound counterpart to API keys: API keys call into Fibe, while webhooks let Fibe notify external services.
 
-Each webhook has:
+## Subscribing to events
 
-- A **destination URL**: HTTPS is required by protected deployment policy; development behavior follows the installation’s configured policy.
-- A **selection of event types** to listen for: exact names, or `*` for everything.
-- A **signing secret**: Fibe HMAC-signs every payload; verify on receipt.
+Each webhook endpoint defines:
 
-Available families cover **Playgrounds, Hosts, Repositories, Specs, Agents, Templates, Artefacts, Mutters, Feedback, API keys, Secrets, Webhooks**.
+- **Destination URL**: production deployments require HTTPS; local and non-production behavior follows the installation's configured URL policy.
+- **Events**: exact event names, or `*` to receive all supported events.
+- **Signing secret**: generated at creation so receivers can verify HMAC-SHA256 signatures on every delivery.
+
+Supported event families cover **Playgrounds, Tasks, Hosts, Repositories, Specs, Agents, Templates, Artefacts, Mutters, Feedback, API keys, Secrets, and Webhooks**.
 
 ## Granular event filters
 
-Family subscription often delivers more than needed. Narrow with **event filters**: receive callbacks only for the specific resources of interest. A filter restricts an event type to a list of resource IDs.
+Subscribing to an entire event family often sends more traffic than a consumer needs. **Event filters** restrict a subscribed event type to a specific list of resource IDs—for example:
 
-Examples:
-
-- Playground events, only state changes on **one Playground**.
-- Template events, only when **one specific Template** changes.
+- Playground lifecycle events for one Playground only.
+- Template update events for one specific Template only.
 
 ## Create an endpoint
 
-Fields:
+Open **Profile → Advanced Settings → Webhooks** in the intended workspace (Personal or Team) and configure:
 
-- **URL**.
-- **Events**: one or more event types.
-- **Description**: a free-form reference.
-- **Active**: toggle to pause without deleting.
+- **URL**: receiver endpoint address.
+- **Events**: one or more event types (or `*`).
+- **Description**: optional label for identifying the receiver.
+- **Active**: toggle to pause deliveries without deleting the endpoint.
 
-Signing secret generated at creation. Use it to verify deliveries.
+Save the generated signing secret immediately so the receiver can validate incoming requests.
 
 <figure className="screenshot">
   <img src="/img/screens/enterprise/webhook-setup.jpg" alt="Webhook endpoint event picker listing playground events" loading="lazy" />
-  <figcaption>New webhook endpoint: subscribe to the event types needed.</figcaption>
+  <figcaption>New webhook endpoint: subscribe to the exact event types needed.</figcaption>
 </figure>
 
-## URL safety
+## URL safety and SSRF checks
 
-Protected deployments require HTTPS when saving an endpoint. Ordinary requests also reject localhost, loopback and private-network destinations under the installation’s SSRF policy. The supported exception is a Personal endpoint owned by an installation administrator; nondeployment environments also have a policy bypass. Team endpoints do not inherit an administrator creator’s Personal exception. A temporarily unreachable host can be saved without claiming delivery succeeded.
+Production installations require HTTPS when saving an endpoint and reject localhost, loopback, and private-network destinations under SSRF policy. The sole production exception is a Personal endpoint owned by an installation administrator; Team endpoints never inherit an administrator's Personal exception. Non-production environments can relax this policy through installation configuration.
 
-Resolved destination addresses are checked again before each send under the current applicable SSRF policy. Redirects are not followed. The HTTPS requirement is an admission check; it is separate from delivery-time address checks.
+Saving a temporarily unreachable host is allowed without claiming delivery succeeded. Before every send, Fibe resolves the destination host again and re-checks the resolved IP addresses against the active SSRF policy. HTTP redirects are never followed.
 
-## Event types (examples)
+## Example event types
 
 - `playground.created`, `playground.creation.completed`, `playground.creation.failed`
-- `playground.error`, `playground.completed` (a Task / job run finished), `playground.destroyed`
+- `playground.error`, `playground.completed`, `playground.destroyed`
+- `task.created`, `task.updated`, `task.completed`
 - `template.updated`
 - `agent.created`
 - `secret.updated`
 - `webhook.test`
 
-Endpoints subscribe to exact event types (or `*` for everything); unknown event names are rejected when the endpoint is saved the endpoint. The endpoint page shows the full catalog.
+Endpoints subscribe to exact event names or `*`; unrecognized event names are rejected when saving the endpoint. The endpoint editor lists the full event catalog.
 
 ## Delivery model
 
-- A matching event creates a durable delivery identity. Its attempts POST the captured JSON body to the endpoint URL.
-- HTTP `408`, `429`, `5xx`, and transport failures can retry automatically while the delivery stays within its initial **3-attempt budget**, with `attempt^4 + 2` seconds between attempts. An explicit authorized manual retry can add later attempts under the same delivery identity. Other non-2xx responses settle as failures. A transport timeout leaves the send outcome uncertain; retries keep the same delivery identity.
-- After 10 final failed deliveries the endpoint is disabled automatically; a successful delivery resets the counter. Intermediate retry attempts do not each count as a final failure.
-- The signature is sent in the `X-Webhook-Signature` header as `sha256=<hex digest>`, an HMAC-SHA256 over the raw request body using the signing secret.
-- Each attempt carries `X-Webhook-Event`, the public delivery ID in `X-Webhook-Delivery`, and the stable idempotency identity in `X-Idempotency-Key`. Deduplicate repeated attempts before applying an external effect.
-- Requests use `User-Agent: Fibe-Webhook/1.0`, a **3-second connect timeout** and a **5-second total request timeout**. Redirects are not followed. Stored response text is truncated to 10,000 characters.
+- **Durable deliveries**: each matching event creates a durable delivery record whose attempts POST the captured JSON payload to the endpoint URL.
+- **Retries**: HTTP `408`, `429`, `5xx`, and transport errors retry automatically within an initial **3-attempt budget**, waiting `attempt^4 + 2` seconds between attempts. Authorized manual retries add new attempts under the same delivery ID. Other non-2xx responses fail immediately. When a transport timeout occurs, the outcome is uncertain and retries keep the same delivery identity so receivers can deduplicate safely.
+- **Auto-disable**: after 10 consecutive final failed deliveries, Fibe automatically disables the endpoint (intermediate retry attempts do not each count separately). Any successful delivery resets the failure counter.
+- **Request headers**:
+  - `X-Webhook-Signature`: `sha256=<hex digest>`, HMAC-SHA256 over the raw request body using the endpoint's signing secret.
+  - `X-Webhook-Event`: event type name.
+  - `X-Webhook-Delivery`: public delivery ID.
+  - `X-Idempotency-Key`: stable idempotency identifier across retries of the same delivery.
+  - `User-Agent`: `Fibe-Webhook/1.0`.
+- **Timeouts and response storage**: 3-second connect timeout and 5-second total request timeout. Redirects are not followed, and stored response bodies are truncated to 10,000 characters.
 
 ## Verify signatures
+
+Compare signatures in constant time over the raw request body:
 
 ```python
 import hmac, hashlib
@@ -79,56 +89,44 @@ def verify(body: bytes, header: str, secret: str) -> bool:
     return hmac.compare_digest(header, expected)
 ```
 
-Constant-time compare.
+## Test and inspect deliveries
 
-## Test & observe
+- Send a **Test delivery** (`webhook.test`) from the endpoint page before relying on an integration.
+- **Delivery history** displays captured payloads, timestamps, HTTP status codes, and truncated receiver responses. Completed deliveries age out of ordinary history after 30 days or the endpoint's configured history cap (default 1,000), while pending or uncertain deliveries remain visible.
 
-- **Test delivery** from the endpoint page before depending on it.
-- **Delivery history** shows captured payloads, timestamps and receiver responses. Fully observed terminal history leaves ordinary visibility after 30 days or under the endpoint’s configured history quota (default 1,000). Pending or uncertain sends remain visible rather than being discarded to satisfy that cap; immutable attempt identities are retained for recovery.
+## Recovery after auto-disable
 
-## Resilience
-
-- Payloads are HMAC-signed.
-- Repeated failures **auto-disable** the endpoint: it stays off until switched back on manually, with the **Active** toggle or an endpoint update via the API.
-- Re-enabling does **not** replay missed events. Use the [Audit log](/advanced/audit-log/) for missed events.
+An auto-disabled endpoint stays paused until switched back on manually with the **Active** toggle or via the API. Re-enabling an endpoint does not replay events missed while it was disabled; check [Audit Logs](/advanced/audit-log/) to inspect missed changes.
 
 ## Common pitfalls
 
-- Pointing a webhook at a private network address from a protected environment: callback never arrives.
-- Logging the raw payload alongside the secret: defeats signing.
-- Skipping signature verification because the URL is "secret enough": it isn't.
+- Pointing a webhook at a private-network address in production (blocked by SSRF checks).
+- Logging the signing secret alongside payloads.
+- Skipping signature verification on the assumption that the endpoint URL is secret.
 
-## Example: Slack notification on Task failure
+## Example: Slack alerts on Task failure
 
-- **Destination URL**: the Slack incoming-webhook URL.
-- **Events**: the failure event types themselves: `playground.creation.failed`, `playground.error` (Task runs are Playground events). There is no status filter.
-- **Event filters**: optionally restrict to the specific Playgrounds of interest, by ID.
-- **Signing secret**: HMAC secret verified in the Slack-relay function.
-
-In practice, relay through a small worker that translates Fibe's payload into Slack blocks.
+- **Destination URL**: a small relay endpoint that translates Fibe JSON payloads into Slack messages.
+- **Events**: `playground.creation.failed` and `playground.error` (or `task.completed` if filtering on outcome in the relay).
+- **Event filters**: optionally restrict to specific Playground IDs.
+- **Signing secret**: verify `X-Webhook-Signature` in the relay before forwarding to Slack.
 
 ## FAQ
 
 <details>
-<summary>Signing scheme?</summary>
+<summary>How many webhook endpoints can a workspace have?</summary>
 
-HMAC-SHA256 with the signing secret, over the raw request body. Signature sent in a header. Verify before doing anything with the payload.
+Enterprise defaults to 20 webhook endpoints per Personal or Team workspace. Installation administrators can change owner limits under [Limits & Quotas](/advanced/limits/).
 </details>
 
 <details>
-<summary>How many webhooks can a Team have?</summary>
+<summary>Can a webhook trigger another Fibe action directly?</summary>
 
-The native quota policy defines 20 webhook endpoints as its default. Installation administrators can change supported owner limits from [Limits & Quotas](/advanced/limits/); inspect the current policy before creating endpoints in bulk.
-</details>
-
-<details>
-<summary>Webhook triggering another Fibe action?</summary>
-
-No. Webhooks are outbound. To trigger a Fibe action from an external event, use an API key from that external system.
+No. Webhooks are outbound notifications only. To trigger an action in Fibe from an external system, call the Fibe API with a scoped [API key](/advanced/api-keys/).
 </details>
 
 ## Related
 
-- [API Keys](/advanced/api-keys/): inbound counterpart.
-- [Audit log](/advanced/audit-log/): searchable history of changes.
-- [Tasks](/concepts/tasks/): common webhook trigger source.
+- [API Keys](/advanced/api-keys/): inbound authentication counterpart.
+- [Audit Logs](/advanced/audit-log/) (Enterprise): searchable history of workspace changes.
+- [Tasks](/concepts/tasks/) (Enterprise): common source of automated webhook events.

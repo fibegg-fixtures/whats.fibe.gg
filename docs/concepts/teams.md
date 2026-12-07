@@ -1,36 +1,46 @@
 ---
 title: Teams
-description: Team workspaces with owner-scoped resources, membership, and administration.
+description: Shared Team workspaces with owner-scoped resources, membership, workspace security, and GitHub organization connections.
 slug: /concepts/teams
-sidebar_position: 10
+sidebar_position: 7
 image: /img/og/concepts-teams.png
-keywords: [Team, workspace, owner context, membership, service account]
+keywords: [Team, workspace, owner context, membership, workspace security, service account, GitHub organization]
 ---
 
-A **Team** is an owner context for shared Fibe resources. Team Hosts, Repositories, Specs, Playgrounds, Tasks, Agents, Library records, and credentials remain owned by the Team rather than by the person who created them.
+:::info[Enterprise]
+Teams are Enterprise-only; Community installations have a Personal workspace only.
+:::
 
-## Select a Team
+A **Team** is a shared workspace with its own owner scope. Hosts, Repositories, Specs, Playgrounds, Tasks, Agents, Library items, ENV packs, and credentials created inside a Team belong to the Team rather than to the individual who created them.
 
-Use the owner selector to switch between Personal and a Team the user belongs to. New resources are created under the selected owner. Switching owner context does not move or transfer resources that already exist.
+## Creating and selecting a Team
 
-## Membership and administration
+- **Only installation administrators can create Teams** (from **Teams → New Team**).
+- Use the workspace switcher in the navigation bar to switch between the Personal workspace and any Team the account belongs to.
+- New resources are created under the currently selected workspace. Switching workspaces never moves or transfers existing resources.
 
-Team settings are available at **Teams → select a Team → Settings**. Administrators manage invitations, membership, and Team settings. Members can work with resources owned by their Team, subject to the permission and lifecycle rules for each operation. Use the settings page to review who currently has access; removing a member removes their current Team authority.
+## Membership, security, and administration
 
-An installation administrator is not automatically a Team member. Access to a Team is based on current Team membership and the operation's authority checks.
+Open **Teams**, select a Team, and open **Settings** (or use the gear next to the Team selector). Team Settings has three tabs for Team admins: **Members**, **Service accounts**, and **GitHub**.
 
-## Resources and credentials
+- **Members & invitations:** Team admins invite members, change roles, transfer Team leadership, remove members, and review removed-member restoration requests. Removing a member revokes their Team access immediately.
+- **Workspace security:** Any accepted Team admin can require two-factor authentication and identity verification for sensitive actions across the Team workspace.
+- **GitHub organization linking:** Under **Team Settings → GitHub**, a Team admin who has linked their personal GitHub verification identity can connect an eligible GitHub App organization installation to the Team in one click (**Connect to Team**), or link an installation by installation ID.
+- **Installation administrators are not automatic Team members:** access to a Team workspace always depends on accepted Team membership.
+- **Leaving or closing:** Members can leave a Team (subject to leadership rules), and Team admins can close a Team once its resources and pending operations are cleared.
 
-A resource has one canonical owner. References between resources are expected to use the same owner context unless a specific grant flow is provided. A Personal Repository or credential is not an implicit fallback for a Team workload. Select and connect credentials for the Team owner when the integration supports Team ownership.
+## Resources, credentials, and service accounts
 
-API keys are bound to an owner and principal. Use a Team service principal for durable Team automation where that workflow is enabled; a person's key still depends on that person's current authority.
+Every resource has one owner. Cross-resource references stay within the same workspace unless an explicit grant flow (such as an ENV pack attachment) applies. Personal Repositories and credentials never act as an implicit fallback for Team workloads — connect GitHub installations, Secrets, and Hosts directly under the Team.
+
+API keys are bound to both an owner and a principal. For durable CI or automation that should outlive individual member accounts, create a Team service account under **Team Settings → Service accounts** rather than relying on a personal API key.
 
 ## Quotas
 
-Personal and Team quota policies are separate. Creating a Team resource consumes Team capacity where the resource's admission workflow enforces a quota. See [Limits & Quotas](/advanced/limits/) for current implementation boundaries.
+Personal and Team workspaces have separate quota allowances. Creating a Team resource counts toward the Team's quota, not the creator's Personal quota. See [Limits & Quotas](/advanced/limits/).
 
 ## Related
 
 - [Hosts](/concepts/hosts/), [Repositories](/concepts/repositories/), [Specs](/concepts/specs/).
-- [API Keys](/advanced/api-keys/): credentials and scoped access.
-- [Self-hosted operation](/concepts/self-hosted/): resource ownership and quota controls.
+- [API Keys](/advanced/api-keys/): scoped credentials and Team service accounts.
+- [Self-hosted operation](/concepts/self-hosted/): installation administration and quota controls.

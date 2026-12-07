@@ -1,22 +1,21 @@
 ---
 name: playbook-multi-service
-description: Use when a Docker Compose file has at least five services that share YAML anchors, environment blocks, dependencies, or variable paths.
+description: Use when a Docker Compose file has five or more services that share YAML anchors, environment blocks, dependencies, or variable paths.
 ---
 
-# Playbook: many-service multi-stack template
+# Playbook: multi-service stack template
 
-When the input compose has many services with overlapping config (`environment`, `depends_on`, `labels`), use YAML anchors to deduplicate. This keeps large templates readable without relying on source-code examples.
+When a Compose file has many services with overlapping configuration (`environment`, `depends_on`, `labels`), use YAML anchors to keep the template readable and avoid repeating identical blocks across services.
 
 ## When to apply
 
-Apply when:
+Use YAML anchors when:
 
-- 3+ services share an `environment` block (for example web/jobs/worker/setup all wanting the same database connection envs).
-- 3+ services share `depends_on` (setup, web, jobs all wait for the same DB+Redis).
-- 3+ services share `fibe.gg/repo_url` / `fibe.gg/branch` / `fibe.gg/dockerfile` labels (for example an app where multiple roles run the same Dockerfile).
-- 3+ services share a label set (rare but useful).
+- Three or more services share an `environment` block (for example `setup`, `web`, and `jobs` using the same database and Redis variables).
+- Three or more services share `depends_on` (for example waiting on the same database and Redis healthchecks).
+- Three or more services share `fibe.gg/repo_url`, `fibe.gg/branch`, and `fibe.gg/dockerfile` labels because they build from the same Repository.
 
-For 2 services, anchors might be overkill. For 5+ services, they're essential.
+For two services, anchors are optional. For five or more services, they prevent copy-paste drift.
 
 ## Skeleton with anchors
 
@@ -121,7 +120,7 @@ services:
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:3000/up"]
       interval: 10s
-      timeout: 10s
+      timeout: 5s
       retries: 12
       start_period: 120s
     labels:
@@ -134,7 +133,7 @@ services:
       fibe.gg/zerodowntime: "true"
       fibe.gg/healthcheck_path: /up
       fibe.gg/healthcheck_interval: 10s
-      fibe.gg/healthcheck_timeout: 10s
+      fibe.gg/healthcheck_timeout: 5s
       fibe.gg/healthcheck_retries: "12"
       fibe.gg/healthcheck_start_period: 120s
 
@@ -221,7 +220,7 @@ x-fibe.gg:
       validation: "/^[1-9][0-9]*$/"
       path: services.jobs.deploy.replicas
   metadata:
-    description: "Multi-service Rails stack with Postgres, pgbouncer, Redis, Sidekiq"
+    description: "Multi-service Rails stack with Postgres, pgbouncer, Redis, and Sidekiq"
     category: "Web"
     source_defaults: true
 ```
@@ -230,40 +229,38 @@ x-fibe.gg:
 
 ### `x-app-env` anchor
 
-Defined once, referenced four times: `setup`, `web`, `jobs`, and could extend to `worker`, `console`. Every service gets the exact same env. Changes happen in one place.
+Defined once and referenced by `setup`, `web`, and `jobs` (and easy to reuse on additional services such as `worker` or `console`). Every service receives the same environment block, and updates happen in one place.
 
 ### `x-app-deps` anchor
 
-The "everyone waits for these" dependency set. Use `<<: *app-deps` to extend with service-specific deps (`setup` for web/jobs).
+Holds the shared dependencies that every application service waits on. Extend it with service-specific entries using `<<: *app-deps` (for example, adding `setup` for `web` and `jobs`).
 
 ### `x-app-build-labels` anchor
 
-The Fibe labels common to all services that build from the same repo. Override per-service in `labels: <<: *app-build-labels` + extra labels.
+Holds the Fibe labels shared by every service built from the same Repository. Extend it per service with `<<: *app-build-labels` plus service-specific labels such as `fibe.gg/port` or `fibe.gg/start_command`.
 
-### Hybrid `${VAR}` and path-bound variables
+### Path-bound values and inline fragments
 
-The skeleton above uses literal YAML nodes plus `path:`/`paths:` bindings for whole values. Inline `$$var__NAME` appears only inside `DATABASE_URL` string fragments, where writing the whole URL through `paths:` would duplicate a derived value across services.
+The skeleton uses literal YAML values plus `path:`/`paths:` bindings for whole-node replacements. Inline `$$var__NAME` appears only inside the `DATABASE_URL` string fragment, where binding the whole URL would duplicate a derived string across services.
 
-Launch variables do not feed Compose-style `${VAR}` interpolation. Compose receives only its startup environment, so `${VAR:-default}` deploys as the literal default or an empty value. Keep these placeholders for local `docker compose up` compatibility only when a `path:`/`paths:` binding overwrites the node during Fibe compilation. Inside `fibe.gg/*` labels, use `$$var__NAME`; `${VAR}` is rejected.
+Launch variables do not feed Compose-style `${VAR}` interpolation. Compose receives only its startup environment, so `${VAR:-default}` deploys as the literal default or an empty value unless a `path:`/`paths:` binding overwrites that node during Fibe compilation. Inside `fibe.gg/*` labels, keep valid literal values and overwrite them with `path:`/`paths:` bindings (using `$$var__NAME` only as a fragment inside a larger string); `${VAR}` is rejected inside labels, and whole-node `$$var__NAME` triggers a validation warning.
 
-## Variable strategy for multi-service
+## Variable strategy for multi-service templates
 
-For each variable, decide between three patterns:
+Choose between three patterns for each variable:
 
-1. **One path**: single location, written once: `path: services.db.environment.POSTGRES_PASSWORD`.
-2. **Multiple paths**: write to many locations simultaneously: `paths: [a, b, c]`.
-3. **Inline fragments only**: use `$$var__NAME` inside a larger string when the variable is just one fragment of a derived value.
+1. **Single `path:`**: one whole YAML node (`path: services.db.environment.POSTGRES_PASSWORD`).
+2. **Multiple `paths:`**: the same whole value written to several nodes (`paths: [a, b, c]`).
+3. **Inline `$$var__NAME` fragments**: a variable embedded inside a larger string such as `DATABASE_URL`.
 
-For shared envs that appear in an anchored block, option 3 + inline is the simplest. The anchor expands to N services, each containing `$$var__NAME`, and the substitution touches all of them.
-
-For label values that need typing (`replicas: 4` as integer), use option 1 or 2 with `path:` for type-safe write.
+When an anchored block contains an inline fragment like `DATABASE_URL`, expanding the anchor puts `$$var__NAME` into every service that uses the anchor, so one substitution updates them all. For whole nodes—especially typed values like `deploy.replicas`—use `path:` or `paths:` for type-safe writes.
 
 ## Pitfalls
 
-- **Anchors used before declaration**: YAML 1.2 requires `&anchor` to appear before `*anchor`. Place all anchors at the top of the file.
-- **Forgetting `<<: *anchor`**: `depends_on: *anchor` works (full replace), but `depends_on: <<: *anchor` is wrong syntax. Use `<<:` only inside mappings: `depends_on: { <<: *anchor, extra: ... }`.
-- **`paths:` array with N services that share an anchor**: `paths:` lists exact dotted paths. After anchor expansion, the YAML structure exists at each path, so the writes succeed. Just list them explicitly.
-- **Anchor includes a service-specific value**: over-anchoring leads to wrong defaults across services. Anchor only what's truly identical.
+- **Using an alias before its anchor**: YAML requires `&anchor` to appear before `*anchor`. Place shared `x-*` anchors at the top of the file.
+- **Misusing `<<: *anchor`**: `depends_on: *anchor` replaces the entire mapping; `<<: *anchor` only works as a key inside a mapping when adding extra keys alongside it.
+- **Listing explicit `paths:` after anchor expansion**: `paths:` always names concrete service paths (`services.web.environment.RAILS_ENV`, not `x-app-env.RAILS_ENV`). Because YAML aliases expand before path writes run, each service gets its own resolved node.
+- **Over-anchoring service-specific keys**: put only truly shared keys inside an anchor so defaults do not leak into services that should differ.
 
 ## Related skills
 

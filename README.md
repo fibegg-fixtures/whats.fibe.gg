@@ -19,21 +19,18 @@ The site's look is recorded in [DESIGN.md](DESIGN.md) and built in `src/css/cust
 white and grey bands, one indigo accent, the system SF Pro face with Inter Variable and
 JetBrains Mono from `@fontsource-variable` packages. It is English only. Mark Enterprise-only parts
 of shared pages with a `:::info[Enterprise]` admonition or a trailing `(Enterprise)`.
+
 ## Content authority
 
 [content-sources.json](content-sources.json) records the reviewed API and UI
-commits and the selected released SDK. The initial Native content review's
-file dispositions and hashes are preserved in Git. [Original per-file review](https://github.com/fibegg-fixtures/whats.fibe.gg/blob/07e4d2ba0d803da7a8f3229e425534ade5be94a1/content-review.json)
+commits and the selected SDK release.
 
-Current product vocabulary is Host, Spec, Repository, Team, Task, Agent,
-Library, Audit Logs and long-running Playground. Owner-scoped quotas and
-access controls are part of the product.
+Product terms: Host, Spec, Repository, Team, Task, Agent, Library, Audit Logs
+and Playground.
 
-Source inspection establishes documented behavior and available handlers; it does
-not establish passing provider, Host, Agent or browser workflows. Pages describe
-operation acceptance separately from remote completion and identify relevant
-limits. The private workspace skills are contributor instructions and are never
-imported into this public guide.
+Pages separate asynchronous operation acceptance from remote completion and
+document relevant limits. Private contributor skills stay in their workspace
+repositories and are never imported into this public guide.
 
 ## Develop and verify
 
@@ -50,11 +47,9 @@ Start, build and deploy generate the tool guides, reference pages and raw
 Markdown from committed content and SDK inputs. Run `npm run prepare-docs`
 before invoking Docusaurus directly. `npm run build` fails on broken links and
 generates search, LLM documents and per-page social cards. The candidate check
-verifies canonical routes, Native contract digests and generated mirrors.
-Example schema checks establish shape. Provider, Host and application behavior
-require their own runtime checks.
+verifies canonical routes, contract digests and generated mirrors.
 
-## Reproduce the reviewed Native contract snapshot
+## Reproduce the contract snapshot
 
 The published snapshot derives from the historical API revision in
 `content-sources.json`. For reproduction, set `FIBE_API_PATH` to the
@@ -75,15 +70,14 @@ Exact source OpenAPI and route-manifest bytes stay under `source-contracts/`, ou
 the published static files. The public API projection follows approved product scope
 even when source cleanup is incomplete. `static/native/public-contract.json` records
 both source and published hashes; the source identity and Compose schema retain
-upstream bytes. The public `fibe-tool-*` set follows the Native API seed inventory. Public tool
-inputs are generated from the tagged public SDK MCP contract and reviewed Native
-guidance; exact upstream seed text stays source-only because its parameter names
-can lag the release. After `npm run prepare-docs`, run
+upstream bytes. The public `fibe-tool-*` set is generated from the tagged public SDK MCP
+contract and reviewed guidance in `source-contracts/sdk/tool-guidance.json`;
+exact upstream seed text stays source-only because its parameter names can lag
+the release. After `npm run prepare-docs`, run
 `node scripts/import-seed-skills.mjs --check` to check the generated guides,
 tool catalog and public schema offline. `--check-source` also compares the
 source-only seed snapshot with the pinned API. Runtime prompts are excluded.
-Review the product prose and examples when advancing a source pin. Running
-the described operation on the relevant installation establishes runtime behavior.
+Review the product prose and examples when advancing a source pin.
 
 ## Refresh the public SDK tool capture
 
@@ -106,8 +100,8 @@ notes in `source-contracts/sdk/tool-guidance.json` before building.
   pages are committed. The other reference pages are generated at their published
   paths from the authored skills and public tool guides. Add an ignore exception
   for new curated Markdown files directly under this directory.
-- `src/data/apiReference.js`: partitions the supported Native OpenAPI into three
-  reference pages without inventing request or response schemas.
+- `src/data/apiReference.js`: partitions the published OpenAPI specification into
+  three reference pages without inventing request or response schemas.
 - `source-contracts/sdk/`: offline released tool-schema capture and reviewed guidance.
 - `static/native/`: supported public contracts, released tool inputs and source/projection provenance; `static/schema.json` and
   `static/schemas/fibe-compose.v1.schema.json` are identical Compose schema mirrors.
@@ -121,8 +115,8 @@ notes in `source-contracts/sdk/tool-guidance.json` before building.
 
 The origin remains `fibegg-fixtures/whats.fibe.gg`. Its canonical branch is `main`.
 Pushes to `main` run the existing GitHub Pages workflow and publish the build to
-`whats.fibe.gg`; `static/CNAME` retains that domain. No FIBE application deployment,
-installation migration or infrastructure change is part of guide publication.
+`whats.fibe.gg`; `static/CNAME` retains that domain. Publishing this site
+updates documentation only; it does not deploy or migrate Fibe installations.
 
 ## License
 
