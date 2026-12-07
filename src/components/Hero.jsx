@@ -11,8 +11,20 @@ export default function Hero() {
       <ProductHero
         title="Compose in."
         subtitle="Playground out."
-        image="home"
-        alt="Fibe’s Playgrounds list showing running and stopped applications on dev-host"
+        artwork={
+          <div className={styles.edge}>
+            <img
+              className={styles.screen}
+              src="/img/heroes/playgrounds-960.webp"
+              srcSet="/img/heroes/playgrounds-960.webp 960w, /img/heroes/playgrounds-1600.webp 1600w"
+              sizes="(max-width: 760px) 145vw, (max-width: 1700px) 70vw, 66rem"
+              width="1920"
+              height="730"
+              alt="Fibe’s Playgrounds list showing running and stopped applications on dev-host"
+              fetchPriority="high"
+            />
+          </div>
+        }
       >
         <p className="fx-lede">
           Turn any Docker Compose file into live, isolated Playgrounds on your own servers—with AI coding Agents built

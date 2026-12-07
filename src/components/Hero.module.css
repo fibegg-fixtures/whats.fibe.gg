@@ -1,4 +1,30 @@
 .hero {
+  overflow-x: clip;
   padding-top: clamp(3rem, 7vw, 5.5rem);
   padding-bottom: clamp(4rem, 9vw, 7rem);
+}
+
+/* Continue the screenshot through the band gutter to the viewport edge. */
+.edge {
+  margin-inline-end: min(calc(-1 * var(--fx-gutter)), calc((var(--fx-wide) - 100vw) / 2));
+}
+
+.screen {
+  display: block;
+  width: max(calc(100% + 6rem), min(155%, 66rem));
+  max-width: none;
+  height: auto;
+  border-radius: var(--fx-radius-media);
+  box-shadow: var(--fx-shadow-media);
+  transform: rotate(-4deg);
+  transform-origin: 30% 50%;
+}
+
+@media (max-width: 760px) {
+  .edge {
+    grid-row: 2;
+    justify-self: stretch;
+    margin-block: 0.75rem;
+    margin-inline-start: 4vw;
+  }
 }
