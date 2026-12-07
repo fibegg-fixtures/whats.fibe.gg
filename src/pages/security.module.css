@@ -14,7 +14,6 @@
   padding-top: clamp(3rem, 7vw, 5.5rem);
   padding-bottom: clamp(4rem, 8.5vw, 6.5rem);
 }
-.heroTitle span,
 .twoLine span {
   display: block;
 }

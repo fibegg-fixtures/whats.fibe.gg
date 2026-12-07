@@ -1,4 +1,5 @@
 import React from 'react';
+import ProductHero from '@site/src/components/site/ProductHero';
 import Layout from '@theme/Layout';
 import Head from '@docusaurus/Head';
 import Link from '@docusaurus/Link';
@@ -37,11 +38,12 @@ export default function Security() {
       </Head>
 
       <header className={`fx-band ${styles.hero}`}>
-        <div className="fx-wrap fx-center">
-          <h1 className={`fx-display ${styles.heroTitle}`}>
-            Agents in a sandbox.
-            <span className="fx-quiet"> Rules in your hands.</span>
-          </h1>
+        <ProductHero
+          title="Agents in a sandbox."
+          subtitle="Rules in your hands."
+          image="security"
+          alt="A compact Host with an Ethernet cable unplugged beside its network port"
+        >
           <p className="fx-lede">
             Run AI coding Agents inside your own VPC with operator security groups, resource-level Fibe API keys, and
             local models—even in a completely offline network where no code ever leaves your walls.
@@ -53,6 +55,8 @@ export default function Security() {
             <MoreLink to="/enterprise/">Explore Enterprise</MoreLink>
             <MoreLink to="/early-access/">Get early access</MoreLink>
           </div>
+        </ProductHero>
+        <div className="fx-wrap">
           <IsolationDemo />
         </div>
       </header>

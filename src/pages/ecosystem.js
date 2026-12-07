@@ -1,4 +1,5 @@
 import React, {useState} from 'react';
+import ProductHero from '@site/src/components/site/ProductHero';
 import Layout from '@theme/Layout';
 import Head from '@docusaurus/Head';
 import Link from '@docusaurus/Link';
@@ -197,11 +198,12 @@ export default function Ecosystem() {
       </Head>
       <main>
         <header className={`fx-band ${styles.hero}`}>
-          <div className="fx-wrap fx-center">
-            <h1 className={`fx-display ${styles.heroTitle}`}>
-              Fibe everywhere you work.
-              <span className="fx-quiet"> Phone, Mac, terminal, and AI assistants.</span>
-            </h1>
+          <ProductHero
+            title="Fibe everywhere you work."
+            subtitle="Phone, Mac, terminal, and AI assistants."
+            image="ecosystem"
+            alt="The Fibe Hosts machine inventory and a Fibe Agents Playground report on iPhone"
+          >
             <p className="fx-lede">
               Run Docker Compose apps and AI coding Agents on your own servers—spin up a machine from your phone, steer
               Agents from your Mac, and automate everything else from the command line or MCP.
@@ -212,7 +214,7 @@ export default function Ecosystem() {
               </Link>
               <MoreLink href="#tools">See the developer tools</MoreLink>
             </div>
-          </div>
+          </ProductHero>
           <ul className={`fx-wrap ${styles.strengths}`}>
             {STRENGTHS.map((item) => (
               <li key={item.title}>

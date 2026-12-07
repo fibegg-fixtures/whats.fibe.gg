@@ -1,4 +1,5 @@
 import React, {useEffect} from 'react';
+import ProductHero from '@site/src/components/site/ProductHero';
 import Layout from '@theme/Layout';
 import Link from '@docusaurus/Link';
 import MoreLink, {Chevron} from '@site/src/components/site/MoreLink';
@@ -135,11 +136,12 @@ export default function UseCases() {
       description="From solo builders and small businesses to engineering teams and research labs, see how Fibe runs Docker Compose Playgrounds and coding Agents across seven workflows."
     >
       <header className={`fx-band ${styles.hero}`}>
-        <div className="fx-wrap fx-center">
-          <h1 className={`fx-display ${styles.heroTitle}`}>
-            Software, made to measure.
-            <span className="fx-quiet"> For every kind of builder.</span>
-          </h1>
+        <ProductHero
+          title="Software, made to measure."
+          subtitle="For every kind of builder."
+          image="use-cases"
+          alt="The preview-app Spec with three services and the public and internal URLs they receive"
+        >
           <p className="fx-lede">
             Turn any Docker Compose file into live, isolated Playgrounds on your own servers—paired with AI coding
             Agents to build, test, and ship software with zero cloud lock-in.
@@ -150,7 +152,7 @@ export default function UseCases() {
             </a>
             <MoreLink to="/early-access/">Get early access</MoreLink>
           </div>
-        </div>
+        </ProductHero>
       </header>
 
       <main>

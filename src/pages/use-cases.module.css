@@ -17,9 +17,6 @@
   padding-top: clamp(3rem, 7vw, 5.5rem);
   padding-bottom: clamp(4rem, 9vw, 7rem);
 }
-.heroTitle span {
-  display: block;
-}
 
 .head {
   max-width: 46rem;

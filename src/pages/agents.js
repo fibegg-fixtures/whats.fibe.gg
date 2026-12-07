@@ -1,4 +1,5 @@
 import React from 'react';
+import ProductHero from '@site/src/components/site/ProductHero';
 import Layout from '@theme/Layout';
 import Head from '@docusaurus/Head';
 import Link from '@docusaurus/Link';
@@ -37,11 +38,12 @@ export default function Agents() {
       </Head>
 
       <header className={`fx-band ${styles.hero}`}>
-        <div className="fx-wrap fx-center">
-          <h1 className={`fx-display ${styles.heroTitle}`}>
-            Tailored in the cloud.
-            <span className="fx-quiet"> Steered from anywhere.</span>
-          </h1>
+        <ProductHero
+          title="Tailored in the cloud."
+          subtitle="Steered from anywhere."
+          image="agents"
+          alt="Agent provider and API key setup in the web app, alongside Agent controls on iPhone"
+        >
           <p className="fx-lede">
             Model the exact setup developers rely on locally—providers, skills, rules, mounted files, and MCP
             servers—running 24/7 on your cloud Hosts, steered from mobile and wired straight into CI/CD.
@@ -53,6 +55,8 @@ export default function Agents() {
             <MoreLink to="/ecosystem/">See mobile apps</MoreLink>
             <MoreLink to="/early-access/">Get early access</MoreLink>
           </div>
+        </ProductHero>
+        <div className="fx-wrap">
           <CloudAgentDemo />
         </div>
       </header>

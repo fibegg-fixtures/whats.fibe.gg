@@ -229,3 +229,16 @@ Thin translucent bar with a 0.82rem link size, an indigo period after the brand,
 - **Don't** wrap sections in bordered or shadowed cards, or return to edition cards with bullet lists over a grid of icon cards.
 - **Don't** use hard offset shadows or rectangular buttons.
 - **Don't** write "you", "your" or "we" in copy.
+
+### Product hero artwork
+
+The images on Agents, Ecosystem and Use cases pair public demo captures from the web and iPhone apps. The source compositions in `scripts/hero-art.html` reference the original captures. Each hero serves one of two WebP sizes, 600 or 1080 pixels wide.
+
+The Security hero is an illustrative still life created with ImageGen. Its subject is an unbranded fanless Linux mini PC and an unplugged indigo Ethernet cable on a cool grey tabletop.
+
+<details>
+<summary>Security image generation prompt</summary>
+
+Editorial product still life for Fibe's Security web page. Landscape 5:4 close-up of a small unbranded brushed aluminium fanless Linux mini PC with finely machined heat sink fins and a clearly empty Ethernet jack facing the viewer. An indigo Ethernet cable sweeps in a single loose curve in the foreground, its clear RJ45 plug visibly unplugged and resting a few centimetres from the jack. Matte very pale cool-grey studio tabletop and seamless background, quiet directional daylight and soft contact shadows. Precise tactile industrial photography, three-quarter angle. Only the computer and one cable. Balanced centered framing. No typography, logos, locks, shields or glowing effects.
+
+</details>
