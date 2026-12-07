@@ -19,8 +19,8 @@ export default function NotFound() {
             <span className="fx-quiet"> The guide still is.</span>
           </h1>
           <p className={`fx-lede ${styles.lede}`}>
-            Error 404. The link is broken, the address was mistyped, or the page has moved. Search the guide, or start
-            from one of the entry points below.
+            This page may have moved or the link may be out of date. Try searching below, or jump straight to one of the
+            main guides.
           </p>
 
           <div className={styles.search} role="search" aria-label="Search the guide">
@@ -34,7 +34,7 @@ export default function NotFound() {
           </div>
 
           <p className={styles.hint}>
-            Looking for a specific skill or tool? The full index lives at{' '}
+            Looking for a reference page or LLM guide? The full index lives at{' '}
             <Link to="/reference/intro/">/reference/intro/</Link>, or at <a href="/llm-skills.txt">/llm-skills.txt</a> for
             the machine-readable version.
           </p>

@@ -6,48 +6,48 @@ import {Chevron} from './site/MoreLink';
 const FEATURES = [
   {
     title: 'Hosts',
-    blurb: 'Connect remote SSH Hosts or this server and prepare them for workloads.',
+    blurb: 'Turn any Linux server—or the machine running Fibe—into a ready-to-deploy Host.',
     href: '/concepts/hosts/',
   },
   {
     title: 'Specs',
-    blurb: 'Define an application once and launch it many times.',
+    blurb: 'Define an app once in Docker Compose and launch it as many times as needed.',
     href: '/concepts/specs/#templates',
   },
   {
     title: 'Playgrounds',
-    blurb: 'A long-running application instance on an owned Host.',
+    blurb: 'Live, isolated environments with automatic HTTPS URLs, logs, and terminals.',
     href: '/concepts/playgrounds/',
   },
   {
     title: 'Repositories',
-    blurb: 'Git repositories connected to Fibe.',
+    blurb: 'Connect GitHub or Gitea repositories to build, branch, and deploy straight from Git.',
     href: '/concepts/repositories/',
   },
   {
     title: 'Agents',
-    blurb: 'AI coding assistants running in isolated container runtimes on owned Hosts.',
+    blurb: 'Claude Code, Codex, Gemini, Antigravity, and OpenCode running safely in isolated containers.',
     href: '/concepts/agents/',
   },
   {
     title: 'Tasks',
-    blurb: 'Scheduled, manual, and event-driven jobs.',
+    blurb: 'Run migrations, test suites, and recurring jobs on a schedule or Git push.',
     href: '/concepts/tasks/',
     enterprise: true,
   },
   {
     title: 'Docker Compose to Fibe',
-    blurb: 'Launch a Docker Compose application as a Fibe template.',
+    blurb: 'Turn an existing docker-compose.yml into a shareable Fibe template in minutes.',
     href: '/authoring/compose-to-fibe/',
   },
   {
     title: 'Fibe SDK / CLI / MCP',
-    blurb: 'Use Fibe from Go code, a terminal, or an AI assistant via MCP.',
+    blurb: 'Automate Fibe from the terminal, Go code, or any AI assistant over MCP.',
     href: '/sdk/intro/',
   },
   {
     title: 'Teams & Quotas',
-    blurb: 'Share resources under Team roles and configurable resource quotas.',
+    blurb: 'Shared workspaces with role-based access, Secret Vault, and per-Team limits.',
     href: '/concepts/teams/',
     enterprise: true,
   },
@@ -61,9 +61,9 @@ export default function FeatureGrid() {
       <div className={`fx-wrap ${styles.layout}`}>
         <div className={styles.head}>
           <h2 id="key-concepts-heading" className="fx-headline">
-            Everything in the guide.
+            Everything built in.
           </h2>
-          <p className="fx-lede">The building blocks both editions share, and what Enterprise adds on top.</p>
+          <p className="fx-lede">The core tools included in every edition, plus what Enterprise adds for teams.</p>
         </div>
         <ul className={styles.index}>
           {FEATURES.map(({title, blurb, href, enterprise}) => (

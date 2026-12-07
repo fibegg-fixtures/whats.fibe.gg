@@ -136,12 +136,12 @@ export default function UseCases() {
             <span className="fx-quiet"> For every kind of builder.</span>
           </h1>
           <p className="fx-lede">
-            Turn a Docker Compose file into isolated Playgrounds on owned Hosts, and pair them with AI coding Agents to
-            build, test and operate software without cloud lock-in.
+            Turn any Docker Compose file into live, isolated Playgrounds on your own servers—paired with AI coding
+            Agents to build, test, and ship software with zero cloud lock-in.
           </p>
           <div className="fx-actions">
             <a className="button button--primary button--lg" href="#reasons">
-              Find the reasons
+              Explore use cases
             </a>
             <MoreLink to="/early-access/">Get early access</MoreLink>
           </div>
@@ -175,10 +175,10 @@ export default function UseCases() {
           <div className="fx-wrap">
             <div className={styles.head}>
               <h2 id="reasons-heading" className="fx-headline">
-                Different backgrounds.
-                <span className="fx-quiet"> Different reasons.</span>
+                Built for how real people ship.
+                <span className="fx-quiet"> Pick where you&rsquo;re starting.</span>
               </h2>
-              <p className="fx-lede">Find the quadrant that fits, or one of the three paths beside it.</p>
+              <p className="fx-lede">Jump straight to the workflow that fits best, or explore the three tracks beside it.</p>
             </div>
             <div className={styles.reasons}>
               <BackgroundMatrix />
@@ -209,8 +209,8 @@ export default function UseCases() {
           <div className="fx-wrap">
             <div className={styles.head}>
               <h2 id="solutions-heading" className="fx-headline">
-                Solutions.
-                <span className="fx-quiet"> From routine work to new ground.</span>
+                What you can run.
+                <span className="fx-quiet"> From daily deployments to AI workflows.</span>
               </h2>
             </div>
             <ol className={styles.index}>
@@ -228,8 +228,8 @@ export default function UseCases() {
           <section id="principles" className={`fx-wrap ${styles.anchor} ${styles.principlesBlock}`} aria-labelledby="principles-heading">
             <div className={styles.head}>
               <h2 id="principles-heading" className="fx-headline">
-                Principles.
-                <span className="fx-quiet"> Behind every reason.</span>
+                Why teams choose Fibe.
+                <span className="fx-quiet"> Built to last, owned by you.</span>
               </h2>
             </div>
             <div className={styles.principles}>
@@ -255,9 +255,9 @@ export default function UseCases() {
           <section className={`fx-wrap ${styles.close}`} aria-labelledby="close-heading">
             <div className={styles.closeLead}>
               <h2 id="close-heading" className="fx-title">
-                Practice or theory.
+                Ready to try it?
               </h2>
-              <p>Spin up a real application, or read how Fibe works under the hood.</p>
+              <p>Launch a real app on your own server today, or browse the guides first.</p>
               <div className="fx-actions">
                 <Link className="button button--primary" to="/early-access/">
                   Get early access

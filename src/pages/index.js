@@ -13,8 +13,8 @@ const EDITIONS = [
   {
     id: 'community',
     name: 'Community',
-    pitch: 'Single-account self-hosted edition with a Personal workspace.',
-    stack: 'SQLite · Built-in storage · One application image',
+    pitch: 'Free and self-hosted for solo builders. Everything you need to run Playgrounds and Agents on your own server.',
+    stack: 'Single container · Built-in storage (SQLite)',
     rows: [
       'Personal workspace',
       'Hosts and Playgrounds',
@@ -29,8 +29,8 @@ const EDITIONS = [
   {
     id: 'enterprise',
     name: 'Enterprise',
-    pitch: 'For Teams that share, automate and audit their work.',
-    stack: 'PostgreSQL · Redis · S3',
+    pitch: 'For engineering teams that share infrastructure, automate jobs, and need full governance.',
+    stack: 'Scales with PostgreSQL · Redis · S3',
     lead: 'Everything in Community',
     rows: [
       'Everything in Community',
@@ -48,13 +48,13 @@ const EDITIONS = [
 const MORE = [
   {
     title: 'Use cases',
-    blurb: 'Seven builder paths, one workshop. Find the setup that fits each background.',
+    blurb: 'See how solo builders, small businesses, engineering teams, and researchers ship with Fibe.',
     href: '/use-cases/',
     cta: 'See the use cases',
   },
   {
     title: 'Questions',
-    blurb: 'Short answers about what Fibe is, who it is for and where to get help.',
+    blurb: 'Quick answers on pricing, self-hosting, privacy, and how to get started.',
     href: '/questions/',
     cta: 'Read the answers',
   },
@@ -100,12 +100,12 @@ export default function Home() {
   return (
     <Layout
       title="What's Fibe"
-      description="Fibe turns a Docker Compose file into long-running Playgrounds on Hosts its operators own, alongside AI coding Agents. The guide for Community and Enterprise."
+      description="Turn any Docker Compose file into live Playgrounds on your own servers, right alongside AI coding Agents. Free Community edition and Enterprise for Teams."
     >
       <Head>
         <link rel="canonical" href="https://whats.fibe.gg/" />
         <meta property="og:title" content="What's Fibe" />
-        <meta property="og:description" content="Self-hosted Playgrounds, Tasks, Agents and reusable Specs for Community and Enterprise." />
+        <meta property="og:description" content="Turn any Docker Compose file into live Playgrounds on your own servers, with AI coding Agents built right in." />
         <meta property="og:url" content="https://whats.fibe.gg/" />
       </Head>
       <Hero />
@@ -117,8 +117,8 @@ export default function Home() {
                 Runs on any Linux server.
               </h2>
               <p className="fx-lede">
-                Any Linux machine with Docker and SSH becomes a Host—including the server running Fibe itself. Fibe
-                configures HTTPS and routing automatically so every Playground gets its own URL in minutes.
+                Any Linux server with Docker and SSH becomes a Host—even the machine running Fibe itself. HTTPS and
+                routing are automatic, so every app gets a live URL in minutes.
               </p>
               <div className="fx-actions">
                 <MoreLink to="/concepts/hosts/">Connect a Host</MoreLink>
@@ -144,8 +144,8 @@ export default function Home() {
               <span className="fx-quiet"> Launch it again and again.</span>
             </h2>
             <p className="fx-lede">
-              A Spec records a Compose definition and its launch inputs. Every launch becomes a long-running Playground
-              with its own services, URLs, logs and terminals.
+              Save your Docker Compose setup once as a Spec, then spin up as many isolated Playgrounds as you need—each
+              with its own HTTPS URLs, live logs, and terminals.
             </p>
             <div className="fx-actions">
               <MoreLink to="/concepts/specs/">Specs</MoreLink>
@@ -177,11 +177,11 @@ export default function Home() {
           <div className={`fx-wrap ${styles.split} ${styles.splitReverse}`}>
             <div className={styles.splitText}>
               <h2 id="agents-heading" className="fx-headline">
-                Coding Agents, running on private Hosts.
+                AI coding Agents, on your own servers.
               </h2>
               <p className="fx-lede">
-                Run Claude Code, OpenAI Codex, Gemini, Antigravity and OpenCode side by side in isolated containers—reached
-                from the web, iPhone, Mac, CLI or MCP.
+                Run Claude Code, OpenAI Codex, Gemini, Antigravity, and OpenCode side by side in isolated containers—and
+                work with them from the web, iPhone, Mac, CLI, or MCP.
               </p>
               <div className="fx-actions">
                 <MoreLink to="/concepts/agents/">Agents</MoreLink>
@@ -206,8 +206,8 @@ export default function Home() {
               Scriptable, end to end.
             </h2>
             <p className="fx-lede">
-              The fibe CLI, the Go library and the MCP server drive the same workflows as the app, so a terminal, a script
-              or an AI assistant can run Fibe too.
+              Everything you can do in the app also works from the fibe CLI, the Go SDK, and the built-in MCP
+              server—ready for your scripts, CI pipelines, and local AI assistants.
             </p>
             <InstallCommand />
             <div className="fx-actions">
@@ -224,7 +224,8 @@ export default function Home() {
                 Two editions. One core.
               </h2>
               <p className="fx-lede">
-                Every page of the Community guide also applies to Enterprise, which adds Teams and automation on top.
+                Start free with Community on a single server, or scale up to Enterprise when your team needs shared
+                workspaces, automation, and audit trails.
               </p>
             </div>
             <div className={styles.editions}>
@@ -276,8 +277,8 @@ export default function Home() {
 
             <div className={styles.close}>
               <div className={styles.closeLead}>
-                <h2 className="fx-title">Early access opens in waves.</h2>
-                <p>Subscribe for the next wave, or ask for a spot on fibe.gg. Self-hosting starts with the guide.</p>
+                <h2 className="fx-title">Ready to try Fibe?</h2>
+                <p>Self-host Community for free today, or join the next invite wave for hosted fibe.gg.</p>
                 <div className="fx-actions">
                   <Link className="button button--primary" to="/early-access/">
                     Get early access

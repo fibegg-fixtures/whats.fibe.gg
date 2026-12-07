@@ -9,7 +9,7 @@ const __dirname = path.dirname(__filename);
 /** @type {import('@docusaurus/types').Config} */
 const config = {
   title: 'Fibe',
-  tagline: 'Self-hosted Playgrounds, Tasks, Agents and reusable Specs for Community and Enterprise.',
+  tagline: 'Turn any Docker Compose file into live Playgrounds and AI coding Agents on your own servers.',
   favicon: 'img/favicon.ico',
 
   url: 'https://whats.fibe.gg',
@@ -101,7 +101,7 @@ const config = {
     ({
       image: 'img/og-default.png',
       metadata: [
-        {name: 'description', content: 'Native FIBE guide: Hosts, Specs, Repositories, Teams, Tasks, Agents, Library and long-running Playgrounds.'},
+        {name: 'description', content: 'Run Docker Compose apps and AI coding Agents on your own servers—with Hosts, Specs, Playgrounds, Teams, Tasks, and Library.'},
         {name: 'keywords', content: 'Fibe, fibe.gg, Docker, Docker Compose, dev environment, AI agent, Agent, Host, Playground, Task, Bazaar, template, developer tools'},
         {name: 'author', content: 'Fibe'},
         {name: 'twitter:image:alt', content: 'Fibe user guide'},

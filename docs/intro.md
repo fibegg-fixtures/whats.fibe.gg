@@ -1,6 +1,6 @@
 ---
 title: Welcome to Fibe
-description: Self-hosted Fibe runs Docker workloads on Hosts the operator controls. Connect a Repository, define a Spec, then launch a long-running Playground or a finite Task.
+description: Run Docker Compose apps and AI coding Agents on your own servers. Connect a Repository, define a Spec, and launch a live Playground or scheduled Task.
 slug: /intro
 sidebar_position: 1
 sidebar_label: Welcome
@@ -8,7 +8,7 @@ image: /img/og/intro.png
 keywords: [Fibe, self-hosted, getting started, Docker, Host, Repository, Spec, Playground, Agent]
 ---
 
-Fibe is a self-hosted application for running Docker Compose workloads and AI coding Agents on Hosts the operator controls. The Rust API runs durable background jobs, and the React web app serves the workspace and administration interface. Community installations run as one container with SQLite and built-in local storage; Enterprise installations run on PostgreSQL, Redis and S3-compatible storage.
+Fibe runs Docker Compose workloads and AI coding Agents on your own Linux servers—with automatic HTTPS, live logs, terminals, and background jobs built in. **Community** ships as a single container with built-in SQLite and local storage for solo builders; **Enterprise** scales on PostgreSQL, Redis, and S3 for Teams and automation.
 
 ## The first workflow
 

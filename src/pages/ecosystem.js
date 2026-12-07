@@ -37,13 +37,13 @@ const EXTRA_ICONS = {
 const EDITIONS = [
   {
     name: 'Community',
-    blurb: 'Single-account self-hosted edition with a Personal workspace.',
+    blurb: 'Free and self-hosted for solo builders—Playgrounds, Specs, and Agents on your own server.',
     to: '/community/',
     cta: 'Read the Community guide',
   },
   {
     name: 'Enterprise',
-    blurb: 'For Teams that share, automate and audit their work.',
+    blurb: 'For teams that share infrastructure, automate jobs, and need full governance.',
     to: '/enterprise/',
     cta: 'Read the Enterprise guide',
   },
@@ -190,7 +190,7 @@ export default function Ecosystem() {
   return (
     <Layout
       title="Ecosystem"
-      description="Fibe Hosts, Fibe Agents, the fibe CLI and Go SDK, fibe-agent and fibe-oauth: one self-hosted workshop on every screen a team uses."
+      description="Control Fibe from iPhone, iPad, Mac, your terminal, or any AI assistant. Explore Fibe Hosts, Fibe Agents, the fibe CLI, Go SDK, and open-source tools."
     >
       <Head>
         <link rel="canonical" href="https://whats.fibe.gg/ecosystem/" />
@@ -199,13 +199,12 @@ export default function Ecosystem() {
         <header className={`fx-band ${styles.hero}`}>
           <div className="fx-wrap fx-center">
             <h1 className={`fx-display ${styles.heroTitle}`}>
-              One workshop.
-              <span className="fx-quiet"> On every screen.</span>
+              Fibe everywhere you work.
+              <span className="fx-quiet"> Phone, Mac, terminal, and AI assistants.</span>
             </h1>
             <p className="fx-lede">
-              Fibe runs Docker Compose environments and AI coding Agents on self-hosted servers. Around it sits a
-              focused family of apps and tools: spin up a server from a phone, steer an Agent from a Mac and automate
-              the rest from a terminal.
+              Run Docker Compose apps and AI coding Agents on your own servers—spin up a machine from your phone, steer
+              Agents from your Mac, and automate everything else from the command line or MCP.
             </p>
             <div className="fx-actions">
               <Link className="button button--primary button--lg" to="/early-access/">
@@ -233,7 +232,7 @@ export default function Ecosystem() {
               </h2>
               <p className="fx-lede">
                 Spin up servers and virtual machines with Fibe Hosts, then steer coding Agents and manage installations
-                from Fibe Agents—fast, native, and built for everyday work.
+                from Fibe Agents—fast, responsive, and designed for everyday work.
               </p>
             </div>
           </div>
@@ -246,12 +245,12 @@ export default function Ecosystem() {
           <div className="fx-wrap">
             <div className="fx-center">
               <h2 id="tools-heading" className="fx-headline">
-                Developer tools.
-                <span className="fx-quiet"> Open source to the core.</span>
+                CLI, SDK, and open-source tools.
+                <span className="fx-quiet"> Automate and extend everything.</span>
               </h2>
               <p className="fx-lede">
-                Building blocks to read, run and extend: the command line and Go library, the runtime inside every
-                Agent and the service that signs Agents in.
+                Drive every workflow from the terminal or Go, connect Claude, Codex, or any MCP client, and inspect or
+                extend the open-source Agent runtime.
               </p>
             </div>
             <ul className={styles.toolList}>
@@ -300,9 +299,9 @@ export default function Ecosystem() {
           <div className={`fx-wrap ${styles.close}`}>
             <div className={styles.closeLead}>
               <h2 id="close-heading" className="fx-title">
-                Start with the core.
+                Start with Fibe.
               </h2>
-              <p>Every app and tool connects to a Fibe installation. Pick an edition, or ask for a spot on fibe.gg.</p>
+              <p>Every app and tool connects to your Fibe server. Self-host in minutes, or request a spot on fibe.gg.</p>
               <div className="fx-actions">
                 <Link className="button button--primary" to="/early-access/">
                   Get early access

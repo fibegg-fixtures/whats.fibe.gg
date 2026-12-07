@@ -19,9 +19,9 @@ export const MARQUEE = [
 
 // The Fibe way, in three steps.
 export const WAY = [
-  {step: 'Install or sign up', note: 'Self-host Community or Enterprise on owned servers, or request a spot on fibe.gg.'},
+  {step: 'Install or sign up', note: 'Self-host Community or Enterprise on your own servers, or request a spot on fibe.gg.'},
   {step: 'Start an Agent', note: 'Claude Code, OpenAI Codex, Gemini, Antigravity or OpenCode.'},
-  {step: 'Build and launch', note: 'Chat with the Agent and ship Docker Compose Playgrounds with HTTPS URLs.'},
+  {step: 'Build and launch', note: 'Chat with the Agent and ship live Playgrounds with automatic HTTPS URLs.'},
 ];
 
 // The background matrix: row = domain expertise, column = development experience.
@@ -41,7 +41,7 @@ export const MATRIX = [
     code: true,
     position: 'No domain expertise, development experience',
     title: 'Sharpen the tools',
-    sub: 'Work from a phone, build focused internal tools and automate checks on owned hardware.',
+    sub: 'Work from your phone, build focused internal tools, and automate checks on your own hardware.',
   },
   {
     id: 'product',
@@ -49,7 +49,7 @@ export const MATRIX = [
     code: false,
     position: 'Domain expertise, no development experience',
     title: 'Turn expertise into software',
-    sub: 'Build custom workflows and validations directly from domain knowledge.',
+    sub: 'Turn what you know about your industry into working software—no engineering background needed.',
   },
   {
     id: 'compete',
@@ -66,7 +66,7 @@ export const MATRIX_EXTRA = [
     id: 'fun',
     who: 'Anyone.',
     title: 'For fun',
-    sub: 'Custom game, interactive experiment or weekend app on an owned Host.',
+    sub: 'A custom game, weekend app, or interactive experiment—live at a real URL in minutes.',
   },
   {
     id: 'cto',
@@ -89,15 +89,15 @@ export const PERSONAS = [
     tone: 'alt',
     title: 'Build it for fun.',
     quiet: 'Without the server plumbing.',
-    lede: 'Skip manual reverse-proxy and TLS setup and launch Docker Compose side projects with HTTPS in minutes:',
+    lede: 'Skip server configs and SSL headaches—launch side projects with automatic HTTPS in minutes:',
     list: [
-      ['TeamSpeak or voice server', 'Hosted on an owned machine for friends.'],
+      ['TeamSpeak or voice server', 'Private voice server hosted for friends.'],
       ['Word or party games', 'Customized with house rules and shared via a live URL.'],
       ['Multiplayer experiments', 'Prototype, share a link and tear it down when finished.'],
     ],
     example: {
       action: 'Prototype a game.',
-      text: 'For example, spin up a multiplayer browser game in a Playground, invite friends with its HTTPS link and iterate with an Agent.',
+      text: 'Spin up a multiplayer browser game in a Playground, invite friends with its HTTPS link, and iterate live with an Agent.',
     },
   },
   {
@@ -105,51 +105,51 @@ export const PERSONAS = [
     tone: 'light',
     title: 'Run the business.',
     quiet: 'Software without agency overhead.',
-    lede: 'A booking site for a shop, an internal inventory tracker or a simple operations dashboard should not require a six-figure agency quote. Put Docker Compose and coding Agents to work:',
+    lede: 'A booking site for a shop, an internal inventory tracker, or a simple operations dashboard shouldn’t require a six-figure agency quote. Put Docker Compose and coding Agents to work:',
     list: [
-      ['Compose Templates', 'Launch open-source apps and custom web tools from reusable Docker Compose definitions.'],
-      ['Browser-driven setup', 'Configure domains, environment variables and deployments from the web interface.'],
-      ['Automatic HTTPS', 'Each Playground receives its own URL and TLS certificate on the connected Host.'],
+      ['Ready-to-run templates', 'Launch open-source apps and custom tools without building from scratch.'],
+      ['Simple web setup', 'Configure domains, settings, and deployments right from your browser.'],
+      ['Automatic HTTPS', 'Every app gets a live HTTPS URL automatically—no manual certificates.'],
       ['Built-in Agents', 'Chat with an AI coding Agent to customize layouts, add forms or fix issues.'],
     ],
     example: {
       action: 'Launch internal software faster.',
-      text: 'For example, self-host an open-source invoicing or inventory tool from a Compose Spec and let an Agent tailor it to the workflow.',
+      text: 'Self-host an open-source invoicing or inventory tool from a Compose Spec and let an Agent tailor it to the workflow.',
     },
   },
   {
     id: 'product',
     tone: 'alt',
-    title: 'Digitize the experience.',
-    quiet: 'Domain knowledge is the heart of a product.',
-    lede: 'Dentists, dispatchers, architects and growers know exactly what their trades need, while infrastructure setup gets in the way. Focus on domain rules while Fibe runs the stack:',
+    title: 'Turn expertise into software.',
+    quiet: 'Domain knowledge is the real product.',
+    lede: 'Dentists, dispatchers, architects, and business owners know exactly what their industry needs—server setup shouldn’t get in the way. Focus on what you know while Fibe handles the infrastructure:',
     list: [
-      ['Work with an Agent', 'Describe domain rules and iterate on a real repository from chat.'],
+      ['Build in plain language', 'Describe how your business works and iterate on real code in chat.'],
       ['Share a live URL', 'Every Playground gets an HTTPS address ready to send to colleagues or customers.'],
       ['Branch and test safely', 'Launch a copy on a separate branch, review the result and tear it down when finished.'],
     ],
     example: {
-      action: 'Turn domain knowledge into working software.',
-      text: 'For example, build a local invoicing or scheduling tool tailored to regional rules and test each revision on its own Playground URL.',
+      action: 'Ship domain-specific tools fast.',
+      text: 'Build a local invoicing or scheduling tool tailored to regional rules and test each revision on its own Playground URL.',
     },
   },
   {
     id: 'sharpen',
     tone: 'light',
-    title: 'Own the craft.',
-    quiet: 'Finish what never had time.',
-    lede: 'Developers often know the exact tool or test suite a project needs, without a free afternoon to wire up infrastructure. With Fibe, engineers can:',
+    title: 'Ship the tools you always wanted.',
+    quiet: 'Without losing a weekend to setup.',
+    lede: 'You already know the exact tool or test suite your project needs—you just don’t have a free afternoon to wire up servers. With Fibe, you can:',
     list: [
       [
         'Finish the CI suite',
         'Run end-to-end suites, integration checks and migration verifications in repeatable Compose environments.',
       ],
-      ['Self-host on owned hardware', 'Own server, own GPU, own rules. Set up the Host once and reuse Specs across projects.'],
-      ['Work from a phone or Mac', 'Check Playgrounds, steer Agents and launch updates through Fibe Agents from anywhere.'],
+      ['Self-host on your own hardware', 'Your server, your GPU, your rules—set up the Host once and reuse Specs across projects.'],
+      ['Work from iPhone or Mac', 'Check Playgrounds, steer Agents, and launch updates from anywhere with Fibe Agents.'],
     ],
     example: {
       action: 'Run the same stack everywhere.',
-      text: 'For example, full-stack verification: keep one docker-compose.yml that runs locally and as a Fibe Playground or Enterprise Task.',
+      text: 'Keep one docker-compose.yml that runs locally and as a Fibe Playground or Enterprise Task.',
     },
   },
   {
@@ -157,7 +157,7 @@ export const PERSONAS = [
     tone: 'alt',
     title: 'Level the playing field.',
     quiet: 'Ship with a lean team.',
-    lede: 'When the architecture and trade-offs are already clear, infrastructure setup should not slow down delivery. Turn a Compose file and a small team into parallel shipping capacity:',
+    lede: 'When the architecture and trade-offs are already clear, server setup shouldn’t slow down delivery. Turn a Compose file and a small team into parallel shipping capacity:',
     list: [
       ['Reproducible environments', 'Turn one Spec into staging, QA and feature-branch Playgrounds on demand.'],
       ['Automated verification', 'Run tests, migrations and builds as scheduled or Git-triggered Tasks on Enterprise.'],
@@ -165,7 +165,7 @@ export const PERSONAS = [
     ],
     example: {
       action: 'Coordinate parallel work from anywhere.',
-      text: 'For example, launch three Playgrounds of an application on separate subdomains and steer Agents across them from iPhone or Mac.',
+      text: 'Launch three Playgrounds of an app on separate subdomains and steer Agents across them from iPhone or Mac.',
     },
     media: {
       src: '/img/ecosystem/agents-rich.jpg',
@@ -194,15 +194,15 @@ export const PERSONAS = [
     ],
     example: {
       action: 'Run Agents inside real team workflows.',
-      text: 'For example, teams launch isolated Playgrounds from a shared Spec, run Agents configured with the organization’s chosen LLM providers and review changes through normal pull requests.',
+      text: 'Teams launch isolated Playgrounds from a shared Spec, run Agents with the organization’s chosen LLM providers, and review changes through normal pull requests.',
     },
   },
   {
     id: 'research',
     tone: 'light',
-    title: 'Take isolation seriously.',
-    quiet: 'Sharp tools require protection.',
-    lede: 'Coding Agents should not run directly on a personal laptop with unrestricted access to every local key. Put Agents inside reproducible containers instead:',
+    title: 'Run AI Agents safely.',
+    quiet: 'Full isolation, zero guesswork.',
+    lede: 'Don’t run coding Agents directly on your laptop with full access to local SSH keys and secrets. Give every Agent its own isolated container instead:',
     list: [
       ['Container isolation and scoped keys', 'Control which Host each Agent runs on and which API-key scopes it holds.'],
       [
@@ -216,14 +216,14 @@ export const PERSONAS = [
     ],
     example: {
       action: 'Run repeatable Agent evaluations.',
-      text: 'For example, define a fixed benchmark environment in a Spec, configure Agents with explicit Skills and mounted files, and inspect each run in isolation.',
+      text: 'Define a fixed benchmark environment in a Spec, configure Agents with explicit Skills and mounted files, and inspect each run in isolation.',
     },
   },
 ];
 
 // Ordered from the routine to new ground.
 export const SOLUTIONS = [
-  {title: 'Production deployment', desc: 'Deploy web apps and services on owned Hosts with automatic TLS and repeatable Spec rollouts.'},
+  {title: 'Production deployment', desc: 'Deploy web apps and services on your own servers with automatic HTTPS and repeatable rollouts.'},
   {title: 'Staging & UAT', desc: 'Spin up matching staging and UAT Playgrounds from the same Spec whenever a team needs them.'},
   {
     title: 'Build & test in CI',
@@ -237,7 +237,7 @@ export const SOLUTIONS = [
     title: 'Software distribution',
     desc: 'Share a live preview Playground URL for a plugin, integration or demo app so reviewers can try it with nothing to install.',
   },
-  {title: 'Self-hosting', desc: 'Run open-source tools on owned servers with repeatable Specs and automatic HTTPS.'},
+  {title: 'Self-hosting', desc: 'Run open-source apps on your own servers with automatic HTTPS and zero manual proxy setup.'},
   {title: 'Build in public', desc: 'Share live Playground URLs for prototypes, demos and work in progress.'},
   {
     title: 'Ephemeral environments',
@@ -245,7 +245,7 @@ export const SOLUTIONS = [
   },
   {
     title: 'Remote coding Agents',
-    desc: 'Run always-on coding Agents on owned Hosts, reached through Bridge, Apple apps, CLI or MCP.',
+    desc: 'Run always-on coding Agents on your own servers, accessible from the web, iPhone, Mac, CLI, or MCP.',
   },
 ];
 
@@ -255,17 +255,17 @@ export const PRINCIPLES = [
     title: 'Total control.',
     kicker: 'Own the stack.',
     list: [
-      ['Self-host anywhere:', ' run Fibe Community or Enterprise on Linux servers under operator control, or join the hosted fibe.gg beta.'],
+      ['Self-host anywhere:', ' run Fibe Community or Enterprise on your own Linux servers, or join the hosted fibe.gg beta.'],
       ['Bring any LLM provider:', ' connect API keys or CLI provider subscriptions (Claude Code, OpenAI Codex, Gemini, Antigravity, OpenCode) with no vendor lock-in.'],
-      ['Keep data in place:', ' Hosts, containers, repositories and credentials stay where the operator puts them.'],
+      ['Keep data in place:', ' servers, containers, repositories, and secrets stay strictly where you put them.'],
     ],
   },
   {
-    title: 'Boring core.',
-    kicker: 'Helps anyone start, scales with skill.',
+    title: 'Built on proven tools.',
+    kicker: 'Simple to start, ready to scale.',
     list: [
       ['Standard Docker Compose', ' powers Specs, Playgrounds and Tasks.'],
-      ['Proven building blocks', ' — SSH, Traefik, Git, SQLite or PostgreSQL — keep operations predictable.'],
+      ['Automatic HTTPS and Git', ' keep deployments clean, predictable, and easy to inspect.'],
       ['Opt-in Agents', ', added whenever automation helps.'],
     ],
   },

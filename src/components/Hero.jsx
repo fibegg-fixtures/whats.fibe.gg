@@ -13,8 +13,8 @@ export default function Hero() {
           <span className="fx-quiet"> Playground out.</span>
         </h1>
         <p className="fx-lede">
-          Fibe turns a Docker Compose file into live, long-running Playgrounds on self-hosted servers—right alongside AI
-          coding Agents. Free Community edition for solo builders, Enterprise for Teams.
+          Turn any Docker Compose file into live, isolated Playgrounds on your own servers—with AI coding Agents built
+          right in. Free for solo builders, built to scale for Teams.
         </p>
         <div className="fx-actions">
           <Link className="button button--primary button--lg" to="/community/">

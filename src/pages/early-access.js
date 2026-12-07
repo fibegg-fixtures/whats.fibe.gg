@@ -7,7 +7,7 @@ export default function EarlyAccess() {
   return (
     <Layout
       title="Early access"
-      description="Fibe is opening up in waves. Subscribe for the launch notification, or email beta@fibe.gg for early access."
+      description="Self-host Fibe Community for free today, or join the next invite wave for hosted fibe.gg."
     >
       <main>
         <section className={`fx-band ${styles.band}`} aria-labelledby="early-access-heading">
@@ -17,8 +17,8 @@ export default function EarlyAccess() {
               <span className="fx-quiet"> Opening in waves.</span>
             </h1>
             <p className="fx-lede">
-              Fibe on fibe.gg is in closed beta and opens to new builders in waves. Subscribe to the latest updates and
-              get one email when the next wave opens.
+              Want hosted Fibe without managing servers? Join the list for the next invite wave—or self-host Fibe
+              Community for free right now.
             </p>
 
             <form
@@ -58,15 +58,15 @@ export default function EarlyAccess() {
               <h2 id="request-heading" className={styles.pathTitle}>
                 Request early access
               </h2>
-              <p>Include a short note on the project or team use case. Every request is read.</p>
+              <p>Tell us briefly what you&rsquo;re building or how your team plans to use Fibe. We read every request.</p>
               <a className="fx-more" href="mailto:beta@fibe.gg?subject=Beta%20access%20request">
                 Email beta@fibe.gg
                 <Chevron />
               </a>
             </div>
             <div className={styles.path}>
-              <h2 className={styles.pathTitle}>Prefer self-hosting?</h2>
-              <p>Run Fibe Community or Enterprise on owned servers with the deployment guides.</p>
+              <h2 className={styles.pathTitle}>Start self-hosting today</h2>
+              <p>Run Fibe Community or Enterprise on any Linux server in minutes.</p>
               <div className={styles.pathLinks}>
                 <MoreLink to="/community/">Community guide</MoreLink>
                 <MoreLink to="/enterprise/">Enterprise guide</MoreLink>

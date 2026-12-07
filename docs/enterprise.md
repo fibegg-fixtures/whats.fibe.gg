@@ -8,7 +8,7 @@ image: /img/og/enterprise.png
 keywords: [Fibe Enterprise, Teams, Tasks, Library, Bazaar, ENV packs, Vault, webhooks, Audit Logs, PostgreSQL]
 ---
 
-Fibe Enterprise is the edition for organizations. It runs on PostgreSQL, Redis and S3-compatible storage (bundled SeaweedFS or external S3), and it includes everything in [Fibe Community](/community/): Hosts, Repositories, Specs, Playgrounds, Agents, Fibe Templates and the SDK. The pages in this section cover what Enterprise adds.
+Fibe Enterprise is built for teams and organizations. It runs on PostgreSQL, Redis, and S3-compatible storage (bundled SeaweedFS or external S3), and includes everything in [Fibe Community](/community/)—Hosts, Repositories, Specs, Playgrounds, Agents, Fibe Templates, and the SDK—plus shared Team workspaces, automation, and governance.
 
 ## What Enterprise adds
 

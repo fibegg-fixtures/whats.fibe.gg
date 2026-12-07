@@ -44,7 +44,7 @@ export default function Questions() {
   return (
     <Layout
       title="Questions"
-      description="Answers to the most common questions about Fibe: what it is, who it is for, how to get started and where to get help."
+      description="Quick answers to common questions about Fibe—pricing, self-hosting, privacy, and how to get started."
     >
       <Head>
         <script type="application/ld+json">{JSON.stringify(faqJsonLd)}</script>
@@ -56,7 +56,8 @@ export default function Questions() {
               Questions.
             </h1>
             <p className={`fx-lede ${styles.lede}`}>
-              Short answers to what people ask most: what Fibe is, who it is for, how to start and where to get help.
+              Quick answers to the most common questions—what Fibe is, pricing, self-hosting, privacy, and how to get
+              started.
             </p>
 
             <div className={styles.list}>

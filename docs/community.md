@@ -1,6 +1,6 @@
 ---
 title: Fibe Community
-description: Fibe Community runs Docker Compose applications on Hosts the operator controls, from a single-account Personal workspace, with Agents, Repositories, Specs and long-running Playgrounds.
+description: Fibe Community is the free self-hosted edition for solo builders—run Docker Compose Playgrounds, Specs, Repositories, and AI coding Agents on your own servers.
 slug: /community
 sidebar_position: 0
 sidebar_label: Community overview
@@ -8,7 +8,7 @@ image: /img/og/community.png
 keywords: [Fibe Community, self-hosted, Docker Compose, Host, Spec, Playground, Agent, SQLite]
 ---
 
-Fibe Community is the single-account self-hosted edition with a Personal workspace. It ships as one application image with SQLite and built-in local storage. Every page in this section also applies to Fibe Enterprise, which adds Teams, automation and governance features on top.
+Fibe Community is the free self-hosted edition for solo builders. It ships as one container with built-in SQLite and local storage—zero external databases to manage. Everything in this guide also applies to Fibe Enterprise, which adds Teams, automation, and governance on top.
 
 ## The useful path
 
