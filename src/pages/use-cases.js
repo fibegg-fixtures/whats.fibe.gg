@@ -105,6 +105,11 @@ function Persona({persona}) {
               {points}
               <aside className={styles.example} aria-label={`Example: ${persona.example.action.replace(/\.$/, '')}`}>
                 <p>{example}</p>
+                {persona.link && (
+                  <div className={styles.exampleAction}>
+                    <MoreLink to={persona.link.to}>{persona.link.label}</MoreLink>
+                  </div>
+                )}
               </aside>
             </div>
           </>

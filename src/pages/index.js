@@ -117,11 +117,12 @@ export default function Home() {
                 Runs on any Linux server.
               </h2>
               <p className="fx-lede">
-                Any Linux server with Docker and SSH becomes a Host—even the machine running Fibe itself. HTTPS and
-                routing are automatic, so every app gets a live URL in minutes.
+                Any Linux server with Docker and SSH becomes a Host—from a cloud VM to a private VPC or the machine
+                running Fibe itself. Get automatic HTTPS when public, or keep everything behind your own firewall rules.
               </p>
               <div className="fx-actions">
                 <MoreLink to="/concepts/hosts/">Connect a Host</MoreLink>
+                <MoreLink to="/security/">Private VPCs</MoreLink>
               </div>
             </div>
             <figure className={`fx-media ${styles.splitMedia} ${styles.portrait}`}>
@@ -180,11 +181,13 @@ export default function Home() {
                 AI coding Agents, on your own servers.
               </h2>
               <p className="fx-lede">
-                Run Claude Code, OpenAI Codex, Gemini, Antigravity, and OpenCode side by side in isolated containers—and
-                work with them from the web, iPhone, Mac, CLI, or MCP.
+                Mirror your local setup—providers, skills, mounted files, and MCP servers—running 24/7 in isolated
+                containers. Steer Agents from iPhone, Mac, or web, and wire them straight into CI/CD and schedules.
               </p>
               <div className="fx-actions">
-                <MoreLink to="/concepts/agents/">Agents</MoreLink>
+                <MoreLink to="/agents/">Tailored cloud Agents</MoreLink>
+                <MoreLink to="/security/">Local models &amp; offline mode</MoreLink>
+                <MoreLink to="/concepts/agents/">Agents guide</MoreLink>
               </div>
             </div>
             <figure className={`fx-media ${styles.splitMedia}`}>
@@ -193,6 +196,35 @@ export default function Home() {
                 alt="Configure Your AI Agent dialog with Gemini, Antigravity, Claude, Codex and OpenCode providers"
                 width="1074"
                 height="739"
+                loading="lazy"
+                decoding="async"
+              />
+            </figure>
+          </div>
+        </section>
+
+        <section className="fx-band" aria-labelledby="isolation-heading">
+          <div className={`fx-wrap ${styles.split}`}>
+            <div className={styles.splitText}>
+              <h2 id="isolation-heading" className={`fx-headline ${styles.twoLine}`}>
+                Total isolation.
+                <span className="fx-quiet"> Even completely offline.</span>
+              </h2>
+              <p className="fx-lede">
+                Place Hosts in a private VPC under your own security groups, pair every Agent with a resource-level Fibe
+                API key, and connect local models—so your code and prompts never leave your network.
+              </p>
+              <div className="fx-actions">
+                <MoreLink to="/security/">Explore Security &amp; Isolation</MoreLink>
+                <MoreLink to="/advanced/api-keys/">API key scopes</MoreLink>
+              </div>
+            </div>
+            <figure className={`fx-media ${styles.splitMedia} ${styles.portrait}`}>
+              <img
+                src="/img/screens/community/api-key.jpg"
+                alt="Create API Key dialog with label, expiry and granular per-resource scopes"
+                width="766"
+                height="815"
                 loading="lazy"
                 decoding="async"
               />
@@ -267,6 +299,7 @@ export default function Home() {
                 </p>
                 <div className="fx-actions">
                   <MoreLink to="/ecosystem/">Explore the ecosystem</MoreLink>
+                  <MoreLink to="/agents/">24/7 cloud Agents</MoreLink>
                 </div>
               </div>
               <div className={styles.phones} aria-hidden="true">

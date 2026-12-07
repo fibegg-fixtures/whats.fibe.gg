@@ -11,6 +11,9 @@
 .splitText :global(.fx-lede) {
   max-width: 32rem;
 }
+.twoLine span {
+  display: block;
+}
 .splitMedia {
   justify-self: center;
   width: 100%;

@@ -85,6 +85,8 @@ const COLUMNS = [
     links: [
       {name: 'fibe.gg', href: 'https://fibe.gg/'},
       {name: 'Use cases', href: '/use-cases/'},
+      {name: 'Agents', href: '/agents/'},
+      {name: 'Security', href: '/security/'},
       {name: 'Ecosystem', href: '/ecosystem/'},
       {name: 'Questions', href: '/questions/'},
       {name: 'Early access', href: '/early-access/'},

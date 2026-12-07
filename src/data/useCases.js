@@ -76,9 +76,9 @@ export const MATRIX_EXTRA = [
   },
   {
     id: 'research',
-    who: 'Researchers.',
-    title: 'Isolate and inspect Agents',
-    sub: 'Run Agents in isolated containers with scoped API keys, custom instructions and captured provider traces.',
+    who: 'Security teams & researchers.',
+    title: 'Isolate Agents—even offline',
+    sub: 'Place Hosts in private VPCs with custom security groups, issue resource-scoped Fibe API keys, and run local models with zero internet egress.',
   },
 ];
 
@@ -184,39 +184,50 @@ export const PERSONAS = [
         'Product and QA launch isolated Playgrounds from Specs to verify user stories and bug fixes on real URLs.',
       ],
       [
-        'Shared Team ownership',
-        'Enterprise Teams group Hosts, Repositories, Specs, Playgrounds and Agents with role-based access and quotas.',
+        'Tailored, always-on team Agents',
+        'Standardize providers, skills, rules, mounted files, and MCP servers with Enterprise Agent Defaults and Presets—available 24/7 from mobile, web, and CI/CD.',
       ],
       [
         'Visibility and control',
-        'Keep credentials in the Secret Vault, review actions in Audit Logs and automate checks with Git-triggered Tasks.',
+        'Keep credentials in the Secret Vault, review actions in Audit Logs and wake Agents automatically from Git triggers and scheduled Tasks.',
       ],
     ],
     example: {
       action: 'Run Agents inside real team workflows.',
-      text: 'Teams launch isolated Playgrounds from a shared Spec, run Agents with the organization’s chosen LLM providers, and review changes through normal pull requests.',
+      text: 'Teams launch isolated Playgrounds from a shared Spec, run tailored 24/7 Agents wired into CI/CD and mobile, and review changes through normal pull requests.',
+    },
+    link: {
+      label: 'Explore tailored cloud Agents',
+      to: '/agents/',
     },
   },
   {
     id: 'research',
     tone: 'light',
     title: 'Run AI Agents safely.',
-    quiet: 'Full isolation, zero guesswork.',
-    lede: 'Don’t run coding Agents directly on your laptop with full access to local SSH keys and secrets. Give every Agent its own isolated container instead:',
+    quiet: 'Full isolation, even offline.',
+    lede: 'Never give coding Agents unrestricted access to laptops, credentials, or public networks. Lock down every layer from VPC security groups to local models:',
     list: [
-      ['Container isolation and scoped keys', 'Control which Host each Agent runs on and which API-key scopes it holds.'],
       [
-        'Explicit Agent configuration',
-        'Control Skills, instruction files, mounted files and runtime limits, and inspect captured raw provider traces in the Enterprise Library.',
+        'Private VPCs and security groups',
+        'Put Hosts in any VPC or fully private subnet and enforce ingress, egress, and firewall rules directly at the network layer.',
       ],
       [
-        'Compare LLM providers cleanly',
-        'Switch between Claude Code, OpenAI Codex, Gemini, Antigravity, OpenCode or custom model endpoints across identical Specs and Hosts.',
+        'Resource-level Fibe API keys',
+        'Issue a dedicated, workspace-scoped key per Agent granting only the exact resource permissions it needs—with expiry and instant rotation.',
+      ],
+      [
+        'Local models and full offline privacy',
+        'Pair OpenCode with local models on your own GPUs alongside cloud providers, or run completely air-gapped while capturing traces in Enterprise Library.',
       ],
     ],
     example: {
-      action: 'Run repeatable Agent evaluations.',
-      text: 'Define a fixed benchmark environment in a Spec, configure Agents with explicit Skills and mounted files, and inspect each run in isolation.',
+      action: 'Run air-gapped Agent workflows.',
+      text: 'Deploy Fibe, private Git, and local model inference inside one VPC—each Agent confined to its own container and least-privilege API key.',
+    },
+    link: {
+      label: 'Explore Security & Isolation',
+      to: '/security/',
     },
   },
 ];
@@ -244,8 +255,12 @@ export const SOLUTIONS = [
     desc: 'Launch a Playground per pull request or feature branch for QA and product review.',
   },
   {
-    title: 'Remote coding Agents',
-    desc: 'Run always-on coding Agents on your own servers, accessible from the web, iPhone, Mac, CLI, or MCP.',
+    title: '24/7 cloud Agents',
+    desc: 'Mirror local setups—providers, skills, mounted files, and MCP—running 24/7 in the cloud, steered from mobile and wired into CI/CD.',
+  },
+  {
+    title: 'Private & offline Agents',
+    desc: 'Lock Agents inside private VPCs with operator security groups, resource-level API keys, and local models—zero data leaves your network.',
   },
 ];
 
@@ -255,9 +270,9 @@ export const PRINCIPLES = [
     title: 'Total control.',
     kicker: 'Own the stack.',
     list: [
-      ['Self-host anywhere:', ' run Fibe Community or Enterprise on your own Linux servers, or join the hosted fibe.gg beta.'],
-      ['Bring any LLM provider:', ' connect API keys or CLI provider subscriptions (Claude Code, OpenAI Codex, Gemini, Antigravity, OpenCode) with no vendor lock-in.'],
-      ['Keep data in place:', ' servers, containers, repositories, and secrets stay strictly where you put them.'],
+      ['Any network or private VPC:', ' self-host Fibe and Hosts on your own Linux servers under your security groups—even completely offline.'],
+      ['Cloud or local models:', ' connect Claude Code, OpenAI Codex, Gemini, Antigravity, OpenCode, or local models on your own GPUs with no vendor lock-in.'],
+      ['Least-privilege isolation:', ' resource-level Fibe API keys, containers, repositories, and secrets stay strictly where you put them.'],
     ],
   },
   {
@@ -292,6 +307,7 @@ export const BUBBLES = [
   {label: 'Tasks', href: '/concepts/tasks/'},
   {label: 'Library', href: '/concepts/library/'},
   {label: 'Bazaar', href: '/concepts/bazaar/'},
+  {label: 'API Keys', href: '/advanced/api-keys/'},
   {label: 'SDK', href: '/sdk/intro/'},
   {label: 'CLI', href: '/sdk/cli-reference/'},
   {label: 'MCP', href: '/sdk/mcp-server/'},

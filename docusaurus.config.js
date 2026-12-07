@@ -124,6 +124,8 @@ const config = {
           {type: 'docSidebar', sidebarId: 'community', label: 'Community', position: 'left'},
           {type: 'docSidebar', sidebarId: 'enterprise', label: 'Enterprise', position: 'left'},
           {to: '/use-cases/', label: 'Use cases', position: 'left'},
+          {to: '/agents/', label: 'Agents', position: 'left'},
+          {to: '/security/', label: 'Security', position: 'left'},
           {to: '/ecosystem/', label: 'Ecosystem', position: 'left'},
           {to: '/questions/', label: 'Questions', position: 'left'},
           {to: '/early-access/', label: 'Early access', position: 'left'},

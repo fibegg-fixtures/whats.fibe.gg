@@ -2,7 +2,7 @@
 version: 1
 slug: "src-pages-index-js"
 primary_target: "src/pages/index.js"
-related_targets: ["src/pages/use-cases.js","src/pages/ecosystem.js","src/pages/questions.js","src/pages/early-access.js"]
+related_targets: ["src/pages/use-cases.js","src/pages/agents.js","src/pages/security.js","src/pages/ecosystem.js","src/pages/questions.js","src/pages/early-access.js"]
 ---
 
 # Home and product pages

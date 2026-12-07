@@ -29,7 +29,7 @@ export const APPS = [
     platforms: ['iPhone', 'Mac'],
     status: 'Early access',
     tagline: 'Coding Agents, one tap away.',
-    desc: 'Chat with coding Agents from iPhone or Mac—stream answers live, attach files and photos, and read interactive tables, charts and status cards. Install Fibe on a Linux server, connect GitHub in one tap, and manage Agents, settings and updates right from the app.',
+    desc: 'Steer your tailored 24/7 cloud Agents from iPhone or Mac—configured with your providers, skills, mounted files, and MCP servers. Stream answers live, inspect interactive Playground charts and tables, and manage settings and updates in one tap.',
     points: [
       'One-tap server setup and updates over SSH',
       'Multi-pane Mac workspace with fast sign-in',
@@ -40,7 +40,11 @@ export const APPS = [
       {src: '/img/ecosystem/agents-rich.jpg', alt: 'Fibe Agents on iPhone: an Agent answer with a chart, a Playground table, disk usage and an activity timeline'},
       {src: '/img/ecosystem/agents-manage.jpg', alt: 'Fibe Agents on iPhone: Agent actions to configure, authenticate, restart, stop or duplicate an Agent'},
     ],
-    links: [{label: 'Join the beta', to: '/early-access/', primary: true}, {label: 'About Agents', to: '/concepts/agents/'}],
+    links: [
+      {label: 'Join the beta', to: '/early-access/', primary: true},
+      {label: 'Tailored cloud Agents', to: '/agents/'},
+      {label: 'About Agents', to: '/concepts/agents/'},
+    ],
   },
 ];
 

@@ -31,10 +31,18 @@ export const QUESTIONS = [
   },
   {
     q: 'Where else can I explore Fibe?',
-    a: '<ul><li><a href="https://fibe.gg/">fibe.gg</a> — hosted Fibe</li><li><a href="/use-cases/">Use cases</a> — how builders and teams use Fibe</li><li><a href="/ecosystem/">Ecosystem</a> — iPhone, iPad, and Mac apps, CLI, Go SDK, and open-source tools</li><li><a href="/community/">Community</a> and <a href="/enterprise/">Enterprise</a> — full documentation</li><li><a href="/early-access/">Early access</a> — invite wave updates</li><li><a href="https://github.com/fibegg" target="_blank" rel="noopener noreferrer">github.com/fibegg</a> — open-source code and issues</li></ul>',
+    a: '<ul><li><a href="https://fibe.gg/">fibe.gg</a> — hosted Fibe</li><li><a href="/use-cases/">Use cases</a> — how builders and teams use Fibe</li><li><a href="/agents/">Agents</a> — tailored 24/7 cloud Agents controlled from mobile and wired into CI/CD</li><li><a href="/security/">Security</a> — private VPCs, resource-scoped API keys, local models, and offline operation</li><li><a href="/ecosystem/">Ecosystem</a> — iPhone, iPad, and Mac apps, CLI, Go SDK, and open-source tools</li><li><a href="/community/">Community</a> and <a href="/enterprise/">Enterprise</a> — full documentation</li><li><a href="/early-access/">Early access</a> — invite wave updates</li><li><a href="https://github.com/fibegg" target="_blank" rel="noopener noreferrer">github.com/fibegg</a> — open-source code and issues</li></ul>',
   },
   {
     q: 'Is my code and data private?',
-    a: '<p>Yes. When self-hosted, your code, containers, databases, and secrets never leave your own servers. On hosted fibe.gg, every workspace is isolated and private projects are never shared. For security or data-handling questions, email <a href="mailto:support@fibe.gg?subject=Privacy%20question">support@fibe.gg</a>.</p>',
+    a: '<p>Yes. When self-hosted, your code, containers, databases, and secrets stay on your own Hosts—inside any VPC or private network under your own security groups. Each Agent can be restricted to a dedicated, resource-level <a href="/advanced/api-keys/">Fibe API key</a>. On hosted fibe.gg, every workspace is isolated and private projects are never shared.</p><p>See <a href="/security/">Security &amp; Isolation</a> for the full architecture, or email <a href="mailto:support@fibe.gg?subject=Privacy%20question">support@fibe.gg</a>.</p>',
+  },
+  {
+    q: 'Can Fibe run completely offline with local models?',
+    a: '<p>Yes. Operators can place Fibe and Docker Hosts inside a fully private VPC or local network with strict security groups, connect internal Git (GitHub Enterprise Server or Enterprise&rsquo;s built-in managed Gitea) and a private container registry, issue resource-scoped Fibe API keys for Agents, and pair OpenCode Agents with local models (such as Ollama or vLLM) on their own GPUs.</p><p>Explore the full topology on <a href="/security/">Security &amp; Isolation</a>.</p>',
+  },
+  {
+    q: 'Can I mirror my local coding Agent setup in the cloud and steer it from mobile?',
+    a: '<p>Yes. Every Fibe Agent can be configured with your chosen provider (Claude Code, OpenAI Codex, Gemini, Antigravity, or OpenCode), system prompt, rules (<code>CLAUDE.md</code>, <code>GEMINI.md</code>, <code>AGENTS.md</code>), skills, mounted files, post-init scripts, and custom MCP servers—running 24/7 on your cloud Hosts.</p><p>Steer running Agents from iPhone or Mac with Fibe Agents, or connect them to Git CI triggers, schedules, webhooks, the <code>fibe</code> CLI, Go SDK, and MCP. See <a href="/agents/">Cloud Agents</a>.</p>',
   },
 ];

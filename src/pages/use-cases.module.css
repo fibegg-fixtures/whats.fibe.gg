@@ -308,6 +308,9 @@
   color: var(--fx-ink);
   font-weight: 600;
 }
+.exampleAction {
+  margin-top: 1rem;
+}
 
 /* The persona with a phone: statement on the left, the screen on the right. */
 .split {
