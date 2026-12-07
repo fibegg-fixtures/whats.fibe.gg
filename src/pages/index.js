@@ -114,12 +114,11 @@ export default function Home() {
           <div className={`fx-wrap ${styles.split}`}>
             <div className={styles.splitText}>
               <h2 id="hosts-heading" className="fx-headline">
-                On Hosts the team owns.
+                Runs on any Linux server.
               </h2>
               <p className="fx-lede">
-                Any Linux machine with Docker Engine and SSH access becomes a Host, including the server running Fibe
-                itself. Fibe configures ingress for its root domain so every Playground answers at its own URL, and
-                Automatic connection generates the setup command for remote servers.
+                Any Linux machine with Docker and SSH becomes a Host—including the server running Fibe itself. Fibe
+                configures HTTPS and routing automatically so every Playground gets its own URL in minutes.
               </p>
               <div className="fx-actions">
                 <MoreLink to="/concepts/hosts/">Connect a Host</MoreLink>
@@ -178,11 +177,11 @@ export default function Home() {
           <div className={`fx-wrap ${styles.split} ${styles.splitReverse}`}>
             <div className={styles.splitText}>
               <h2 id="agents-heading" className="fx-headline">
-                Agents run on owned Hosts.
+                Coding Agents, running on private Hosts.
               </h2>
               <p className="fx-lede">
-                Run coding Agents in isolated container runtimes on chosen Hosts, reached from Bridge, the Apple apps,
-                the CLI or MCP. Claude Code, OpenAI Codex, Gemini, Antigravity and OpenCode work side by side.
+                Run Claude Code, OpenAI Codex, Gemini, Antigravity and OpenCode side by side in isolated containers—reached
+                from the web, iPhone, Mac, CLI or MCP.
               </p>
               <div className="fx-actions">
                 <MoreLink to="/concepts/agents/">Agents</MoreLink>
@@ -262,8 +261,8 @@ export default function Home() {
                   Fibe on iPhone, iPad and Mac.
                 </h2>
                 <p className="fx-lede">
-                  Fibe Hosts creates and manages virtual machines on owned servers, and Fibe Agents puts every Agent one
-                  tap away. Both apps are in TestFlight beta. The CLI and open source tools cover the rest.
+                  Spin up virtual machines and servers with Fibe Hosts, steer every coding Agent with Fibe Agents, and
+                  automate the rest from the CLI or MCP.
                 </p>
                 <div className="fx-actions">
                   <MoreLink to="/ecosystem/">Explore the ecosystem</MoreLink>

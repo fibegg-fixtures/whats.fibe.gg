@@ -203,9 +203,9 @@ export default function Ecosystem() {
               <span className="fx-quiet"> On every screen.</span>
             </h1>
             <p className="fx-lede">
-              Fibe runs Docker Compose environments and AI coding Agents on Hosts its users own. Around it sits a small
-              family of apps and tools: provision a server from a phone, steer an Agent from a Mac and automate the rest
-              from a terminal.
+              Fibe runs Docker Compose environments and AI coding Agents on self-hosted servers. Around it sits a
+              focused family of apps and tools: spin up a server from a phone, steer an Agent from a Mac and automate
+              the rest from a terminal.
             </p>
             <div className="fx-actions">
               <Link className="button button--primary button--lg" to="/early-access/">
@@ -228,12 +228,12 @@ export default function Ecosystem() {
           <div className={`fx-band fx-band--alt ${styles.appsIntro}`}>
             <div className="fx-wrap fx-center">
               <h2 id="apps-heading" className="fx-headline">
-                Two apps.
-                <span className="fx-quiet"> Native on iPhone, iPad and Mac.</span>
+                Fibe on iPhone, iPad and Mac.
+                <span className="fx-quiet"> Servers and Agents, always in reach.</span>
               </h2>
               <p className="fx-lede">
-                Built in SwiftUI and both in TestFlight beta. One manages the machines, the other puts the Agents that
-                run on them one tap away.
+                Spin up servers and virtual machines with Fibe Hosts, then steer coding Agents and manage installations
+                from Fibe Agents—fast, native, and built for everyday work.
               </p>
             </div>
           </div>
