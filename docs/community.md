@@ -10,6 +10,12 @@ keywords: [Fibe Community, self-hosted, Docker Compose, Host, Spec, Playground, 
 
 Fibe Community is the free self-hosted edition for solo builders. It ships as one container with built-in SQLite and local storage—zero external databases to manage. Everything in this guide also applies to Fibe Enterprise, which adds Teams, automation, and governance on top.
 
+:::tip[Handbook]
+
+Prefer a printable walkthrough? Download the [Fibe Community handbook](pathname:///handbooks/fibe-community-handbook.pdf) (PDF, 19 pages, 2.3 MB): connect a Host, launch a Compose app, write templates, deploy from GitHub and start an Agent.
+
+:::
+
 ## The useful path
 
 | Step | Result | Read |

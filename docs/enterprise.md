@@ -10,6 +10,12 @@ keywords: [Fibe Enterprise, Teams, Tasks, Library, Bazaar, ENV packs, Vault, web
 
 Fibe Enterprise is built for teams and organizations. It runs on PostgreSQL, Redis, and S3-compatible storage (bundled SeaweedFS or external S3), and includes everything in [Fibe Community](/community/)—Hosts, Repositories, Specs, Playgrounds, Agents, Fibe Templates, and the SDK—plus shared Team workspaces, automation, and governance.
 
+:::tip[Handbook]
+
+Prefer a printable walkthrough? Download the [Fibe Enterprise handbook](pathname:///handbooks/fibe-enterprise-handbook.pdf) (PDF, 33 pages, 2.9 MB): set up a Team workspace, launch and reuse templates, automate with Tasks, run Agents and operate the installation.
+
+:::
+
 ## What Enterprise adds
 
 | Area | Result | Read |
