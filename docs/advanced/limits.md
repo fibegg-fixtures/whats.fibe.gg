@@ -36,10 +36,10 @@ Installation administrators can override individual limits per owner:
 
 - **Count quotas** accept non-negative integers. Setting an override to `0` blocks new creation of that resource.
 - **Size quotas** accept decimal megabyte (MB) values.
-- **Restoring defaults**: removing an override falls back to the installation's configured default.
+- **Restoring defaults**: removing an override restores the configured default where the installation exposes one, or the built-in default.
 - **Safety checks**: updating quota policy requires active administrator authority and recent authentication. Policy writes check the current revision so stale edits are rejected rather than overwriting concurrent changes.
 
-Default values can be customized per installation. Check **Limits & Quotas** or the quota API for the active limits on a given installation instead of assuming fixed numbers.
+Check **Limits & Quotas** or the quota API for the effective limits in the selected workspace.
 
 ## Related
 

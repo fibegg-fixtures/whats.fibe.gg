@@ -28,7 +28,7 @@ Explicit empty strings, `false`, and `0` are stored as real values rather than t
 
 ## Integration modes and connection tests
 
-Integration groups can be set to **Inherit**, **Enabled**, or **Disabled**. Stored credentials never re-enable a disabled group.
+Integrations that expose a group-wide mode offer **Follow ENV**, **On**, and **Off**. Other controls apply directly to a feature, such as **Email sending**. An integration set to **Off** stays off even when it has saved credentials.
 
 - **Validation vs. probing**: saving validates field types and constraints locally without calling external providers. Read-only **Test connection** checks run as explicit separate actions.
 - **In-flight obligations**: disabling an optional integration blocks new work that depends on it, while already-running cancellations, callbacks, downloads, and cleanup tasks can still use existing valid credentials to finish cleanly.
@@ -57,7 +57,7 @@ Editing the draft or advancing the settings revision invalidates an older verifi
 
 - **Community** uses SQLite and built-in local storage (`/data/files/blobs`) exclusively; S3 object storage is not used.
 - **Enterprise** uses PostgreSQL, Redis, and S3-compatible object storage configured at deployment time through `FIBE_S3_URL` or `FIBE_S3_URL_FILE`. **Admin → Settings → Storage & data** displays the active deployment storage location, readiness, and a **Test connection** check.
-- **Email delivery**: when email is disabled or unconfigured, Fibe reports that state upfront rather than claiming registration, password-reset, or invitation messages were delivered. Independent security changes can still succeed while explicitly reporting that email notification is unavailable.
+- **Email delivery** uses **SMTP relay URL** (`smtp.relay_url`) and **Sender address** under **Admin → Settings → Email**. For STARTTLS, use a relay URL such as `smtp+starttls://smtp.example.com:587`. Turn off **Email sending** to pause outgoing mail. When email is paused or unconfigured, Fibe reports that email delivery is unavailable.
 
 ## Automatic updates
 

@@ -53,6 +53,20 @@ Agents move through five authentication statuses:
 
 An Agent can start or process messages only when it is **authenticated** and not expired.
 
+## Provider usage and API token balance
+
+In Bridge, look for the small usage badge beside the Agent or open its credential settings. The Agent's own chat shows a usage pill in the header. In Fibe Agents on iOS, tap the pill in the Agents list or chat header, or open the Agent's authentication settings for details.
+
+| Credential | What the usage display shows |
+| --- | --- |
+| Subscription | The percentage left in each reported window, such as **5h** and **7d**, plus the reset time when available. A badge such as `5h · 82%` shows the tightest window at a glance. |
+| OpenRouter or DeepSeek prepaid balance | The remaining amount in the provider's currency, such as `$14.38` or `¥28.50`. When OpenRouter supplies both a key limit and an account credit balance, the lower available amount applies. |
+| Raw API key | Observed input and output tokens, estimated session cost when available, and provider health, such as when the key needs reauthentication. |
+
+Open the badge to see the breakdown. The Agent updates the snapshot as it observes usage, and **Refresh** requests a new reading where supported. Until the Agent has a reading, usage may be unavailable.
+
+The [CLI](/sdk/cli-reference/#agent-provider-usage) and [MCP server](/sdk/mcp-server/#agent-provider-usage) expose the same snapshot in structured output on builds with provider usage support.
+
 ## Settings cascade
 
 When resolving effective Agent settings, more specific levels override more generic ones:

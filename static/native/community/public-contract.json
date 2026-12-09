@@ -1,8 +1,8 @@
 {
   "edition": "community",
-  "source_revision": "3510158da444f4d5fee622ec3f7b9e82507aec20",
-  "source_openapi_sha256": "2bfa689ff2e4cbb6fb5d79d5679901cdb5a1d53a80d5dc0acf651775988df913",
-  "public_openapi_sha256": "cfc24e9af9104c27f60dbc0c8f062a8005c8b4d8a39b0d5a9970b478e5f5753e",
-  "source_route_manifest_sha256": "e16f6ec015c07bdba245caab799b702914a3b37e9b0a236e6c699e3578c050ed",
-  "public_route_manifest_sha256": "1ed3c3f593f25b71c3b5538fb7aeeaa2b2a001d24d20a3db1ca1896b7c5f5cd8"
+  "source_revision": "3ebf27cf4187917ac40f75b6f4fcfbf150e08b96",
+  "source_openapi_sha256": "a372a260b2c17f70ad9957f1cdbb947e9bf612b8a07e90ded45e47a77722e5b5",
+  "public_openapi_sha256": "6173fae648df48eed1b22d55edcfc51d2f3593a8f5a2cc4b2be0c9ffd0583b8a",
+  "source_route_manifest_sha256": "5f169d1ccc27144924658b424aa6693436d75c55f4286f481362b02c640a97be",
+  "public_route_manifest_sha256": "4c15fddfae369060dcd95965f4fa05281b9a5986f4a405e11dccec40692b3291"
 }

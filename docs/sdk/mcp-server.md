@@ -113,6 +113,10 @@ Every public tool has a detailed page in the [Tools catalog](/sdk/tools-catalog/
 
 Tools that act on a Host require that Host to be online and reachable. Inspect the returned error and current Host state before retrying failed operations.
 
+## Agent provider usage
+
+On SDK builds with [provider usage support](/concepts/agents/#provider-usage-and-api-token-balance), call `fibe_agents_runtime_status` with `id_or_name` set to the Agent's ID or name. Read `provider_usage` in the returned JSON for remaining percentages and reset times, remaining prepaid balance and currency, or raw API key session usage and provider health. `observed_at` records when the Agent saw the reading.
+
 ## Multi-tenant authentication
 
 When hosting the MCP server as a shared HTTP service, isolate credentials per caller and never share a broad Personal API key across independent users.

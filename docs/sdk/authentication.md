@@ -31,13 +31,13 @@ Device codes expire after 15 minutes. If a code expires before approval, run `fi
 
 ### Team workspaces (Enterprise)
 
-The default browser login mints a Personal workspace key, which cannot access Team Hosts, Playgrounds, or other Team resources. To sign in to one or more Teams as well, add `--team` (available in the latest CLI release):
+Browser login selects Personal by default. On an Enterprise installation and CLI build that support the **CLI Authorization** workspace picker, use `--team` to start with Team selection:
 
 ```sh
 fibe auth login --team --profile acme --domain https://fibe.example.net
 ```
 
-The browser approval page lists **Workspaces** — Personal plus every Team the signed-in account belongs to. Select the workspaces this machine should access and click **Approve**. The approval screen is shared with the Apple app, so it currently shows **Fibe for iPhone** and lists Agent scopes; immediately after approval, the CLI creates a full `CLI (<hostname>)` key in each selected workspace, saves it, and revokes the narrower initial key.
+Under **Workspaces**, select one or more active Teams you belong to, and include **Personal** if this machine also needs it. Choose the scopes to grant, then click **Approve & Generate API Key**. Fibe issues a `CLI (<hostname>)` key directly in each selected workspace with the approved scopes. For a single workspace, the page also offers per-resource restrictions.
 
 Each selected workspace is saved as its own profile:
 
@@ -48,7 +48,7 @@ Each selected workspace is saved as its own profile:
 
 The first Team profile becomes active automatically. Switch profiles with `fibe auth use acme`, or override a single command with `--profile acme`.
 
-If the target installation does not offer workspace selection, create a key on the Team's [API keys page](/advanced/api-keys/) and save it with `fibe login --profile acme-team --domain https://fibe.example.net --api-key KEY`.
+If the installation or CLI does not offer the **CLI Authorization** workspace and scope picker, create a scoped key on the Team's [API keys page](/advanced/api-keys/) and save it with `fibe login --profile acme-team --domain https://fibe.example.net --api-key KEY`.
 
 ### API key (scripted / CI / automation)
 

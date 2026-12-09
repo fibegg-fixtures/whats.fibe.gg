@@ -11,10 +11,7 @@ Open **Profile → Advanced Settings → Feature Preferences** to adjust browser
 
 ## Enable interface effects
 
-A single toggle, **Enable interface effects**, controls decorative animations, smooth scrolling, blur, and glow effects in the Fibe web app:
-
-- **Applies only in this browser**: the preference is saved in browser storage on the current device and synchronized across open tabs in the same browser without affecting other devices.
-- **When turned off**: decorative motion and visual effects are disabled while keeping all layouts, controls, and functionality intact—useful on slower machines or when reduced motion is preferred.
+Turn off **Enable interface effects** to reduce decorative motion, smooth scrolling, blur, and glow in the Fibe web app. Each browser stores its own preference and applies it across its open tabs.
 
 ## Related
 

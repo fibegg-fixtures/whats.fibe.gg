@@ -45,6 +45,16 @@ fibe playgrounds list --output json --only id,name,status
 
 Set `FIBE_OUTPUT` to choose a default output format for the current shell.
 
+## Agent provider usage
+
+On CLI builds with [provider usage support](/concepts/agents/#provider-usage-and-api-token-balance), read the Agent's latest snapshot as JSON:
+
+```sh
+fibe agents runtime-status builder --output json
+```
+
+The `provider_usage` field has `windows` with `remaining_percent` and `resets_at`, a prepaid `balance` with `remaining` and `currency`, or `session_usage` and `status` for a raw API key, depending on what the provider reports. `observed_at` records when the Agent observed the snapshot. An absent field means the CLI or installation lacks support, or the Agent has yet to report usage.
+
 ## Reading inputs from a file
 
 Pass a JSON or YAML payload with `--from-file <path>`, or `--from-file -` to read from standard input. Many commands also accept `@path` file syntax on text flags such as `--compose @compose.yaml`; check the command's `--help` for details.

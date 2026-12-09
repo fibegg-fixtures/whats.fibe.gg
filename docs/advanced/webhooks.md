@@ -48,7 +48,7 @@ Save the generated signing secret immediately so the receiver can validate incom
 
 ## URL safety and SSRF checks
 
-Production installations require HTTPS when saving an endpoint and reject localhost, loopback, and private-network destinations under SSRF policy. The sole production exception is a Personal endpoint owned by an installation administrator; Team endpoints never inherit an administrator's Personal exception. Non-production environments can relax this policy through installation configuration.
+Production installations require HTTPS when saving an endpoint and reject localhost, loopback, and private-network destinations under SSRF policy. The private-address exception applies to Personal endpoints owned by an installation administrator. Team endpoints are subject to the private-address check. Development and test environments can configure their own enforcement policy.
 
 Saving a temporarily unreachable host is allowed without claiming delivery succeeded. Before every send, Fibe resolves the destination host again and re-checks the resolved IP addresses against the active SSRF policy. HTTP redirects are never followed.
 

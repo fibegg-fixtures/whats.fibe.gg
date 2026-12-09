@@ -22,7 +22,7 @@ Select the Personal or Team workspace first. Data Backup transfers workspace res
 1. Open **Profile → Advanced Settings → Data Backup** and select the **Export** tab.
 2. Choose the resource families to include: ENV packs, Repositories, Hosts, Specs, Agents, Playgrounds, Templates, Secrets, and webhook endpoints.
 3. Optionally check **Email me when finished** and click **Start export**.
-4. Track progress on the **History** tab and click **Download archive** once completed. By default, finished exports remain downloadable for 24 hours (configurable under Admin Settings).
+4. Track progress on the **History** tab and click **Download archive** once completed. Finished exports remain downloadable for 24 hours.
 
 The archive uses a bounded JSONL transfer format. Secret Vault values are never exported—Secret entries carry names and descriptions only. Exports omit user profile and session records, API keys, Audit Logs, Host container data, and external Git or registry contents.
 
@@ -34,7 +34,7 @@ The archive uses a bounded JSONL transfer format. Secret Vault values are never 
 ### Import an archive
 
 1. Open **Profile → Advanced Settings → Data Backup** and select the **Import** tab.
-2. Choose the resource families to import and select the archive file. Default limits are **50 MB** per upload and **5,000** records per import (configurable under Admin Settings).
+2. Choose the resource families to import and select the archive file. The limits are **50 MiB** per upload and **5,000** records per import.
 3. Choose a conflict strategy: **Skip existing resources** leaves matching destination records unchanged; **Merge existing resources** updates matching records where supported.
 4. Click **Start import** and monitor progress on the **History** tab. An active transfer can be cancelled, and a completed import that reports itself rollbackable offers **Rollback import** in History.
 

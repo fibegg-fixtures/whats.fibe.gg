@@ -47,13 +47,13 @@ fibe login --domain https://fibe.example.com
 
 :::info[Enterprise]
 
-To sign in to one or more **Team** workspaces on Fibe Enterprise, pass `--team`:
+On Fibe Enterprise, use `--team` when both the CLI and installation support the **CLI Authorization** workspace picker:
 
 ```sh
 fibe login --team --profile acme --domain https://fibe.example.com
 ```
 
-Tick the desired Team workspaces in the browser approval page. Each selected workspace is saved under its own CLI profile; switch active profiles anytime with `fibe auth use <name>`. See [Authentication](/sdk/authentication/#team-workspaces-enterprise).
+Select your workspaces and scopes on the approval page. The CLI saves one profile per workspace. Switch profiles with `fibe auth use <name>`. For the scoped API-key fallback, see [Authentication](/sdk/authentication/#team-workspaces-enterprise).
 
 :::
 
