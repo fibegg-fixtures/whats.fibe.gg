@@ -17,7 +17,7 @@ Fibe is a self-hosted application. Operators run the Fibe control plane and the 
 - **Registered Hosts:** one or more Linux Docker machines connected over SSH — or the Fibe server itself, attached by an installation administrator through the **This server** switch on **Hosts → New Host** (see [Hosts](/concepts/hosts/)). Operators manage each Host's Docker Engine, disk storage, network access, DNS, and TLS routing.
 - **External integrations (optional):** container registries, GitHub App or managed Gitea, email, or external object storage.
 
-Follow the deployment guide shipped with the Fibe distribution for installation and upgrade commands. Before upgrading across schema migrations on Community, stop Fibe and back up the complete `/data` directory or volume; an older image cannot reverse a newer database schema. Workload volumes on Hosts and external services require their own backups.
+Follow the [Getting started](/getting-started/) deployment guides ([Docker Compose for Community](/getting-started/docker-compose-community/), [Docker Compose for Enterprise](/getting-started/docker-compose-enterprise/), or [Fibe Hosts + Fibe Agents](/getting-started/hosts-and-agents/)) for installation and upgrade commands. Before upgrading across schema migrations on Community, stop Fibe and back up the complete `/data` directory or volume; an older image cannot reverse a newer database schema. Workload volumes on Hosts and external services require their own backups.
 
 ## Automatic updates
 

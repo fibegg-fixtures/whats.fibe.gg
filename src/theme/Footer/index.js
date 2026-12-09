@@ -74,6 +74,7 @@ const COLUMNS = [
   {
     title: 'Guide',
     links: [
+      {name: 'Getting started', href: '/getting-started/'},
       {name: 'Community', href: '/community/'},
       {name: 'Enterprise', href: '/enterprise/'},
       {name: 'SDK, CLI & MCP', href: '/sdk/intro/'},

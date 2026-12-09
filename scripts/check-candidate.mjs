@@ -21,8 +21,19 @@ for (const name of ['marquees', 'playspecs', 'props', 'tricks', 'scrolls', 'bill
   assert(!exists(`build/concepts/${name}`), `Stale removed page ${name}`);
 }
 assert(exists('build/advanced/runtime-configuration/index.html'));
-for (const page of ['community', 'enterprise', 'use-cases', 'agents', 'security', 'ecosystem', 'questions', 'early-access']) {
+for (const page of ['getting-started', 'community', 'enterprise', 'use-cases', 'agents', 'security', 'ecosystem', 'questions', 'early-access']) {
   assert(exists(`build/${page}/index.html`), `Missing section page ${page}`);
+}
+for (const page of [
+  'hosts-and-agents',
+  'docker-compose-community',
+  'docker-compose-enterprise',
+  'helm-chart',
+  'first-playground-and-agent',
+  'cli-and-ai-assistants',
+  'hosted-and-cloud',
+]) {
+  assert(exists(`build/getting-started/${page}/index.html`), `Missing getting-started page ${page}`);
 }
 for (const page of ['why', 'where', 'when', 'faq', 'blog', 'uk']) {
   assert(!exists(`build/${page}`), `Subdomain-era route must not exist: ${page}`);
@@ -144,7 +155,7 @@ for (const page of ['community', 'enterprise']) {
 }
 checks.push('llms.txt opens with a quickstart that installs the newest CLI without a version pin');
 
-const categories = ['.', 'concepts', 'advanced', 'authoring', 'operate', 'sdk', 'api', 'reference', 'reference/tools'];
+const categories = ['.', 'getting-started', 'concepts', 'advanced', 'authoring', 'operate', 'sdk', 'api', 'reference', 'reference/tools'];
 const expectedCards = [];
 for (const category of categories) {
   for (const name of fs.readdirSync(path.join(root, 'docs', category))) {

@@ -1,16 +1,46 @@
 // @ts-check
 
 /**
- * Two sections. Community holds everything both editions share; pages that are
+ * Three top-level guide sidebars. Getting started holds concise start-to-finish
+ * setup paths. Community holds everything both editions share; pages that are
  * Enterprise-only live in the Enterprise section, which links back to the shared core.
  * @type {import('@docusaurus/plugin-content-docs').SidebarsConfig}
  */
 const crossLink = (label, href) => ({type: 'link', label, href, className: 'sidebar-crosslink'});
 
 const sidebars = {
+  gettingStarted: [
+    'getting-started/index',
+    {
+      type: 'category',
+      label: 'Deploy & set up',
+      collapsed: false,
+      items: [
+        'getting-started/hosts-and-agents',
+        'getting-started/docker-compose-community',
+        'getting-started/docker-compose-enterprise',
+        'getting-started/helm-chart',
+      ],
+    },
+    {
+      type: 'category',
+      label: 'First steps',
+      collapsed: false,
+      items: [
+        'getting-started/first-playground-and-agent',
+        'getting-started/cli-and-ai-assistants',
+        'getting-started/hosted-and-cloud',
+      ],
+    },
+    crossLink('Community guide', '/community/'),
+    crossLink('Enterprise guide', '/enterprise/'),
+    crossLink('SDK, CLI & MCP', '/sdk/intro/'),
+  ],
+
   community: [
     'community',
     'intro',
+    crossLink('Getting started', '/getting-started/'),
     {
       type: 'category',
       label: 'Concepts',
@@ -306,7 +336,8 @@ const sidebars = {
       label: 'Shared core (Community)',
       collapsed: true,
       items: [
-        crossLink('Getting started', '/intro/'),
+        crossLink('Getting started', '/getting-started/'),
+        crossLink('Welcome', '/intro/'),
         crossLink('Hosts', '/concepts/hosts/'),
         crossLink('Repositories', '/concepts/repositories/'),
         crossLink('Specs', '/concepts/specs/'),

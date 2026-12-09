@@ -121,6 +121,7 @@ const config = {
           height: 26,
         },
         items: [
+          {type: 'docSidebar', sidebarId: 'gettingStarted', label: 'Getting started', position: 'left'},
           {type: 'docSidebar', sidebarId: 'community', label: 'Community', position: 'left'},
           {type: 'docSidebar', sidebarId: 'enterprise', label: 'Enterprise', position: 'left'},
           {to: '/use-cases/', label: 'Use cases', position: 'left'},

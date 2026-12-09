@@ -21,7 +21,11 @@ export const APPS = [
       {src: '/img/ecosystem/hosts-machines.jpg', alt: 'Fibe Hosts on iPhone: machines overview with vCPU and memory totals and machine status'},
       {src: '/img/ecosystem/hosts-detail.jpg', alt: 'Fibe Hosts on iPhone: a machine with its Host, guest type, virtualization and resources'},
     ],
-    links: [{label: 'Join the beta', to: '/early-access/', primary: true}, {label: 'About Hosts', to: '/concepts/hosts/'}],
+    links: [
+      {label: 'Join the beta', to: '/early-access/', primary: true},
+      {label: 'Start with Hosts + Agents', to: '/getting-started/hosts-and-agents/'},
+      {label: 'About Hosts', to: '/concepts/hosts/'},
+    ],
   },
   {
     id: 'agents',

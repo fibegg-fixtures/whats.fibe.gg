@@ -146,7 +146,7 @@
   --ifm-navbar-padding-horizontal: var(--fx-gutter);
   --ifm-navbar-link-color: rgb(29 29 31 / 0.82);
   --ifm-navbar-link-hover-color: var(--fx-ink);
-  --ifm-navbar-item-padding-horizontal: 0.7rem;
+  --ifm-navbar-item-padding-horizontal: 0.48rem;
   --ifm-footer-background-color: var(--fx-ground-alt);
   --ifm-alert-border-left-width: 0;
   --ifm-alert-border-radius: 14px;
@@ -244,7 +244,7 @@ textarea {
 }
 .navbar__brand {
   flex-shrink: 0;
-  margin-right: 1.25rem;
+  margin-right: 0.75rem;
   color: var(--fx-ink);
 }
 .navbar__brand:hover {
@@ -319,9 +319,10 @@ textarea {
   padding: 0.6rem 0.75rem;
 }
 
-/* Search (local search plugin) */
-.navbar__search-input {
-  width: 9.5rem;
+/* Search (local search plugin). Qualify with .navbar so width rules beat plugin defaults. */
+.navbar .navbar__search-input {
+  box-sizing: border-box;
+  width: 9.25rem;
   height: 2rem;
   padding: 0 0.6rem 0 2rem;
   border: 0;
@@ -331,65 +332,88 @@ textarea {
   font-size: 0.82rem;
   transition: width 0.3s var(--fx-ease), background-color 0.2s var(--fx-ease);
 }
-.navbar__search-input:focus {
-  width: 14rem;
+.navbar .navbar__search-input:focus {
+  width: 12rem;
   background-color: rgb(0 0 0 / 0.07);
   outline: 2px solid var(--fx-accent);
   outline-offset: 0;
 }
-.navbar__search-input::placeholder {
+.navbar .navbar__search-input::placeholder {
   color: var(--fx-ink-2);
 }
 
 /* Between the drawer breakpoint and the full width, the bar tightens instead of wrapping. */
 @media (min-width: 997px) and (max-width: 1280px) {
   .navbar__brand {
-    margin-right: 0.5rem;
+    margin-right: 0.45rem;
   }
   .navbar__items .navbar__link {
-    padding-right: 0.45rem;
-    padding-left: 0.45rem;
+    padding-right: 0.38rem;
+    padding-left: 0.38rem;
   }
-  .navbar__search-input {
-    width: 7.5rem;
+  .navbar .navbar__search-input {
+    width: 6.75rem;
+  }
+  .navbar [class*='searchBarContainer'] {
+    margin-left: 0;
   }
   .navbar [class*='searchHintContainer'] {
     display: none;
   }
 }
-@media (min-width: 997px) and (max-width: 1140px) {
+@media (min-width: 997px) and (max-width: 1180px) {
   .navbar {
-    --ifm-navbar-padding-horizontal: 1rem;
+    --ifm-navbar-padding-horizontal: 0.85rem;
   }
   .navbar__brand {
-    margin-right: 0.35rem;
+    margin-right: 0.3rem;
   }
   .navbar__items .navbar__link {
-    padding-right: 0.34rem;
-    padding-left: 0.34rem;
-    font-size: 0.78rem;
+    padding-right: 0.3rem;
+    padding-left: 0.3rem;
+    font-size: 0.77rem;
   }
-  .navbar__search-input {
-    width: 6.25rem;
-  }
-  .navbar__fibe-cta {
-    padding: 0.28rem 0.7rem;
-    font-size: 0.74rem;
-  }
-}
-@media (min-width: 997px) and (max-width: 1050px) {
-  .navbar__items .navbar__link {
-    padding-right: 0.28rem;
-    padding-left: 0.28rem;
-    font-size: 0.76rem;
-  }
-  .navbar__search-input {
+  .navbar .navbar__search-input {
     width: 5.5rem;
     padding-left: 1.85rem;
-    font-size: 0.76rem;
+    font-size: 0.77rem;
+  }
+  .navbar .navbar__search-input:focus {
+    width: 8.5rem;
   }
   .navbar__fibe-cta {
-    padding: 0.26rem 0.62rem;
+    padding: 0.26rem 0.65rem;
+    font-size: 0.73rem;
+  }
+}
+@media (min-width: 997px) and (max-width: 1085px) {
+  .navbar {
+    --ifm-navbar-padding-horizontal: 0.7rem;
+  }
+  .navbar__brand {
+    margin-right: 0.25rem;
+  }
+  .navbar__items .navbar__link {
+    padding-right: 0.26rem;
+    padding-left: 0.26rem;
+    font-size: 0.75rem;
+  }
+  .navbar .navbar__search-input:not(:focus) {
+    width: 2rem;
+    padding: 0;
+    background-position: center;
+    cursor: pointer;
+  }
+  .navbar .navbar__search-input:not(:focus)::placeholder {
+    color: transparent;
+  }
+  .navbar .navbar__search-input:focus {
+    width: 8.5rem;
+    padding: 0 0.6rem 0 1.85rem;
+  }
+  .navbar__fibe-cta {
+    margin-left: 0.15rem;
+    padding: 0.25rem 0.6rem;
     font-size: 0.72rem;
   }
 }
@@ -841,6 +865,10 @@ article header h1 {
   margin-top: 0.75rem;
   color: var(--fx-ink-2);
   font-size: 0.875rem;
+}
+.screenshot--phone img {
+  max-width: min(100%, 19rem);
+  border-radius: var(--fx-radius-tile);
 }
 
 .breadcrumbs {

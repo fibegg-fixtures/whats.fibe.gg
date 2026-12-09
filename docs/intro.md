@@ -12,7 +12,7 @@ Fibe runs Docker Compose workloads and AI coding Agents on your own Linux server
 
 ## The first workflow
 
-1. Install and start Fibe using the deployment guide shipped with the edition. Enroll `--automatic-updates` to let the Host updater keep official releases current, and back up persistent state before manual upgrades (Community backs up its stopped `/data` directory or volume; Enterprise exports PostgreSQL and object storage).
+1. Install and start Fibe using the [Getting started](/getting-started/) paths ([Fibe Hosts + Fibe Agents](/getting-started/hosts-and-agents/), [Docker Compose for Community](/getting-started/docker-compose-community/), or [Docker Compose for Enterprise](/getting-started/docker-compose-enterprise/)). Enroll `--automatic-updates` to let the Host updater keep official releases current, and back up persistent state before manual upgrades (Community backs up its stopped `/data` directory or volume; Enterprise exports PostgreSQL and object storage).
 2. Open the installation and complete **Setup** to create the first administrator account.
 3. Add a [Host](/concepts/hosts/): enable the **This server** switch to run workloads on the Fibe server itself, use **Hosts → Automatic connection** for guided one-command remote setup, or register a Linux Docker machine over SSH manually.
 4. Connect a [Repository](/concepts/repositories/) or start from an image-only Compose definition.

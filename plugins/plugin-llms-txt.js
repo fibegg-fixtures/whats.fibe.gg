@@ -9,7 +9,8 @@ const SITE_DESCRIPTION =
 const SITE_URL = 'https://whats.fibe.gg';
 
 const CATEGORIES = [
-  {label: 'Get started', dir: '.', filter: (n) => n === 'intro'},
+  {label: 'Getting started', dir: 'getting-started'},
+  {label: 'Welcome', dir: '.', filter: (n) => n === 'intro'},
   {label: 'Concepts', dir: 'concepts'},
   {label: 'Advanced Settings', dir: 'advanced'},
   {label: 'Authoring templates', dir: 'authoring'},

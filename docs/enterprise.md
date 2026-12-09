@@ -68,6 +68,7 @@ Standard browser sign-in covers the Personal workspace. To work in a Team worksp
 
 ## Operate the installation
 
+- **Deploy:** run Enterprise with [Docker Compose (Enterprise)](/getting-started/docker-compose-enterprise/), one-tap over SSH via [Fibe Hosts + Fibe Agents](/getting-started/hosts-and-agents/), or review the planned [Kubernetes Helm Chart (Coming soon)](/getting-started/helm-chart/).
 - **Hosts:** connect this server with the **This server** switch, enroll remote Linux servers through **Hosts → Automatic connection**, or register SSH Hosts manually. See [Hosts](/concepts/hosts/).
 - **Automatic updates:** official installations enrolled with `--automatic-updates` run the Host updater and report update status in **Admin → Installation → Updates**.
 - **Backups:** Enterprise data moves by manual PostgreSQL and object-storage export rather than a single stopped-directory copy. See [Backup](/advanced/backup/) and [Self-hosted operation](/concepts/self-hosted/).

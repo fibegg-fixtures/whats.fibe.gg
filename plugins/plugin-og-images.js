@@ -9,7 +9,7 @@ const FG = '#1d1d1f';
 const MUTED = '#6e6e73';
 const FONT = "Inter, 'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', sans-serif";
 
-const CATEGORIES = ['.', 'concepts', 'advanced', 'authoring', 'operate', 'sdk', 'api', 'reference', 'reference/tools'];
+const CATEGORIES = ['.', 'getting-started', 'concepts', 'advanced', 'authoring', 'operate', 'sdk', 'api', 'reference', 'reference/tools'];
 
 function parseFrontmatter(source) {
   const m = source.match(/^---\n([\s\S]*?)\n---\n?/);

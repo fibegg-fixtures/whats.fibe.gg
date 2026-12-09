@@ -20,7 +20,7 @@ Prefer a printable walkthrough? Download the [Fibe Community handbook](pathname:
 
 | Step | Result | Read |
 | --- | --- | --- |
-| 1. Install and finish **Setup** | The administrator account and operator access exist. | [Self-hosted operation](/concepts/self-hosted/) |
+| 1. Install and finish **Setup** | The administrator account and operator access exist. | [Deploy Community (Docker Compose)](/getting-started/docker-compose-community/), [Self-hosted operation](/concepts/self-hosted/) |
 | 2. Connect a Host | This server (via the **This server** switch) or a remote Linux Docker machine (via **Hosts → Automatic connection** or manual SSH) is ready for workloads. | [Hosts](/concepts/hosts/) |
 | 3. Attach source | The GitHub App is set up and GitHub Repositories are available to Specs. | [GitHub App setup](/advanced/github-app-setup/), [Repositories](/concepts/repositories/) |
 | 4. Describe the app | A Spec records a Compose definition and its launch inputs. | [Specs](/concepts/specs/) |

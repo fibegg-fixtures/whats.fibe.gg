@@ -15,7 +15,7 @@ export const QUESTIONS = [
   },
   {
     q: 'How do I get started?',
-    a: '<p>Two ways:</p><ul><li><strong>Self-host right now:</strong> deploy <a href="/community/">Fibe Community</a> or <a href="/enterprise/">Fibe Enterprise</a> on any Linux server using the deployment guides.</li><li><strong>Join hosted fibe.gg:</strong> subscribe on <a href="/early-access/">Early access</a> for the next invite wave, or email <a href="mailto:beta@fibe.gg?subject=Beta%20access%20request">beta@fibe.gg</a> with a quick note on what you&rsquo;re building. Every request is read.</li></ul><p>Already approved? Sign in at <a href="https://fibe.gg/">fibe.gg</a>.</p>',
+    a: '<p>Start with the <a href="/getting-started/">Getting started</a> guide to choose the path that fits best:</p><ul><li><strong>Fibe Hosts + Fibe Agents:</strong> spin up a Linux VM and install Fibe over SSH in one tap from iPhone, iPad, or Mac (<a href="/getting-started/hosts-and-agents/">walkthrough</a>).</li><li><strong>Self-host with Docker Compose:</strong> deploy <a href="/getting-started/docker-compose-community/">Fibe Community</a> or <a href="/getting-started/docker-compose-enterprise/">Fibe Enterprise</a> on any Linux server in minutes.</li><li><strong>Join hosted fibe.gg:</strong> subscribe on <a href="/early-access/">Early access</a> for the next invite wave, or email <a href="mailto:beta@fibe.gg?subject=Beta%20access%20request">beta@fibe.gg</a> with a quick note on what you&rsquo;re building. Every request is read.</li></ul><p>Already approved? Sign in at <a href="https://fibe.gg/">fibe.gg</a>.</p>',
   },
   {
     q: 'What can I build with Fibe?',
@@ -31,7 +31,7 @@ export const QUESTIONS = [
   },
   {
     q: 'Where else can I explore Fibe?',
-    a: '<ul><li><a href="https://fibe.gg/">fibe.gg</a> — hosted Fibe</li><li><a href="/use-cases/">Use cases</a> — how builders and teams use Fibe</li><li><a href="/agents/">Agents</a> — tailored 24/7 cloud Agents controlled from mobile and wired into CI/CD</li><li><a href="/security/">Security</a> — private VPCs, resource-scoped API keys, local models, and offline operation</li><li><a href="/ecosystem/">Ecosystem</a> — iPhone, iPad, and Mac apps, CLI, Go SDK, and open-source tools</li><li><a href="/community/">Community</a> and <a href="/enterprise/">Enterprise</a> — full documentation</li><li><a href="/early-access/">Early access</a> — invite wave updates</li><li><a href="https://github.com/fibegg" target="_blank" rel="noopener noreferrer">github.com/fibegg</a> — open-source code and issues</li></ul>',
+    a: '<ul><li><a href="https://fibe.gg/">fibe.gg</a> — hosted Fibe</li><li><a href="/getting-started/">Getting started</a> — complete paths for Fibe Hosts + Fibe Agents, Docker Compose, CLI, and the upcoming Helm chart</li><li><a href="/use-cases/">Use cases</a> — how builders and teams use Fibe</li><li><a href="/agents/">Agents</a> — tailored 24/7 cloud Agents controlled from mobile and wired into CI/CD</li><li><a href="/security/">Security</a> — private VPCs, resource-scoped API keys, local models, and offline operation</li><li><a href="/ecosystem/">Ecosystem</a> — iPhone, iPad, and Mac apps, CLI, Go SDK, and open-source tools</li><li><a href="/community/">Community</a> and <a href="/enterprise/">Enterprise</a> — full documentation</li><li><a href="/early-access/">Early access</a> — invite wave updates</li><li><a href="https://github.com/fibegg" target="_blank" rel="noopener noreferrer">github.com/fibegg</a> — open-source code and issues</li></ul>',
   },
   {
     q: 'Is my code and data private?',

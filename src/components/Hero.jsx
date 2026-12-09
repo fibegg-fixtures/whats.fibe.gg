@@ -31,9 +31,10 @@ export default function Hero() {
           right in. Free for solo builders, built to scale for Teams.
         </p>
         <div className="fx-actions">
-          <Link className="button button--primary button--lg" to="/community/">
-            Read the guide
+          <Link className="button button--primary button--lg" to="/getting-started/">
+            Get started
           </Link>
+          <MoreLink to="/community/">Read the guide</MoreLink>
           <MoreLink to="/early-access/">Get early access</MoreLink>
         </div>
       </ProductHero>
