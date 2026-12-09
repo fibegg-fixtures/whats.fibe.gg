@@ -2,11 +2,11 @@
   "reviewed_at": "2026-12-09",
   "community": {
     "repository": "https://github.com/viktorvsk/fibe-community.git",
-    "revision": "307dab021918cd3e4f0f53749d3f826e1907a5f8"
+    "revision": "8f129e353f11cba44e90f8f864fe57d1ab91b664"
   },
   "enterprise": {
     "repository": "https://github.com/viktorvsk/fibe-enterprise.git",
-    "revision": "dec3c701254962b6ed58c46712dd717747967159"
+    "revision": "29e33a00941f60ce397e8c5ef78660f8b9e15eab"
   },
   "ui": {
     "repository": "https://github.com/viktorvsk/fibe-ui.git",
