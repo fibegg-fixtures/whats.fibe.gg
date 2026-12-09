@@ -28,10 +28,8 @@
     ]
   },
   "type": "object",
-  "required": ["services"],
   "properties": {
     "services": {
-      "type": "object",
       "additionalProperties": {
         "$ref": "#/$defs/service"
       }
@@ -43,7 +41,6 @@
   "additionalProperties": true,
   "$defs": {
     "service": {
-      "type": "object",
       "properties": {
         "labels": {
           "$ref": "#/$defs/labels"
@@ -102,6 +99,8 @@
         "fibe.gg/branch": {
           "$ref": "#/$defs/optionalString"
         },
+        "fibe.gg/create_branch": { "$ref": "#/$defs/booleanLabel" },
+        "fibe.gg/base_branch": { "$ref": "#/$defs/optionalString" },
         "fibe.gg/subdomain": {
           "$ref": "#/$defs/subdomainLabel"
         },
@@ -166,6 +165,8 @@
             "fibe.gg/production",
             "fibe.gg/zerodowntime",
             "fibe.gg/branch",
+            "fibe.gg/create_branch",
+            "fibe.gg/base_branch",
             "fibe.gg/subdomain",
             "fibe.gg/path_rule",
             "fibe.gg/build_target",
@@ -190,13 +191,13 @@
           "$ref": "#/$defs/templatedFibeLabelString"
         },
         {
-          "pattern": "^fibe\\.gg/(?:repo_url|start_command|branch|build_target|build_args)(?:=[^\\r\\n]*)?$"
+          "pattern": "^fibe\\.gg/(?:repo_url|start_command|branch|base_branch|build_target|build_args)(?:=[^\\r\\n]*)?$"
         },
         {
           "pattern": "^fibe\\.gg/(?:source_mount|dockerfile|env_file)(?:=(?:|[A-Za-z0-9_./-]+))?$"
         },
         {
-          "pattern": "^fibe\\.gg/(?:job_watch|production|zerodowntime)(?:=(?:|true|false))?$"
+          "pattern": "^fibe\\.gg/(?:job_watch|production|zerodowntime|create_branch)(?:=(?:|true|false))?$"
         },
         {
           "pattern": "^fibe\\.gg/port(?:=(?:|[0-9]+))?$"
@@ -232,7 +233,7 @@
     },
     "templatedFibeLabelString": {
       "type": "string",
-      "pattern": "^fibe\\.gg/(?:repo_url|source_mount|job_watch|dockerfile|env_file|start_command|port|visibility|production|zerodowntime|branch|subdomain|path_rule|build_target|build_args|healthcheck_path|healthcheck_interval|healthcheck_timeout|healthcheck_retries|healthcheck_start_period)(?:=[^\\r\\n]*\\$\\$var__[A-Za-z0-9_]+[^\\r\\n]*)$"
+      "pattern": "^fibe\\.gg/(?:repo_url|source_mount|job_watch|dockerfile|env_file|start_command|port|visibility|production|zerodowntime|branch|create_branch|base_branch|subdomain|path_rule|build_target|build_args|healthcheck_path|healthcheck_interval|healthcheck_timeout|healthcheck_retries|healthcheck_start_period)(?:=[^\\r\\n]*\\$\\$var__[A-Za-z0-9_]+[^\\r\\n]*)$"
     },
     "templatedString": {
       "type": "string",

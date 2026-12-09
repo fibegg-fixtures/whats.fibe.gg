@@ -1,13 +1,21 @@
 {
-  "reviewed_at": "2026-11-02",
-  "api": {
-    "repository": "https://github.com/viktorvsk/fibe-api.git",
-    "revision": "2ef6a69f4ce27f1f4a4b637ff0b6d2769c1ebe29"
+  "reviewed_at": "2026-12-09",
+  "community": {
+    "repository": "https://github.com/viktorvsk/fibe-community.git",
+    "revision": "3510158da444f4d5fee622ec3f7b9e82507aec20"
+  },
+  "enterprise": {
+    "repository": "https://github.com/viktorvsk/fibe-enterprise.git",
+    "revision": "5fb2e2951877caa59d9780d904b83cbd1e45419c"
   },
   "ui": {
     "repository": "https://github.com/viktorvsk/fibe-ui.git",
-    "revision": "231ce23d404ded6957adca4a0befc4f8533a0177"
+    "revision": "15cfdbcf233ef36f8140427b3077d066621ff9e8"
   },
-  "sdk_release": "v0.3.20",
+  "sdk": {
+    "repository": "https://github.com/fibegg/sdk.git",
+    "revision": "88745cf305bd4ccdbae163d89320b63db3007800"
+  },
+  "sdk_release": "v0.3.26",
   "qualification": "Content and committed-source review. No Native runtime, provider or released-consumer qualification is implied."
 }

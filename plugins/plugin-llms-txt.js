@@ -59,7 +59,7 @@ export default function pluginLlmsTxt() {
       // Getting-started steps for an assistant the user shared this file with. Kept free of
       // version numbers so it always points at the newest CLI release.
       const start = fs.readFileSync(path.join(siteDir, 'plugins', 'llms-start.md'), 'utf8').trim();
-      const provenance = `Content reviewed ${sources.reviewed_at} against API ${sources.api.revision} and React ${sources.ui.revision}. Source review does not establish passing runtime or provider workflows.`;
+      const provenance = `Content reviewed ${sources.reviewed_at} against Community ${sources.community.revision}, Enterprise ${sources.enterprise.revision}, React ${sources.ui.revision}, and SDK ${sources.sdk.revision}. Source review does not establish passing runtime or provider workflows.`;
 
       const sections = [];
       for (const cat of CATEGORIES) {
@@ -76,7 +76,14 @@ export default function pluginLlmsTxt() {
       }
 
       let llms = `# ${SITE_TITLE}\n\n> ${SITE_DESCRIPTION}\n\n${start}\n\n`;
-      llms += `## Machine-readable contracts\n\n- [OpenAPI](${SITE_URL}/native/openapi.json): supported Native public request, response and security schemas.\n- [Route manifest](${SITE_URL}/native/route-manifest.json): supported Native paths and methods.\n- [Source contract identity](${SITE_URL}/native/identity.json): source Native profile, major, revision and digests.\n- [Public contract provenance](${SITE_URL}/native/public-contract.json): source and published contract hashes.\n- [Compose template schema](${SITE_URL}/schema.json): accepted Compose and FIBE extension shapes.\n- [Released SDK tool schemas](${SITE_URL}/native/sdk-tool-schemas.json): input schemas of the public tools in the released SDK.\n- [Public skills index](${SITE_URL}/llm-skills.txt): raw product and released-consumer tool guides.\n\n`;
+      llms += `## Machine-readable contracts\n\n`;
+      for (const [edition, directory] of [['Community', 'native/community'], ['Enterprise', 'native']]) {
+        llms += `- [${edition} OpenAPI](${SITE_URL}/${directory}/openapi.json)\n`;
+        llms += `- [${edition} route manifest](${SITE_URL}/${directory}/route-manifest.json)\n`;
+        llms += `- [${edition} source contract identity](${SITE_URL}/${directory}/identity.json)\n`;
+        llms += `- [${edition} public contract provenance](${SITE_URL}/${directory}/public-contract.json)\n`;
+      }
+      llms += `- [Compose template schema](${SITE_URL}/schema.json): accepted Compose and FIBE extension shapes.\n- [Released SDK tool schemas](${SITE_URL}/native/sdk-tool-schemas.json): input schemas of the public tools in the released SDK.\n- [Public skills index](${SITE_URL}/llm-skills.txt): raw product and released-consumer tool guides.\n\n`;
       for (const s of sections) {
         llms += `## ${s.label}\n\n`;
         for (const e of s.entries) {
@@ -91,7 +98,7 @@ export default function pluginLlmsTxt() {
       fs.writeFileSync(path.join(outDir, 'llms.txt'), llms);
 
       let full = `# ${SITE_TITLE} guide\n\n${SITE_DESCRIPTION}\n\n${SITE_URL}\n\n${start}\n\n`;
-      full += `${provenance}\n\nMachine-readable API: ${SITE_URL}/native/openapi.json\nCompose template schema: ${SITE_URL}/schema.json\n\n`;
+      full += `${provenance}\n\nCommunity OpenAPI: ${SITE_URL}/native/community/openapi.json\nEnterprise OpenAPI: ${SITE_URL}/native/openapi.json\nCompose template schema: ${SITE_URL}/schema.json\n\n`;
       for (const s of sections) {
         full += `\n---\n\n# ${s.label}\n\n`;
         for (const e of s.entries) {

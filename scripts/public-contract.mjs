@@ -1,5 +1,5 @@
 /** Public product scope applies even while compatibility code is being retired. */
-const retiredName = /billing|wallet|ai[_ -]?gateway|personal[_ -]?invitation[_ -]?code|mutation[_ -]?(?:history|cure)|repository[_ -]?mutations|(?:^|[\/_ -])(?:payments?|rewards?|tutorials?|muti)(?:$|[\/_ -])|(?:^|[_/-])licens(?:e|es|ing)(?:$|[_/-])/i;
+const retiredName = /billing|wallet|ai[_ -]?gateway|personal[_ -]?invitation[_ -]?code|mutation[_ -]?(?:history|cure)|repository[_ -]?mutations|(?:^|[\/_ -])(?:payments?|rewards?|tutorials?|muti)(?:$|[\/_ -])/i;
 const retiredScope = /^(?:mutations:(?:read|write)|billing:[a-z_]+)$/i;
 
 export function isRetiredName(value) {

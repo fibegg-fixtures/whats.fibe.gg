@@ -30,6 +30,24 @@
   max-width: none;
 }
 
+.editionControls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1rem;
+  margin-bottom: 1rem;
+}
+
+.editionControls select {
+  margin-inline-start: 0.5rem;
+  padding: 0.35rem 0.5rem;
+  border: 1px solid var(--api-border);
+  border-radius: var(--fibe-radius-field);
+  background: var(--api-bg);
+  color: var(--api-text);
+  font: inherit;
+}
+
 .instructions {
   margin-bottom: 1rem;
   padding: 0.85rem 1rem;

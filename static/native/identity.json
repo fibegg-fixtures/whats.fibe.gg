@@ -1,7 +1,7 @@
 {
   "major": 1,
-  "openapi_sha256": "d015749766bdad93e039d50cf6bcf064eb99d6ca406da6cbfd629f9aa49a2f37",
+  "openapi_sha256": "77a9c373cdae86910996d5bb2059d76ffb4148a89d61b8d68d73e8938b8b9bde",
   "profile": "self_hosted",
   "revision": 8,
-  "route_manifest_sha256": "3b802e11de70cfb48bfe56f46c9319f8836c2a15c0ab3e3631f044e0130b0b47"
+  "route_manifest_sha256": "5eed3506c85f05cbb4f94c9d34144514cd685c23a72e2d815a2ddbe0d72b2508"
 }

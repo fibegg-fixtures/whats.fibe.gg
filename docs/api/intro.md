@@ -41,11 +41,18 @@ Long-running operations return durable operation or request identifiers with a s
 
 | Group | Contents |
 | --- | --- |
-| [Platform](./platform.mdx) | Hosts, Repositories, Specs, Playgrounds, Tasks (Enterprise), ENV packs (Enterprise), Teams (Enterprise), launches, and Compose validation. |
+| [Platform](./platform.mdx) | Hosts, Repositories, Specs, Playgrounds, Tasks (Enterprise), ENV packs (Enterprise), Teams (Enterprise), launches, Compose validation, and license administration (Enterprise). |
 | [Agents and knowledge](./agents-and-knowledge.mdx) | Agents, runtime controls, Conversations (Enterprise), Library Artefacts, Feedback, Mutters, Memories, and Agent Presets (Enterprise). |
 | [Integrations](./integrations.mdx) | API Keys, Git connections, Secret Vault (Enterprise), Job ENV (Enterprise), Webhooks (Enterprise), and Audit Logs (Enterprise). |
 
-Each interactive reference page loads the published [OpenAPI specification](https://whats.fibe.gg/native/openapi.json) and defaults the server origin selector to `https://fibe.example`. Replace it with the target installation's origin before running requests, use **Authorize** only with a disposable least-privilege API key, and confirm the selected origin before sending any write request.
+Choose **Community** or **Enterprise** in the edition selector on each interactive reference page. Community is selected by default. Both downloads reflect the matching edition’s server contract.
+
+| Edition | OpenAPI | Route manifest |
+| --- | --- | --- |
+| Community | [Community OpenAPI](https://whats.fibe.gg/native/community/openapi.json) | [Community route manifest](https://whats.fibe.gg/native/community/route-manifest.json) |
+| Enterprise | [Enterprise OpenAPI](https://whats.fibe.gg/native/openapi.json) | [Enterprise route manifest](https://whats.fibe.gg/native/route-manifest.json) |
+
+The server origin selector defaults to `https://fibe.example`. Replace it with the target installation's origin before running requests. For bearer endpoints, use **Authorize** with a disposable least-privilege API key. Confirm the selected origin before sending a write request.
 
 Every running Fibe installation also serves its own live OpenAPI specification at `/openapi.json` and route manifest at `/route-manifest.json`—prefer those installation-local files when inspecting an installation running a different build.
 

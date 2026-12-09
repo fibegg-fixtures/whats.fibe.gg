@@ -1,5 +1,11 @@
 // Public product scope is projected by scripts/import-native-contracts.mjs.
-import nativeSpec from '@site/static/native/openapi.json';
+import communitySpec from '@site/static/native/community/openapi.json';
+import enterpriseSpec from '@site/static/native/openapi.json';
+
+export const editions = {
+  community: {label: 'Community', spec: communitySpec, downloadPath: '/native/community'},
+  enterprise: {label: 'Enterprise', spec: enterpriseSpec, downloadPath: '/native'},
+};
 
 const belongsTo = path => {
   if (/\/(?:agents|agent_|bridge|library|artefacts|feedbacks|mutters|memories|conversations|presets|agent_presets)(?:\/|_|$)/.test(path)) return 'agents';
@@ -13,24 +19,21 @@ function displayTag(path) {
     hosts: 'Hosts', specs: 'Specs', repositories: 'Repositories', playgrounds: 'Playgrounds',
     tasks: 'Tasks', agents: 'Agents', agent_presets: 'Agent Presets',
     artefacts: 'Library Artefacts', feedbacks: 'Library Feedback', mutters: 'Library Mutters',
-    api_keys: 'API Keys', audit_logs: 'Audit Logs', teams: 'Teams', env_packs: 'ENV Packs',
+    api_keys: 'API Keys', license: 'License', audit_logs: 'Audit Logs', teams: 'Teams', env_packs: 'ENV Packs',
     import_templates: 'Templates', webhook_endpoints: 'Webhooks', git_connections: 'Git Connections',
   };
   return names[resource] || resource.replaceAll('_', ' ').replace(/\b\w/g, letter => letter.toUpperCase()) || 'Installation';
 }
 
 function section(name, title) {
-  return [{
-    title,
-    // Retain the supported operation schemas and guards; display groups are editorial.
-    spec: {
-      ...nativeSpec,
-      paths: Object.fromEntries(Object.entries(nativeSpec.paths)
-        .filter(([path]) => belongsTo(path) === name)
-        .map(([path, operations]) => [path, Object.fromEntries(Object.entries(operations)
-          .map(([method, operation]) => [method, {...operation, tags: [displayTag(path)]}]))])),
-    },
-  }];
+  return Object.fromEntries(Object.entries(editions).map(([edition, {label, spec}]) => [edition, {
+    ...spec,
+    info: {...spec.info, title: `${label} ${title}`},
+    paths: Object.fromEntries(Object.entries(spec.paths)
+      .filter(([path]) => belongsTo(path) === name)
+      .map(([path, operations]) => [path, Object.fromEntries(Object.entries(operations)
+        .map(([method, operation]) => [method, {...operation, tags: [displayTag(path)]}]))])),
+  }]));
 }
 
 export const platformSections = section('platform', 'Platform API');

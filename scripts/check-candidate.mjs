@@ -40,24 +40,49 @@ for (const page of ['why', 'where', 'when', 'faq', 'blog', 'uk']) {
 }
 checks.push('Canonical concept/feature and section pages exist; removed concept routes are absent');
 
-for (const name of ['content-sources.json', 'schema.json', 'schemas/fibe-compose.v1.schema.json', 'native/openapi.json', 'native/route-manifest.json', 'native/identity.json', 'native/public-contract.json', 'native/sdk-tool-schemas.json']) {
+const digest = bytes => createHash('sha256').update(bytes).digest('hex');
+for (const name of ['content-sources.json', 'schema.json', 'schemas/fibe-compose.v1.schema.json', 'native/sdk-tool-schemas.json']) {
   assert(read(`build/${name}`).equals(read(`static/${name}`)), `Built contract differs: ${name}`);
 }
+assert(read('static/content-sources.json').equals(read('content-sources.json')));
 assert(read('static/schema.json').equals(read('static/schemas/fibe-compose.v1.schema.json')));
-const identity = JSON.parse(read('static/native/identity.json'));
-const projection = JSON.parse(read('static/native/public-contract.json'));
-for (const [file, digest] of [['openapi.json', identity.openapi_sha256], ['route-manifest.json', identity.route_manifest_sha256]]) {
-  const sourceBytes = read(`source-contracts/native/${file}`);
-  assert.equal(createHash('sha256').update(sourceBytes).digest('hex'), digest, `Native source identity digest: ${file}`);
-  assert.deepEqual(JSON.parse(read(`static/native/${file}`)), publicContract(JSON.parse(sourceBytes)), `Public scope differs: ${file}`);
-  const field = file === 'openapi.json' ? 'openapi' : 'route_manifest';
-  assert.equal(createHash('sha256').update(read(`static/native/${file}`)).digest('hex'), projection[`public_${field}_sha256`]);
+
+for (const [edition, directory] of [['community', 'native/community'], ['enterprise', 'native']]) {
+  for (const file of ['openapi.json', 'route-manifest.json', 'identity.json', 'public-contract.json']) {
+    assert(read(`build/${directory}/${file}`).equals(read(`static/${directory}/${file}`)), `Built contract differs: ${directory}/${file}`);
+  }
+  const identity = JSON.parse(read(`static/${directory}/identity.json`));
+  const projection = JSON.parse(read(`static/${directory}/public-contract.json`));
+  assert.equal(projection.edition, edition);
+  assert.equal(projection.source_revision, sources[edition].revision);
+  for (const [file, field] of [['openapi.json', 'openapi'], ['route-manifest.json', 'route_manifest']]) {
+    const sourceBytes = read(`source-contracts/${directory}/${file}`);
+    const publicBytes = read(`static/${directory}/${file}`);
+    assert.equal(digest(sourceBytes), identity[`${field}_sha256`], `${edition} source identity digest: ${file}`);
+    assert.equal(digest(sourceBytes), projection[`source_${field}_sha256`]);
+    assert.equal(digest(publicBytes), projection[`public_${field}_sha256`]);
+    assert.deepEqual(JSON.parse(publicBytes), publicContract(JSON.parse(sourceBytes)), `${edition} public scope differs: ${file}`);
+    assert(!isRetiredName(publicBytes.toString()), `Retired content in ${directory}/${file}`);
+  }
+  const {paths} = JSON.parse(read(`static/${directory}/openapi.json`));
+  const manifest = JSON.parse(read(`static/${directory}/route-manifest.json`));
+  assert.equal(manifest.edition, edition);
+  const methodsByPath = new Map(manifest.routes.map(({path, methods}) => [path, methods]));
+  for (const [route, operations] of Object.entries(paths)) {
+    for (const method of Object.keys(operations)) {
+      if (!/^(?:delete|get|head|options|patch|post|put|trace)$/.test(method)) continue;
+      assert(methodsByPath.get(route)?.includes(method.toUpperCase()), `${edition} OpenAPI operation missing from manifest: ${method} ${route}`);
+    }
+  }
+  assert(paths['/admin-api/v1/license']?.get, `${edition} is missing the installation status operation`);
+  for (const action of ['activate', 'refresh']) {
+    assert.equal(Boolean(paths[`/admin-api/v1/license/${action}`]?.post), edition === 'enterprise');
+  }
 }
-assert.match(sources.api.revision, /^[a-f0-9]{40}$/);
-assert.match(sources.ui.revision, /^[a-f0-9]{40}$/);
+for (const name of ['community', 'enterprise', 'ui', 'sdk']) assert.match(sources[name].revision, /^[a-f0-9]{40}$/);
 assert(!isRetiredName('AgentMountMutationInput'), 'Generic Agent mount updates must remain available');
 assert(isRetiredName('billing_runtime_active') && isRetiredName('/api/repository_mutations'));
-checks.push('Native source identity and public-scope contract digests match; generic resource updates remain available');
+checks.push('Both Native editions match their source identities, manifests, public digests, and license surfaces');
 
 const publicSeeds = fs.readdirSync(path.join(root, 'static/seed-skills'))
   .filter(name => name.startsWith('fibe-tool-') && name.endsWith('.md')).sort();
@@ -86,7 +111,6 @@ for (const name of ['build/llms.txt', 'build/llms-full.txt', 'build/search-index
   assert(!removedDomains.test(read(name).toString()), `Removed domain vocabulary in ${name}`);
   assert(!removedFeatures.test(read(name).toString()), `Removed feature in public content: ${name}`);
 }
-for (const name of ['openapi.json', 'route-manifest.json']) assert(!isRetiredName(read(`static/native/${name}`).toString()), `Retired contract content: ${name}`);
 assert(!exists('build/source-contracts'), 'Exact source-only contracts must not be published');
 function checkPublicPages(dir) {
   for (const entry of fs.readdirSync(path.join(root, dir), {withFileTypes: true})) {
@@ -110,8 +134,11 @@ for (const [, href] of llmLinks) {
   const pathname = decodeURIComponent(new URL(href).pathname).replace(/^\//, '');
   assert(exists(`build/${pathname}`) || exists(`build/${pathname}/index.html`), `Broken LLM index target: ${href}`);
 }
-assert(read('build/llms.txt').includes(Buffer.from(sources.api.revision)), 'LLM index source pin missing');
-assert(read('build/llms-full.txt').includes(Buffer.from(sources.ui.revision)), 'Full LLM document source pin missing');
+for (const source of ['community', 'enterprise', 'ui', 'sdk']) {
+  for (const file of ['llms.txt', 'llms-full.txt']) {
+    assert(read(`build/${file}`).includes(Buffer.from(sources[source].revision)), `${file} missing ${source} source pin`);
+  }
+}
 checks.push(`${llmLinks.length} LLM index links resolve to built files; source pins are current`);
 
 // A user may hand an assistant only this link: the start steps come first and never pin a release.
