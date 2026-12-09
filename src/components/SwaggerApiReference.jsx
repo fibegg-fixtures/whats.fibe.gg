@@ -1,5 +1,6 @@
 import React, {useMemo} from 'react';
 import {useHistory, useLocation} from '@docusaurus/router';
+import useIsBrowser from '@docusaurus/useIsBrowser';
 import {editions} from '@site/src/data/apiReference';
 import SwaggerUI from 'swagger-ui-react';
 import 'swagger-ui-react/swagger-ui.css';
@@ -8,7 +9,8 @@ import styles from './SwaggerApiReference.module.css';
 export default function SwaggerApiReference({sections}) {
   const history = useHistory();
   const {pathname, search} = useLocation();
-  const edition = new URLSearchParams(search).get('edition') === 'enterprise' ? 'enterprise' : 'community';
+  const isBrowser = useIsBrowser();
+  const edition = isBrowser && new URLSearchParams(search).get('edition') === 'enterprise' ? 'enterprise' : 'community';
   const selectedSpec = sections[edition];
   const {downloadPath} = editions[edition];
   const spec = useMemo(() => ({
