@@ -86,12 +86,18 @@ checks.push('Both Native editions match their source identities, manifests, publ
 
 const publicSeeds = fs.readdirSync(path.join(root, 'static/seed-skills'))
   .filter(name => name.startsWith('fibe-tool-') && name.endsWith('.md')).sort();
-assert.equal(publicSeeds.length, 53, 'Review the selected Native public tool corpus when changing its inventory');
 execFileSync(process.execPath, ['scripts/import-seed-skills.mjs', '--check'], {cwd: root, stdio: 'pipe'});
 const sdkTools = JSON.parse(read('static/native/sdk-tool-schemas.json'));
 assert.equal(sdkTools.sdk_release, sources.sdk_release);
-assert.equal(sdkTools.tools.length, publicSeeds.length);
-assert.equal(createHash('sha256').update(read('source-contracts/sdk/tool-schemas.json')).digest('hex'), sdkTools.source_schema_snapshot_sha256);
+assert.equal(sdkTools.sdk_revision, sources.sdk.revision);
+const sdkCaptureBytes = read('source-contracts/sdk/tool-schemas.json');
+const sdkCapture = JSON.parse(sdkCaptureBytes);
+assert.equal(sdkTools.source_contract_sha256, sdkCapture.source_contract_sha256);
+assert.equal(digest(sdkCaptureBytes), sdkTools.source_schema_snapshot_sha256);
+const toolNames = sdkTools.tools.map(tool => tool.name).sort();
+assert.deepEqual(toolNames, sdkCapture.tools.map(tool => tool.name).sort());
+assert.deepEqual(publicSeeds, toolNames.map(name => `${name.replace(/^fibe_/, 'fibe-tool-').replaceAll('_', '-')}.md`).sort());
+assert(!/\[MODE:[^\]]+\]/.test(JSON.stringify(sdkTools)), 'Runtime mode prefixes must stay out of public tool text');
 for (const name of publicSeeds) {
   assert(read(`build/seed-skills/${name}`).equals(read(`static/seed-skills/${name}`)), `Published raw guide differs: ${name}`);
   assert(exists(`build/reference/tools/${name.replace('fibe-tool-', '').replace('.md', '')}/index.html`));

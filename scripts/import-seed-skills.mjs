@@ -3,61 +3,36 @@ import fs from 'node:fs';
 import path from 'node:path';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
-import {execFileSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
+import {localSource} from './local-source.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const readJson = name => JSON.parse(fs.readFileSync(path.join(ROOT, name), 'utf8'));
 const SOURCES = readJson('content-sources.json');
 const CAPTURE = readJson('source-contracts/sdk/tool-schemas.json');
 const GUIDANCE = readJson('source-contracts/sdk/tool-guidance.json');
-const RAW_PATH = 'source-contracts/native/tool-skill-seeds.json';
-const SOURCE_DIR = 'crates/fibe-kernel/src/operations/skill_seeds';
 const CHECK = process.argv.includes('--check');
 const CHECK_SOURCE = process.argv.includes('--check-source');
-const SDK_ONLY = process.argv.includes('--sdk-only');
 const DOCS_ONLY = process.argv.includes('--docs-only');
 const CHECK_OUTPUTS = CHECK || CHECK_SOURCE;
-const API_REPO = process.env.FIBE_API_PATH || path.resolve(ROOT, '..', 'fibe-api');
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 const json = value => `${JSON.stringify(value, null, 2)}\n`;
 
 assert.equal(CAPTURE.sdk_release, SOURCES.sdk_release, 'SDK schema capture pin is stale');
+assert.equal(CAPTURE.source_revision, SOURCES.sdk.revision, 'SDK schema source revision is stale');
 assert.equal(GUIDANCE.sdk_release, SOURCES.sdk_release, 'SDK prose review pin is stale');
-assert.match(SOURCES.api.revision, /^[a-f0-9]{40}$/);
-assert.equal(CAPTURE.tools.length, 53, 'Review the selected public tool set before changing it');
 assert.deepEqual(Object.keys(GUIDANCE.notes).sort(), CAPTURE.tools.map(tool => tool.name).sort());
 
-function sourceSeeds() {
-  const git = (...args) => execFileSync('git', ['-C', API_REPO, ...args]);
-  const paths = git('ls-tree', '-r', '--name-only', SOURCES.api.revision, '--', SOURCE_DIR)
-    .toString('utf8').trim().split('\n')
-    .filter(name => name.startsWith(`${SOURCE_DIR}/fibe-tool-`) && name.endsWith('.md'));
-  return {
-    api_revision: SOURCES.api.revision,
-    files: paths.map(sourcePath => {
-      const bytes = git('cat-file', 'blob', `${SOURCES.api.revision}:${sourcePath}`);
-      return {path: sourcePath, sha256: hash(bytes), content: bytes.toString('utf8')};
-    }),
-  };
+// The Pages checkout can verify its committed guides without the sibling SDK checkout.
+if (CHECK_SOURCE) {
+  const git = localSource('sdk', process.env.FIBE_SDK_PATH, SOURCES.sdk.repository);
+  const revision = git('rev-parse', `${SOURCES.sdk_release}^{commit}`).toString().trim();
+  assert.equal(revision, SOURCES.sdk.revision);
+  const bytes = git('show', `${revision}:contracts/mcp-tools.json`);
+  assert.equal(hash(bytes), CAPTURE.source_contract_sha256);
+  const {tools} = JSON.parse(bytes);
+  assert.deepEqual(CAPTURE.tools, tools.toSorted((a, b) => a.name.localeCompare(b.name)));
 }
-
-// Exact upstream seed text is provenance, not the public tool contract: many of
-// its parameter names differ from the released SDK. Never copy it over reviewed
-// public guidance. --check is deliberately offline for the Pages checkout.
-let raw;
-if (CHECK_OUTPUTS || SDK_ONLY || DOCS_ONLY) {
-  raw = readJson(RAW_PATH);
-  if (CHECK_SOURCE) assert.deepEqual(raw, sourceSeeds(), 'Pinned Native seed snapshot is stale');
-} else {
-  raw = sourceSeeds();
-  fs.writeFileSync(path.join(ROOT, RAW_PATH), json(raw));
-}
-assert.equal(raw.api_revision, SOURCES.api.revision);
-assert.equal(raw.files.length, CAPTURE.tools.length);
-for (const file of raw.files) assert.equal(hash(file.content), file.sha256, `Source seed hash: ${file.path}`);
-assert.deepEqual(raw.files.map(file => path.basename(file.path)).sort(),
-  CAPTURE.tools.map(tool => `${tool.name.replace(/^fibe_/, 'fibe-tool-').replaceAll('_', '-')}.md`).sort());
 
 function currentDescription(text) {
   return text.replace(/^\[MODE:[^\]]+\]\s*/, '')
@@ -82,16 +57,16 @@ function currentSchema(value) {
 
 const tools = CAPTURE.tools.map(tool => ({
   name: tool.name,
-  description: GUIDANCE.description_overrides[tool.name] || currentDescription(tool.description),
+  description: currentDescription(GUIDANCE.description_overrides[tool.name] || tool.description),
   tier: tool.tier,
   hidden: tool.hidden === true,
   read_only: tool.read_only === true,
   destructive: tool.destructive === true,
   idempotent: tool.idempotent === true,
-  input_schema: currentSchema(tool.input_schema),
+  input_schema: currentSchema(tool.input_schema ?? {properties: {}, required: [], type: 'object'}),
   notes: GUIDANCE.notes[tool.name],
 }));
-assert(!/\bfunded\b|\bunpaid\b|HOST_NOT_FUNDED|billing|wallet|ai[_ -]?gateway|\bmuti\b|mutation[_ -]?(?:history|cure)|repository[_ -]?mutations|personal[_ -]?invitation[_ -]?code/i.test(json(tools)),
+assert(!/\[MODE:[^\]]+\]|\bfunded\b|\bunpaid\b|HOST_NOT_FUNDED|billing|wallet|ai[_ -]?gateway|\bmuti\b|mutation[_ -]?(?:history|cure)|repository[_ -]?mutations|personal[_ -]?invitation[_ -]?code/i.test(json(tools)),
   'Retired product descriptions must not enter the public tool contract');
 for (const tool of tools) {
   const properties = tool.input_schema.properties || {};
@@ -135,21 +110,22 @@ const publicSchema = {
   schema_version: 1,
   sdk_release: SOURCES.sdk_release,
   reviewed_at: GUIDANCE.reviewed_at,
-  api_revision: SOURCES.api.revision,
+  sdk_revision: SOURCES.sdk.revision,
+  source_contract_sha256: CAPTURE.source_contract_sha256,
   release_archive_sha256: CAPTURE.release_archive_sha256,
   source_schema_snapshot_sha256: hash(fs.readFileSync(path.join(ROOT, 'source-contracts/sdk/tool-schemas.json'))),
   qualification: 'Input schemas from the tagged public SDK MCP contract, with reviewed descriptions. No product-operation execution is implied.',
   tools,
 };
 
-const groupNames = {meta: 'Discovery and orchestration', base: 'Resources and account settings', greenfield: 'Launch and repository creation', brownfield: 'Playground operations', overseer: 'Agent observation and conversations', local: 'Local filesystem tools', other: 'Repository credentials'};
+const groupNames = {meta: 'Discovery and orchestration', base: 'Resources and account settings', greenfield: 'Launch and repository creation', brownfield: 'Playground operations', overseer: 'Agent observation and conversations', local: 'Local filesystem tools', other: 'Repository credentials and Team administration'};
 function catalogPage() {
   const sections = Object.entries(groupNames).map(([tier, title]) => {
     const selected = tools.filter(tool => tool.tier === tier);
     if (!selected.length) return '';
     return `## ${title}\n\n| Tool | Purpose |\n| --- | --- |\n${selected.map(tool => `| [${code(tool.name)}](/reference/tools/${tool.name.replace(/^fibe_/, '').replaceAll('_', '-')}/) | ${mdText(tool.description)}${tool.hidden ? ' Hidden advanced tool; invoke through `fibe_call`.' : ''} |`).join('\n')}`;
   }).filter(Boolean);
-  return `---\ntitle: Tools catalog\ndescription: Reviewed public SDK tool guides, input schemas and runtime MCP discovery.\nslug: /sdk/tools-catalog\nsidebar_position: 7\nsidebar_label: Tools catalog\nimage: /img/og/sdk-tools-catalog.png\nkeywords: [MCP tools, fibe tools, tool catalog, resource_mutate, greenfield_create, pipeline]\n---\n\nThese **53 public tool guides** describe the input contracts of the latest SDK release. Their parameter names, required fields, enums and nested schemas come from that release's tool contract. Availability on a running MCP server depends on its transport, tool tiers and edition mode.\n\n## Discover tools at runtime\n\nUse the [complete JSON tool schemas](https://whats.fibe.gg/native/sdk-tool-schemas.json) for machine-readable contracts. Call \`fibe_tools_catalog\` with \`include_schema: true\` for the running server’s tool list and input contracts. Check \`advertised\` and \`hidden\` to see which tools are listed directly. Available tools outside the advertised tiers can be invoked through \`fibe_call\` or \`fibe_pipeline\`.\n\nCommunity’s runtime catalog omits tools whose routes the server manifest shows are absent. See [Runtime edition discovery](/sdk/mcp-server/#runtime-edition-discovery) for the default mode and the full-tier override.\n\n${sections.join('\n\n')}\n\n## Input and confirmation rules\n\nEach guide lists the actual input fields. Resource-specific identifiers and filters may belong inside a payload or \`params\` object rather than at the top level. Consult \`fibe_schema\` for resource-operation payloads.\n\nDestructive tools require explicit confirmation unless the MCP confirmation gate has been disabled. Where a release’s advertised tool schema omits the confirmation field, use \`fibe_call\` with top-level \`confirm: true\` to forward confirmation. The read-only, destructive, and idempotent annotations describe the tool; they do not grant authority or establish a successful remote result.\n\nSee [Common workflows](/sdk/workflows/) for launch, template switching, pipelines, and monitoring examples.\n`;
+  return `---\ntitle: Tools catalog\ndescription: Reviewed public SDK tool guides, input schemas and runtime MCP discovery.\nslug: /sdk/tools-catalog\nsidebar_position: 7\nsidebar_label: Tools catalog\nimage: /img/og/sdk-tools-catalog.png\nkeywords: [MCP tools, fibe tools, tool catalog, resource_mutate, greenfield_create, pipeline]\n---\n\nThese **${tools.length} public tool guides** cover every tool in the SDK release’s MCP contract, including auth profiles, local conversations, resource watching, ENV pack attachments, and Enterprise Team administration. Their parameter names, required fields, enums and nested schemas come from that release's tool contract. Availability on a running MCP server depends on its transport, tool tiers and edition mode.\n\n## Discover tools at runtime\n\nUse the [complete JSON tool schemas](https://whats.fibe.gg/native/sdk-tool-schemas.json) for machine-readable contracts. Call \`fibe_tools_catalog\` with \`include_schema: true\` for the running server’s tool list and input contracts. Check \`advertised\` and \`hidden\` to see which tools are listed directly. Available tools outside the advertised tiers can be invoked through \`fibe_call\` or \`fibe_pipeline\`.\n\nCommunity’s runtime catalog omits tools whose routes the server manifest shows are absent. See [Runtime edition discovery](/sdk/mcp-server/#runtime-edition-discovery) for the default mode and the full-tier override.\n\n${sections.join('\n\n')}\n\n## Input and confirmation rules\n\nEach guide lists the actual input fields. Resource-specific identifiers and filters may belong inside a payload or \`params\` object rather than at the top level. Consult \`fibe_schema\` for resource-operation payloads.\n\nDestructive tools require explicit confirmation unless the MCP confirmation gate has been disabled. Where a release’s advertised tool schema omits the confirmation field, use \`fibe_call\` with top-level \`confirm: true\` to forward confirmation. The read-only, destructive, and idempotent annotations describe the tool; they do not grant authority or establish a successful remote result.\n\nSee [Common workflows](/sdk/workflows/) for launch, template switching, pipelines, and monitoring examples.\n`;
 }
 
 const schemaPath = path.join(ROOT, 'static/native/sdk-tool-schemas.json');

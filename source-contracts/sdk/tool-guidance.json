@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "sdk_release": "v0.3.20",
-  "reviewed_at": "2026-11-28",
+  "sdk_release": "v0.3.26",
+  "reviewed_at": "2026-12-09",
   "description_overrides": {
     "fibe_agent_defaults_get": "Read personal Agent Defaults overrides for the authenticated account (Enterprise).",
     "fibe_agent_defaults_reset": "Clear personal Agent Defaults overrides so installation defaults apply (Enterprise).",
@@ -73,9 +73,18 @@
       "Enterprise-only. Uploads a Library Artefact — not a Spec or Agent Mounted File.",
       "`name` is required. Provide inline text via `body`/`content_text`, or file bytes via `content_base64`/`content_path` (local file reads require local MCP access). Never upload secrets or credential files."
     ],
+    "fibe_auth_list": [
+      "Use this tool to find the profile name for `fibe_auth_use`. It reads profiles on the machine running the MCP server and masks API keys."
+    ],
     "fibe_auth_set": [
       "Pass `domain` as the self-hosted installation origin. `validate` defaults to true and verifies the key against `/api/me` before saving it in the MCP session.",
       "Keep API keys out of transcripts, Compose files, and source Repositories."
+    ],
+    "fibe_auth_status": [
+      "Check `base_url` and `profile` before a workspace operation. `session_profile` identifies the session override, and `server_profile` identifies the server default."
+    ],
+    "fibe_auth_use": [
+      "Choose a profile returned by `fibe_auth_list`. With validation enabled, the server checks `/api/me` and restores the previous selection if validation fails. Use `fibe_auth_status` to verify the result."
     ],
     "fibe_call": [
       "Prefer directly advertised tools when available. Pass `tool` and `args` to invoke a hidden registered tool; top-level `confirm` is forwarded to it.",
@@ -83,6 +92,9 @@
     ],
     "fibe_doctor": [
       "Checks local CLI configuration, API key validity, and connectivity against the configured installation origin."
+    ],
+    "fibe_env_pack_attachments_get": [
+      "Enterprise only. Use `target: \"playgrounds\"` for a Playground or `target: \"specs\"` for a job-mode Spec. The result shows attachment order and whether the desired configuration has been applied."
     ],
     "fibe_feedbacks_get": [
       "Enterprise-only. Pass `feedback_id` to read a specific Library feedback record."
@@ -114,6 +126,15 @@
       "Supply exactly one source: `template_id_or_name`, `template_version_id`, `spec_id_or_name`, `compose_yaml`/`compose_yaml_path`, or `repository_url`.",
       "This tool performs a real deployment (no dry run). Validate Compose YAML first with `fibe_schema(resource: \"compose\", operation: \"validate\", ...)`."
     ],
+    "fibe_local_conversations_get": [
+      "Start with a UUID from `fibe_local_conversations_list`. The `messages` view supplies message IDs for `fibe_local_conversations_get_message`. Choose `full` when raw events are needed."
+    ],
+    "fibe_local_conversations_get_message": [
+      "Use the same conversation UUID and a message ID from `fibe_local_conversations_get` to retrieve content beyond the message preview."
+    ],
+    "fibe_local_conversations_list": [
+      "Reads transcripts accessible to the MCP server process on its own machine. Pass a returned `next_cursor` into `cursor` to continue a paginated search."
+    ],
     "fibe_local_playgrounds_info": [
       "Reads local Host playground directories rather than querying a remote Host. Choose a `view`; requires local filesystem access on the MCP transport."
     ],
@@ -139,12 +160,12 @@
     "fibe_mutters_get": [
       "Enterprise-only. Pass the Agent's `id_or_name` and optional Playground, query, status, severity, and pagination filters."
     ],
-    "fibe_pipeline_result": [
-      "Pass `pipeline_id` to retrieve a cached pipeline result (retained for five minutes) and optional `path` to select a subfield."
-    ],
     "fibe_pipeline": [
       "Chain tool calls, run independent steps with `parallel`, or iterate with `for_each`, referencing prior step outputs via `$.` JSONPath bindings.",
       "Use `dry_run` to check references and schemas before executing. Individual steps keep their own authorization and confirmation rules."
+    ],
+    "fibe_pipeline_result": [
+      "Pass `pipeline_id` to retrieve a cached pipeline result (retained for five minutes) and optional `path` to select a subfield."
     ],
     "fibe_playgrounds_action": [
       "Pass one of the enumerated `action_type` lifecycle actions; Playground deletion uses `fibe_resource_delete`.",
@@ -182,6 +203,9 @@
       "Look up the exact payload contract with `fibe_schema`, then pass identifiers and fields inside `payload` (there is no top-level `id_or_name`).",
       "Pass `dry_run: true` to validate the payload locally without sending an API request."
     ],
+    "fibe_resource_watch": [
+      "Use `agent` or `agents` as the resource selector. The watch ends at the event count or duration limit, whichever is reached first."
+    ],
     "fibe_run": [
       "Invokes the local `fibe` CLI with the supplied `args` array — an escape hatch for CLI operations, not container command execution.",
       "Prefer dedicated MCP tools whenever one exists; destructive operations still require confirmation."
@@ -191,6 +215,36 @@
     ],
     "fibe_status": [
       "Reads server-reported account dashboard summary: resource counts, quotas (Enterprise), and rate limits."
+    ],
+    "fibe_team_git_installation_connect": [
+      "Enterprise only. Supply both the organization’s GitHub App installation ID and the human verification connection ID."
+    ],
+    "fibe_team_git_installation_remove": [
+      "Enterprise only. Review held Repository operation receipts and reconcile them before removing the connection. Provide `confirm: true` when the MCP confirmation gate is enabled."
+    ],
+    "fibe_team_git_installations_list": [
+      "Enterprise only. Use the returned authority status to check which organization connections are available to the Team."
+    ],
+    "fibe_team_principal_create": [
+      "Enterprise only. Run as a human Team administrator and use a display name that identifies the automation the principal will serve."
+    ],
+    "fibe_team_principal_revoke": [
+      "Enterprise only. Verify the principal ID within the target Team and provide `confirm: true` when the MCP confirmation gate is enabled."
+    ],
+    "fibe_team_principals_list": [
+      "Enterprise only. Use the specified Team’s results to identify the principal before a revoke or runtime recovery."
+    ],
+    "fibe_team_repository_operation_adopt": [
+      "Enterprise only. Use the receipt’s exact `request_id` after verifying the GitHub destination. Provide `confirm: true` when the MCP confirmation gate is enabled."
+    ],
+    "fibe_team_repository_operation_reconcile": [
+      "Enterprise only. Start with a pending or unknown receipt from `fibe_team_repository_operations_list`. Reconciliation checks the GitHub destination using verified Team authority."
+    ],
+    "fibe_team_repository_operations_list": [
+      "Enterprise only. Use the receipt’s exact `request_id` for a follow-up reconcile or adopt operation in the same Team."
+    ],
+    "fibe_team_runtime_principal_recover": [
+      "Enterprise only. Provide the exact Agent IDs to rebind, or an empty array to create a replacement without rebinding Agents. Reuse the same selection when retrying the recovery."
     ],
     "fibe_templates_change": [
       "Enterprise-only hidden advanced tool. Inspect its schema with `fibe_tools_catalog` and invoke through `fibe_call` when not directly advertised.",
