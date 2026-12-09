@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
-  "sdk_release": "v0.3.26",
+  "sdk_release": "v0.3.27",
   "reviewed_at": "2026-12-09",
-  "sdk_revision": "88745cf305bd4ccdbae163d89320b63db3007800",
-  "source_contract_sha256": "69bbec900e4519d93b47bd1bf2765d26f9ae6d2f3caa7353de3ea471a681824f",
-  "release_archive_sha256": "65bc4be78b1f7f1c8a26df77cdeca12c382a1b412cd23cc3d33fa159eea689c6",
-  "source_schema_snapshot_sha256": "666d2e975b5c1877b78a8820b283f78401986ac919ae9e15d15ef2f2d26d2315",
+  "sdk_revision": "a32ced8661c76156e563af11610419df4ad276cf",
+  "source_contract_sha256": "e1bb7cd4d0ac2053cb956ad93e3151f053742ecd26fa11fcef17a590b4782ed7",
+  "release_archive_sha256": "29fcc69077c5891af4779302ea9f8cd8bb1db896d1aca6f08d8b74c4b43f3b97",
+  "source_schema_snapshot_sha256": "450a929a8efb0f790701cb868f63e2361e4ce73fe25ed24b2a43ae19277826f9",
   "qualification": "Input schemas from the tagged public SDK MCP contract, with reviewed descriptions. No product-operation execution is implied.",
   "tools": [
     {
@@ -192,6 +192,10 @@
       "input_schema": {
         "additionalProperties": false,
         "properties": {
+          "confirm": {
+            "description": "Set true to confirm deletion unless the MCP server runs with --yolo.",
+            "type": "boolean"
+          },
           "conversation_id": {
             "description": "Specific conversation or thread ID.",
             "type": "string"
@@ -625,6 +629,10 @@
             "description": "Inline body for body-only artefacts.",
             "type": "string"
           },
+          "content": {
+            "description": "Alias for body.",
+            "type": "string"
+          },
           "content_base64": {
             "description": "Base64-encoded file content.",
             "type": "string"
@@ -671,11 +679,13 @@
           "skill_enabled": {
             "description": "Enable this artefact skill by default.",
             "type": "boolean"
+          },
+          "title": {
+            "description": "Alias for name.",
+            "type": "string"
           }
         },
-        "required": [
-          "name"
-        ],
+        "required": [],
         "type": "object"
       },
       "notes": [
@@ -1235,7 +1245,7 @@
             "type": "string"
           },
           "git_provider": {
-            "description": "Destination Git provider: gitea or github. Optional; defaults to gitea here (pass github on Community or Enterprise Teams).",
+            "description": "Destination Git provider: gitea or github. Optional; the installation chooses a provider when omitted.",
             "enum": [
               "gitea",
               "github"
@@ -1385,10 +1395,6 @@
             "description": "Control Playground creation on Compose or repository launches. When omitted or true, a Host is resolved and a Playground is created; pass false to create only the Spec.",
             "type": "boolean"
           },
-          "diagnose_on_failure": {
-            "description": "Accepted for compatibility; unused by fibe_launch. Call fibe_playgrounds_debug to inspect failures.",
-            "type": "boolean"
-          },
           "env_overrides": {
             "description": "Runtime environment overrides for the created Playground (not used with spec_id_or_name).",
             "properties": {},
@@ -1477,14 +1483,6 @@
             "description": "GitHub repository as owner/repo, owner/repo@ref, or https://github.com/owner/repo. Optional alternative to compose_yaml.",
             "type": "string"
           },
-          "response_mode": {
-            "description": "Accepted for compatibility; unused by fibe_launch.",
-            "enum": [
-              "summary",
-              "full"
-            ],
-            "type": "string"
-          },
           "service_subdomains": {
             "description": "Per-service subdomain overrides (not used with spec_id_or_name).",
             "properties": {},
@@ -1515,15 +1513,6 @@
           },
           "version": {
             "description": "Template version number for template_id_or_name. Optional; defaults to the latest available version.",
-            "type": "number"
-          },
-          "wait": {
-            "description": "Accepted for compatibility; fibe_launch returns immediately after creation. Call fibe_playgrounds_wait to poll readiness.",
-            "type": "boolean"
-          },
-          "wait_timeout_seconds": {
-            "description": "Accepted for compatibility; unused by fibe_launch. Use fibe_playgrounds_wait to set a readiness timeout.",
-            "minimum": 1,
             "type": "number"
           }
         },
@@ -2231,8 +2220,15 @@
             "type": "string"
           },
           "return": {
-            "description": "Optional JSONPath string to project the response result field (the runtime also accepts an object literal with JSONPath values).",
-            "type": "string"
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "object"
+              }
+            ],
+            "description": "Optional JSONPath string or object literal with JSONPath values to project the result."
           },
           "steps": {
             "description": "Ordered list of steps to execute.\n\nEach step is one of:\n  {\"id\": \"step_id\", \"tool\": \"tool_name\", \"args\": {...}}         (single tool call)\n  {\"parallel\": [step, ...]}                                     (independent concurrent steps)\n  {\"id\": \"step_id\", \"for_each\": \"$.list\", \"as\": \"item\",\n    \"steps\": [step, ...], \"collect\": \"$.field\"}                 (fan-out)\n\nArgs may contain JSONPath references starting with \"$.\", resolved against the map of prior step outputs.",

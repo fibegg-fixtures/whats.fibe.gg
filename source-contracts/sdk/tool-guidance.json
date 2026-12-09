@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "sdk_release": "v0.3.26",
+  "sdk_release": "v0.3.27",
   "reviewed_at": "2026-12-09",
   "description_overrides": {
     "fibe_agent_defaults_get": "Read personal Agent Defaults overrides for the authenticated account (Enterprise).",

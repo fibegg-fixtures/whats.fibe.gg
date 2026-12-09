@@ -6,7 +6,7 @@
   },
   "enterprise": {
     "repository": "https://github.com/viktorvsk/fibe-enterprise.git",
-    "revision": "b4d32b067c54cd0d9083a8dbabc049b64ad58ef8"
+    "revision": "dec3c701254962b6ed58c46712dd717747967159"
   },
   "ui": {
     "repository": "https://github.com/viktorvsk/fibe-ui.git",
@@ -14,8 +14,8 @@
   },
   "sdk": {
     "repository": "https://github.com/fibegg/sdk.git",
-    "revision": "88745cf305bd4ccdbae163d89320b63db3007800"
+    "revision": "a32ced8661c76156e563af11610419df4ad276cf"
   },
-  "sdk_release": "v0.3.26",
+  "sdk_release": "v0.3.27",
   "qualification": "Content and committed-source review. No Native runtime, provider or released-consumer qualification is implied."
 }
