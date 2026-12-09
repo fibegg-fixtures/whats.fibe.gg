@@ -66,9 +66,25 @@ The assistant installs the newest `fibe` CLI, guides the browser sign-in flow an
 
 Standard browser sign-in covers the Personal workspace. To work in a Team workspace, teammates sign in with `fibe login --team` and choose the Team in the browser; the CLI saves each workspace under its own profile. See [Team sign-in](/sdk/authentication/#team-workspaces-enterprise).
 
+## Activate the Enterprise license
+
+An Enterprise installation can complete setup and open the administrator's Personal workspace before activation. Playguard, new Teams, and automatic updates require a verified license.
+
+Sign in as an installation administrator and open **Admin → Installation → License** (`/admin/installation/license`). After recent authentication, paste the license key and select **Activate**. Fibe stores the key encrypted and uses the key's Keygen issuer to register and validate the installation. The License page tracks the request and shows the verified terms, Host and Team usage, overage deadlines, and any Playguard pause reason.
+
+Fibe refreshes the license daily. **Refresh now** requests an immediate check. Automatic updates honor the verified license’s optional build ceiling. During a licensing outage, a cached verification remains in force until the earlier of the license expiry and seven days after the last signed validation. See [Team capacity](/concepts/teams/#enterprise-license-capacity) and [Playguard recovery](/operate/automatic-recovery/#enterprise-playguard-pauses).
+
+The [Enterprise Platform API](/api/platform/?edition=enterprise) lists the license operations. `GET /admin-api/v1/license` reads status. `POST /admin-api/v1/license/activate` accepts `{"license_key":"…"}` and `POST /admin-api/v1/license/refresh` requests revalidation. Both writes use an administrator browser session, CSRF, and recent authentication. They return HTTP `202` with status for polling. Status responses never include the key.
+
+### Daily usage reports
+
+Fibe sends its first aggregate usage report to the Fibe-managed PostHog project after successful activation and sends another every 24 hours, including during Playguard pauses. The report includes an opaque installation reporting ID, license ID, build number, current and peak Host and Team counts, verified limits, overage start times, and Playguard status. Reports exclude the license key, installation fingerprint, names, email addresses, and Host addresses. PostHog discards client IP data.
+
+The License page shows **Last report**, and **Admin → Jobs** shows queued, retrying, and failed reports in `enterprise-usage`. A PostHog outage leaves license validation and Playguard operating under the current license while the worker retries delivery.
+
 ## Operate the installation
 
-- **Deploy:** run Enterprise with [Docker Compose (Enterprise)](/getting-started/docker-compose-enterprise/), one-tap over SSH via [Fibe Hosts + Fibe Agents](/getting-started/hosts-and-agents/), or review the planned [Kubernetes Helm Chart (Coming soon)](/getting-started/helm-chart/).
+- **Deploy:** run Enterprise with [Docker Compose (Enterprise)](/getting-started/docker-compose-enterprise/) or over SSH via [Fibe Hosts + Fibe Agents](/getting-started/hosts-and-agents/).
 - **Hosts:** connect this server with the **This server** switch, enroll remote Linux servers through **Hosts → Automatic connection**, or register SSH Hosts manually. See [Hosts](/concepts/hosts/).
 - **Automatic updates:** official installations enrolled with `--automatic-updates` run the Host updater and report update status in **Admin → Installation → Updates**.
 - **Backups:** Enterprise data moves by manual PostgreSQL and object-storage export rather than a single stopped-directory copy. See [Backup](/advanced/backup/) and [Self-hosted operation](/concepts/self-hosted/).

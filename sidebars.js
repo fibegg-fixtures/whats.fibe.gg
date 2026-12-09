@@ -19,7 +19,6 @@ const sidebars = {
         'getting-started/hosts-and-agents',
         'getting-started/docker-compose-community',
         'getting-started/docker-compose-enterprise',
-        'getting-started/helm-chart',
       ],
     },
     {

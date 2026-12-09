@@ -1,11 +1,11 @@
 ---
 title: Getting started
-description: Brief, complete paths to start working with Fibe—using Fibe Hosts and Fibe Agents, Docker Compose for Community and Enterprise, the upcoming Helm chart, the CLI, or hosted fibe.gg.
+description: Brief, complete paths to start working with Fibe—using Fibe Hosts and Fibe Agents, Docker Compose for Community and Enterprise, the CLI, or hosted fibe.gg.
 slug: /getting-started
 sidebar_position: 0
 sidebar_label: Overview
 image: /img/og/getting-started-index.png
-keywords: [Fibe, getting started, Docker Compose, Fibe Hosts, Fibe Agents, Community, Enterprise, Helm, CLI, MCP]
+keywords: [Fibe, getting started, Docker Compose, Fibe Hosts, Fibe Agents, Community, Enterprise, CLI, MCP]
 ---
 
 Start running Docker Compose Playgrounds and AI coding Agents in minutes. Pick the path that matches the infrastructure and workflow on hand—from one-tap Apple apps to self-hosted Docker Compose stacks, the CLI, or hosted `fibe.gg`.
@@ -17,7 +17,6 @@ Start running Docker Compose Playgrounds and AI coding Agents in minutes. Pick t
 | [**Fibe Hosts + Fibe Agents**](/getting-started/hosts-and-agents/) | Provisioning a Linux VM or connecting a server and installing Fibe over SSH from iPhone, iPad, or Mac | Community or Enterprise |
 | [**Docker Compose: Community**](/getting-started/docker-compose-community/) | Free, single-container self-hosted install on any Linux server using SQLite and built-in storage | Community |
 | [**Docker Compose: Enterprise**](/getting-started/docker-compose-enterprise/) | Team-ready self-hosted install on PostgreSQL, Redis, and S3-compatible storage (bundled SeaweedFS or AWS) | Enterprise |
-| [**Kubernetes Helm Chart *(Coming soon)***](/getting-started/helm-chart/) | Deploying the Fibe Enterprise control plane on Kubernetes | Enterprise |
 | [**First Playground & Agent**](/getting-started/first-playground-and-agent/) | Connecting a Host, launching a Compose app with three labels, and starting an AI coding Agent | Community & Enterprise |
 | [**CLI & AI assistants**](/getting-started/cli-and-ai-assistants/) | Driving an existing Fibe installation from a terminal, Go SDK, Claude, or Codex via CLI or MCP | Community & Enterprise |
 | [**Hosted `fibe.gg` & Cloud**](/getting-started/hosted-and-cloud/) | Using Fibe without running a control-plane server, plus upcoming cloud marketplace images | Hosted / Cloud |

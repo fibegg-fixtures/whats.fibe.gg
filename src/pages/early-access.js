@@ -17,13 +17,15 @@ export default function EarlyAccess() {
               <span className="fx-quiet"> Opening in waves.</span>
             </h1>
             <p className="fx-lede">
-              Want hosted Fibe without managing servers? Join the list for the next invite wave—or self-host Fibe
-              Community for free right now.
+              <MoreLink to="/getting-started/docker-compose-community/">Self-host Fibe Community for free</MoreLink>
+            </p>
+            <p>
+              Join the list for the next hosted Fibe invite wave.
             </p>
 
             <form
               className={styles.form}
-              action="https://buttondown.com/api/emails/embed-subscribe/fibe.gg"
+              action="https://buttondown.com/api/emails/embed-subscribe/Fibe"
               method="post"
               target="_blank"
             >
@@ -47,7 +49,7 @@ export default function EarlyAccess() {
               <p className={styles.error}>Enter an email address such as name@email.com.</p>
             </form>
             <p className={styles.note}>
-              <a href="https://buttondown.com/refer/fibe.gg" target="_blank" rel="noopener noreferrer">
+              <a href="https://buttondown.com/Fibe" target="_blank" rel="noopener noreferrer">
                 Powered by Buttondown
               </a>
             </p>
@@ -65,10 +67,9 @@ export default function EarlyAccess() {
               </a>
             </div>
             <div className={styles.path}>
-              <h2 className={styles.pathTitle}>Start self-hosting today</h2>
-              <p>Run Fibe Community or Enterprise on any Linux server in minutes.</p>
+              <h2 className={styles.pathTitle}>Self-host Enterprise</h2>
+              <p>Deploy Enterprise on Linux for shared Team workspaces.</p>
               <div className={styles.pathLinks}>
-                <MoreLink to="/community/">Community guide</MoreLink>
                 <MoreLink to="/enterprise/">Enterprise guide</MoreLink>
               </div>
             </div>

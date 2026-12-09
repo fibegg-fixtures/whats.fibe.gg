@@ -28,7 +28,6 @@ for (const page of [
   'hosts-and-agents',
   'docker-compose-community',
   'docker-compose-enterprise',
-  'helm-chart',
   'first-playground-and-agent',
   'cli-and-ai-assistants',
   'hosted-and-cloud',

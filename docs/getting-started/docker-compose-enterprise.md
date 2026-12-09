@@ -8,7 +8,7 @@ image: /img/og/getting-started-docker-compose-enterprise.png
 keywords: [Fibe Enterprise, Docker Compose, PostgreSQL, Redis, SeaweedFS, S3, RDS, ElastiCache, self-hosted, license]
 ---
 
-Fibe Enterprise separates HTTP serving (`api`) from background job processing (`worker`) and runs on **PostgreSQL 17**, **Redis 7**, and **S3-compatible object storage**. The official Enterprise image (`docker.io/viktorvsk/fibe-enterprise`) is a public multi-architecture (`linux/amd64`, `linux/arm64`) build on Docker Hub—no registry login or license key is required to pull or run initial setup.
+Fibe Enterprise separates HTTP serving (`api`) from background job processing (`worker`) and runs on **PostgreSQL**, **Redis**, and **S3-compatible object storage**. The official Enterprise image (`docker.io/viktorvsk/fibe-enterprise`) is a public multi-architecture (`linux/amd64`, `linux/arm64`) build on Docker Hub—no registry login or license key is required to pull or run initial setup.
 
 ## Architecture at a glance
 
@@ -17,8 +17,8 @@ Fibe Enterprise separates HTTP serving (`api`) from background job processing (`
 | `setup` | One-shot bootstrap (`setup-enterprise-postgres prepare`): pins `/installation/identity`, validates PostgreSQL, Redis, and S3, and runs schema migrations. |
 | `api` | Serves the web UI and HTTP API (`serve --role http --require-migrated`). Scales horizontally behind a reverse proxy or load balancer. |
 | `worker` | Runs Playguard background jobs—deployments, builds, Agents, Tasks, webhooks, and maintenance (`serve --role worker --require-migrated`). |
-| `postgres` | Bundled PostgreSQL 17 over a private Unix socket (or external PostgreSQL / AWS RDS over verified TLS TCP). |
-| `redis` | Bundled ACL-authenticated Redis 7 for transient cross-process wakeups (or external Redis / AWS ElastiCache). |
+| `postgres` | Bundled PostgreSQL over a private Unix socket (or external PostgreSQL / AWS RDS over verified TLS TCP). |
+| `redis` | Bundled ACL-authenticated Redis for transient cross-process wakeups (or external Redis / AWS ElastiCache). |
 | `seaweedfs` + `s3-bootstrap` | Bundled S3-compatible object store with bucket `fibe` (or external AWS S3 / compatible S3 endpoint). |
 
 ## Prerequisites
@@ -343,8 +343,12 @@ docker compose run --rm --no-deps -T -e RUST_LOG=off \
 ```
 
 1. Open `<FIBE_PUBLIC_ORIGIN>/setup`, paste the token, and create the first administrator account.
-2. Open **Admin → Installation → License** (`/admin/installation/license`) and enter the Enterprise license key to activate it. Setup and the administrator's Personal workspace work before activation; Playguard background work (deployments, Agents, Tasks), new Teams, and automatic updates start once the license is active.
+2. Open **Admin → Installation → License** (`/admin/installation/license`), paste the Enterprise license key, and select **Activate**. Activation requires recent authentication. Wait for the page to show a verified license.
 3. Open **Settings → Storage** and click **Test connection** to verify S3 storage readiness.
+
+Setup and the administrator's Personal workspace are available before activation. A verified license enables new Teams within the [licensed capacity](/concepts/teams/#enterprise-license-capacity), Playguard background work within its allowed capacity window, and eligible automatic updates. After activation, the License page shows the last [daily usage report](/enterprise/#daily-usage-reports).
+
+Preserve `/installation/identity` with the database when moving or restoring the stack. The identity keeps the same installation fingerprint and Keygen machine registration. See [Enterprise activation](/enterprise/#activate-the-enterprise-license) and [Playguard recovery](/operate/automatic-recovery/#enterprise-playguard-pauses).
 
 ## 4. Production options
 
@@ -384,4 +388,3 @@ See [Data Backup](/advanced/backup/#back-up-an-enterprise-installation) for full
 
 - [Launch a first Playground and Agent](/getting-started/first-playground-and-agent/): connect a Host and launch a first Compose workload.
 - [Enterprise guide](/enterprise/): set up Teams, the Library, Bazaar, scheduled and Git-triggered Tasks, ENV packs, Secret Vault, and Audit Logs.
-- [Kubernetes Helm Chart (Coming soon)](/getting-started/helm-chart/): planned Kubernetes deployment path for Enterprise.

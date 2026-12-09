@@ -39,6 +39,12 @@ API keys are bound to both an owner and a principal. For durable CI or automatio
 
 Personal and Team workspaces have separate quota allowances. Creating a Team resource counts toward the Team's quota, not the creator's Personal quota. See [Limits & Quotas](/advanced/limits/).
 
+## Enterprise license capacity
+
+Creating a Team requires a verified [Enterprise license](/enterprise/#activate-the-enterprise-license) in force. Fibe checks the cached license during creation, so a licensing outage can still permit new Teams until the offline deadline. When no verified license is in force, the New Team form shows the reason. Existing Teams keep their access, settings, Hosts, and workloads, and can still be renamed or closed.
+
+The license counts active Teams across the installation. If Team usage rises above its allowance, it can grow up to three times that limit for a 24-hour grace period. A zero allowance permits zero Teams. If the overage remains after 24 hours, Team creation stops and Playguard pauses across the installation. Reducing usage or applying an increased allowance can clear the pause when neither Team nor Host usage is overdue or beyond its ceiling. The License page shows the limits, current counts, and each overage deadline. Per-workspace resource quotas apply separately.
+
 ## Related
 
 - [Hosts](/concepts/hosts/), [Repositories](/concepts/repositories/), [Specs](/concepts/specs/).

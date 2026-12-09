@@ -132,8 +132,8 @@ const config = {
           {to: '/early-access/', label: 'Early access', position: 'left'},
           {type: 'search', position: 'right'},
           {
-            href: 'https://fibe.gg/',
-            label: 'Open fibe.gg',
+            to: '/getting-started/docker-compose-community/',
+            label: 'Self-host Fibe',
             position: 'right',
             className: 'navbar__fibe-cta',
           },

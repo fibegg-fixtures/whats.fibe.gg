@@ -29,4 +29,4 @@ One-click **Fibe Community** and **Fibe Enterprise** virtual-machine images on m
 
 Cloud marketplace images are planned to launch a pre-configured Linux server running Fibe in minutes with minimal manual setup, complementing the [Docker Compose (Community)](/getting-started/docker-compose-community/), [Docker Compose (Enterprise)](/getting-started/docker-compose-enterprise/), and [Fibe Hosts + Fibe Agents](/getting-started/hosts-and-agents/) installation paths.
 
-Subscribe on [Early access](/early-access/) to receive release updates when cloud marketplace images and the [Kubernetes Helm Chart](/getting-started/helm-chart/) become available.
+Subscribe on [Early access](/early-access/) to receive release updates when cloud marketplace images become available.
