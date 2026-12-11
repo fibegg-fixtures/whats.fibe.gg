@@ -27,14 +27,14 @@ export default function Hero() {
         }
       >
         <p className="fx-lede">
-          Turn any Docker Compose file into live, isolated Playgrounds on your own servers—with AI coding Agents built
-          right in. Free for solo builders, built to scale for Teams.
+          Turn any Docker Compose file into live Playgrounds and run 24/7 configurable Cloud Agents on your own
+          hardware—backed by your AI subscriptions or API keys. Free for individuals, built to scale for Teams.
         </p>
         <div className="fx-actions">
           <Link className="button button--primary button--lg" to="/getting-started/">
             Get started
           </Link>
-          <MoreLink to="/community/">Read the guide</MoreLink>
+          <MoreLink to="/cloud-agents/">Explore Cloud Agents</MoreLink>
           <MoreLink to="/early-access/">App early access</MoreLink>
         </div>
       </ProductHero>

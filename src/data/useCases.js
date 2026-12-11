@@ -255,8 +255,8 @@ export const SOLUTIONS = [
     desc: 'Launch a Playground per pull request or feature branch for QA and product review.',
   },
   {
-    title: '24/7 cloud Agents',
-    desc: 'Mirror local setups—providers, skills, mounted files, and MCP—running 24/7 in the cloud, steered from mobile and wired into CI/CD.',
+    title: '24/7 Cloud Agents',
+    desc: 'Run always-on Agents on your own hardware using your subscriptions or API keys—reading emails, analyzing marketing, reviewing PRs, updating org state, and handling team requests from web, iPhone, or Mac.',
   },
   {
     title: 'Private & offline Agents',

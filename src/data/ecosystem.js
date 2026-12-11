@@ -32,8 +32,8 @@ export const APPS = [
     name: 'Fibe Agents',
     platforms: ['iPhone', 'Mac'],
     status: 'Early access',
-    tagline: 'Coding Agents, one tap away.',
-    desc: 'Steer your tailored 24/7 cloud Agents from iPhone or Mac—configured with your providers, skills, mounted files, and MCP servers. Stream answers live, inspect interactive Playground charts and tables, and manage settings and updates in one tap.',
+    tagline: 'Your 24/7 Cloud Agents, one tap away.',
+    desc: 'Steer your always-on 24/7 cloud Agents from iPhone or Mac—powered by your AI subscriptions or API keys and equipped with your skills, MCP tools, and files. Read emails, review marketing reports, check pull requests, stream answers live, and manage every Agent in one tap.',
     points: [
       'One-tap server setup and updates over SSH',
       'Multi-pane Mac workspace with fast sign-in',
@@ -46,8 +46,8 @@ export const APPS = [
     ],
     links: [
       {label: 'Join the beta', to: '/early-access/', primary: true},
-      {label: 'Tailored cloud Agents', to: '/agents/'},
-      {label: 'About Agents', to: '/concepts/agents/'},
+      {label: 'Explore Cloud Agents', to: '/cloud-agents/'},
+      {label: 'Set up a Cloud Agent', to: '/getting-started/cloud-agents/'},
     ],
   },
 ];

@@ -84,6 +84,7 @@ const COLUMNS = [
   {
     title: 'Explore',
     links: [
+      {name: 'Cloud Agents', href: '/cloud-agents/'},
       {name: 'Use cases', href: '/use-cases/'},
       {name: 'Agents', href: '/agents/'},
       {name: 'Security', href: '/security/'},

@@ -12,7 +12,7 @@ Fibe Enterprise is built for teams and organizations. It runs on PostgreSQL, Red
 
 :::tip[Handbook]
 
-Prefer a printable walkthrough? Download the [Fibe Enterprise handbook](pathname:///handbooks/fibe-enterprise-handbook.pdf) (PDF, 33 pages): set up a Team workspace, launch and reuse templates, automate with Tasks, run Agents and operate the installation.
+Prefer a printable walkthrough? Download the [Fibe Enterprise handbook](pathname:///handbooks/fibe-enterprise-handbook.pdf) (PDF, 35 pages): set up a Team workspace, launch and reuse templates, automate with Tasks, run 24/7 cloud Agents across web, iPhone, and Mac, and operate the installation.
 
 :::
 

@@ -16,13 +16,12 @@ them up.
 
 ## Product Purpose
 
-whats.fibe.gg is Fibe's public site: product pages (home, Use cases, Ecosystem, Questions, Early access) and the
+whats.fibe.gg is Fibe's public site: product pages (home, Cloud Agents, Use cases, Agents, Security, Ecosystem, Questions, Early access) and the
 user guide in two sections, Community (everything both editions share) and Enterprise (what Enterprise adds).
 
 ## Positioning
 
-Fibe is a self-hosted platform for running Docker Compose applications as long-running Playgrounds on Hosts operators
-control, alongside AI coding Agents, driven from the web app, iPhone, Mac, a CLI, a Go SDK or MCP.
+Fibe is a self-hosted platform for running 24/7 configurable cloud Agents (backed by AI subscriptions or API keys, with custom skills, MCP servers, files, and tools) alongside Docker Compose Playgrounds on your own hardware—accessible from the web app, iPhone, Mac (Fibe Agents), CLI, Go SDK, or MCP.
 
 ## Capabilities and Constraints
 
@@ -39,7 +38,7 @@ control, alongside AI coding Agents, driven from the web app, iPhone, Mac, a CLI
 ## Brand Commitments
 
 - Product terms: Host, Spec, Repository, Team, Task, Agent, Library, Audit Logs, Playground.
-- All copy is third person: no "you", "your" or "we"; instructions stay imperative.
+- All product pages, guides, and handbooks share one direct, engaging second-person voice ("you", "your") with clear task instructions.
 - The Fibe mark: a white tilde-and-slash glyph on a near-black rounded square (`static/img/fibe.svg`).
 - The footer keeps its Ukraine support note, social links and legal links.
 

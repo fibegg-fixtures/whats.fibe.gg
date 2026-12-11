@@ -174,26 +174,30 @@ export default function Home() {
           </div>
         </section>
 
-        <section className="fx-band fx-band--dark" aria-labelledby="agents-heading">
+        <section id="cloud-agents" className="fx-band fx-band--dark" aria-labelledby="agents-heading">
           <div className={`fx-wrap ${styles.split} ${styles.splitReverse}`}>
             <div className={styles.splitText}>
               <h2 id="agents-heading" className="fx-headline">
-                AI coding Agents, on your own servers.
+                Your 24/7 Cloud Agents, on your own hardware.
               </h2>
               <p className="fx-lede">
-                Mirror your local setup—providers, skills, mounted files, and MCP servers—running 24/7 in isolated
-                containers. Steer Agents from iPhone, Mac, or web, and wire them straight into CI/CD and schedules.
+                Launch always-on AI Agents powered by your existing subscriptions or API keys—equipped with your skills,
+                MCP integrations, and tools to read emails, analyze marketing campaigns, review PRs, update company
+                state, or handle requests from your team. Configure them manually or ask Claude or Codex to set them up
+                for you, then reach every Agent from your browser or Fibe Agents on iPhone and Mac.
               </p>
               <div className="fx-actions">
-                <MoreLink to="/agents/">Tailored cloud Agents</MoreLink>
-                <MoreLink to="/security/">Local models &amp; offline mode</MoreLink>
-                <MoreLink to="/concepts/agents/">Agents guide</MoreLink>
+                <Link className="button button--primary" to="/cloud-agents/">
+                  Explore Cloud Agents
+                </Link>
+                <MoreLink to="/getting-started/cloud-agents/">Set up a Cloud Agent</MoreLink>
+                <MoreLink to="/early-access/">Fibe Agents early access</MoreLink>
               </div>
             </div>
             <figure className={`fx-media ${styles.splitMedia}`}>
               <img
                 src="/img/screens/community/configure-agent.jpg"
-                alt="Configure Your AI Agent dialog with Gemini, Antigravity, Claude, Codex and OpenCode providers"
+                alt="Configure AI Agent dialog with Gemini, Antigravity, Claude, Codex and OpenCode providers"
                 width="1440"
                 height="1000"
                 loading="lazy"
@@ -299,7 +303,8 @@ export default function Home() {
                 </p>
                 <div className="fx-actions">
                   <MoreLink to="/ecosystem/">Explore the ecosystem</MoreLink>
-                  <MoreLink to="/agents/">24/7 cloud Agents</MoreLink>
+                  <MoreLink to="/cloud-agents/">24/7 Cloud Agents</MoreLink>
+                  <MoreLink to="/early-access/">App early access</MoreLink>
                 </div>
               </div>
               <div className={styles.phones} aria-hidden="true">

@@ -14,6 +14,7 @@ Start running Docker Compose Playgrounds and AI coding Agents in minutes. Pick t
 
 | Path | Best for | Edition |
 | --- | --- | --- |
+| [**24/7 Cloud Agents**](/getting-started/cloud-agents/) | Launching always-on AI Agents on your own hardware with subscriptions or API keys, skills, and MCP tools—manually or through Claude & Codex | Community & Enterprise |
 | [**Fibe Hosts + Fibe Agents**](/getting-started/hosts-and-agents/) | Provisioning a Linux VM or connecting a server and installing Fibe over SSH from iPhone, iPad, or Mac | Community or Enterprise |
 | [**Docker Compose: Community**](/getting-started/docker-compose-community/) | Free, single-container self-hosted install on any Linux server using SQLite and built-in storage | Community |
 | [**Docker Compose: Enterprise**](/getting-started/docker-compose-enterprise/) | Team-ready self-hosted install on PostgreSQL, Redis, and S3-compatible storage (bundled SeaweedFS or AWS) | Enterprise |
@@ -30,7 +31,7 @@ Both editions share the same core—Hosts, Repositories, Specs, Playgrounds, Age
 
 :::tip[Printable handbooks]
 
-Prefer a complete offline walkthrough? Download the [Fibe Community handbook](pathname:///handbooks/fibe-community-handbook.pdf) (PDF, 19 pages) or the [Fibe Enterprise handbook](pathname:///handbooks/fibe-enterprise-handbook.pdf) (PDF, 33 pages).
+Prefer a complete offline walkthrough? Download the [Fibe Community handbook](pathname:///handbooks/fibe-community-handbook.pdf) (PDF, 21 pages) or the [Fibe Enterprise handbook](pathname:///handbooks/fibe-enterprise-handbook.pdf) (PDF, 35 pages).
 
 :::
 

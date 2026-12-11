@@ -135,7 +135,7 @@ The guide pages take the same world in their frame (sidebar, markdown, code, adm
 - A single light: Fibe indigo, only for actions, links and live state.
 - Pills for actions, chevron text links for "read more".
 - Light only (`color-scheme: light`); dark exists only as one band per page and the home page's app tile.
-- Copy is third person; Playground, Host, Spec and the other product terms are fixed.
+- Direct, engaging second-person voice ("you", "your") shared across the website and handbooks; Playground, Host, Spec and the other product terms are fixed.
 
 ## Colors
 
@@ -228,7 +228,7 @@ Thin translucent bar with a 0.82rem link size, an indigo period after the brand,
 - **Don't** add a second accent color, gradients, or dark mode.
 - **Don't** wrap sections in bordered or shadowed cards, or return to edition cards with bullet lists over a grid of icon cards.
 - **Don't** use hard offset shadows or rectangular buttons.
-- **Don't** write "you", "your" or "we" in copy.
+- **Don't** use heavy technical jargon on marketing pages or invent customer logos, testimonials, or prices.
 
 ### Product hero artwork
 

@@ -26,6 +26,7 @@ const sidebars = {
       label: 'First steps',
       collapsed: false,
       items: [
+        'getting-started/cloud-agents',
         'getting-started/first-playground-and-agent',
         'getting-started/cli-and-ai-assistants',
         'getting-started/cloud-marketplaces',
