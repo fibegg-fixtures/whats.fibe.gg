@@ -5,7 +5,7 @@ import path from 'node:path';
 
 const SITE_TITLE = 'Fibe';
 const SITE_DESCRIPTION =
-  'Fibe runs Docker Compose applications as long-running Playgrounds on Hosts the operator controls, together with Agents, Specs and Repositories. Fibe Enterprise adds Teams, Tasks and the Library. Use it on fibe.gg, the hosted platform, or on a self-hosted installation. This file indexes the Fibe guide at https://whats.fibe.gg.';
+  'Fibe runs Docker Compose applications as long-running Playgrounds on Hosts the operator controls, together with Agents, Specs and Repositories. Fibe Enterprise adds Teams, Tasks and the Library. Both editions are self-hosted on your own infrastructure. This file indexes the Fibe guide at https://whats.fibe.gg.';
 const SITE_URL = 'https://whats.fibe.gg';
 
 const CATEGORIES = [

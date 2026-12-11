@@ -28,7 +28,7 @@ const sidebars = {
       items: [
         'getting-started/first-playground-and-agent',
         'getting-started/cli-and-ai-assistants',
-        'getting-started/hosted-and-cloud',
+        'getting-started/cloud-marketplaces',
       ],
     },
     crossLink('Community guide', '/community/'),

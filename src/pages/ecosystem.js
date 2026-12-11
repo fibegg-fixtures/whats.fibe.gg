@@ -303,12 +303,12 @@ export default function Ecosystem() {
               <h2 id="close-heading" className="fx-title">
                 Start with Fibe.
               </h2>
-              <p>Every app and tool connects to your Fibe server. Self-host in minutes, or request a spot on fibe.gg.</p>
+              <p>Every app and tool connects to your self-hosted Fibe server. Deploy Community for free in minutes, or join the Apple app beta.</p>
               <div className="fx-actions">
-                <Link className="button button--primary" to="/early-access/">
-                  Get early access
+                <Link className="button button--primary" to="/getting-started/">
+                  Get started
                 </Link>
-                <MoreLink to="/community/">Read the guide</MoreLink>
+                <MoreLink to="/early-access/">App early access</MoreLink>
               </div>
             </div>
             {EDITIONS.map((edition) => (

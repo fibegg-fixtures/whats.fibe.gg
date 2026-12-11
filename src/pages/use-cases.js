@@ -150,7 +150,7 @@ export default function UseCases() {
             <a className="button button--primary button--lg" href="#reasons">
               Explore use cases
             </a>
-            <MoreLink to="/early-access/">Get early access</MoreLink>
+            <MoreLink to="/getting-started/">Get started</MoreLink>
           </div>
         </ProductHero>
       </header>
@@ -266,8 +266,8 @@ export default function UseCases() {
               </h2>
               <p>Launch a real app on your own server today, or browse the guides first.</p>
               <div className="fx-actions">
-                <Link className="button button--primary" to="/early-access/">
-                  Get early access
+                <Link className="button button--primary" to="/getting-started/">
+                  Get started
                 </Link>
                 <MoreLink to="/community/">Read the guide</MoreLink>
               </div>

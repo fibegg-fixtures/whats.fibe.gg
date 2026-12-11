@@ -171,7 +171,7 @@ Only when an API key is explicitly marked **agent-accessible** at creation time.
 <details>
 <summary>In what order does the CLI resolve key and domain?</summary>
 
-For the key: `--api-key` → `--profile` (or active profile) → `FIBE_API_KEY` (only when no profile exists). For the domain: `--domain` → profile domain → `FIBE_DOMAIN` (only when no profile exists) → default fallback (`fibe.gg`). A saved or env key is only sent to the installation it belongs to. Run `fibe doctor` to inspect the resolved values.
+For the key: `--api-key` → `--profile` (or active profile) → `FIBE_API_KEY` (only when no profile exists). For the domain: `--domain` → profile domain → `FIBE_DOMAIN` (only when no profile exists). A saved or env key is only sent to the installation it belongs to. Run `fibe doctor` to inspect the resolved values.
 </details>
 
 ## Next step

@@ -33,7 +33,7 @@ control, alongside AI coding Agents, driven from the web app, iPhone, Mac, a CLI
 - Ecosystem: Fibe Hosts and Fibe Agents apps (TestFlight beta), fibe CLI and Go SDK, fibe-agent, fibe-oauth;
   Android, Windows and Linux apps and Community and Enterprise images on cloud marketplaces (AWS, DigitalOcean) are
   announced as coming soon.
-- Hosted fibe.gg is in closed beta; access opens in waves (newsletter or beta@fibe.gg). No pricing is set.
+- Fibe is strictly self-hosted (no managed/SaaS `fibe.gg` hosting); Early Access covers TestFlight betas for Fibe Hosts and Fibe Agents plus release updates via newsletter or beta@fibe.gg.
 - Docusaurus 3 site, English only, deployed to GitHub Pages on every push to `main`.
 
 ## Brand Commitments

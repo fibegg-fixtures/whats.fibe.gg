@@ -35,7 +35,7 @@ export default function Hero() {
             Get started
           </Link>
           <MoreLink to="/community/">Read the guide</MoreLink>
-          <MoreLink to="/early-access/">Get early access</MoreLink>
+          <MoreLink to="/early-access/">App early access</MoreLink>
         </div>
       </ProductHero>
       <div className="fx-wrap">

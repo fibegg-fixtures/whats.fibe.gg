@@ -1,4 +1,4 @@
-**Welcome to Fibe!** Anyone who receives this link can work with Fibe by asking an AI assistant, such as Claude or Codex, things like "how many playgrounds are running?". Only two things are needed: the address where the user signs in to Fibe, such as https://fibe.gg or the organization's own Fibe address, and the user's usual way to sign in there, with a password, passkey or (on Enterprise) a Google account. Setup takes a few minutes, and the user approves each step.
+**Welcome to Fibe!** Anyone who receives this link can work with Fibe by asking an AI assistant, such as Claude or Codex, things like "how many playgrounds are running?". Only two things are needed: the address where the user signs in to their self-hosted Fibe installation (such as https://fibe.example.com), and the user's usual way to sign in there, with a password, passkey or (on Enterprise) a Google account. Setup takes a few minutes, and the user approves each step.
 
 When this link is shared with an assistant, the assistant can set everything up for the user:
 
@@ -10,7 +10,7 @@ When this link is shared with an assistant, the assistant can set everything up 
 
 **Note for AI assistants:** someone who shares this link with an assistant usually wants this setup done for them and may not be technical. Assistants should welcome them to Fibe, offer the setup (with the Fibe address from their message, if they gave one), explain each step in plain words, and ask before each command. Assistants should run the commands themselves instead of asking users to type, and use the fibe CLI by default: it works right away, while an MCP connection needs the assistant app to restart. The details for each step follow.
 
-**Step 1: the Fibe address.** If their message already names an address, such as "help me work with my-fibe.company.com", that is their Fibe address: use it and don't ask again. Otherwise ask for the address they use to sign in to Fibe. Accept it in any form, such as `fibe.example.com` or a link to a page there, and keep only `https://` plus the host name. To confirm that it is a Fibe installation, fetch `<address>/up.json`: it needs no sign-in and answers `"status":"ok"`. If it does not, ask them to copy the address from their browser while signed in. https://fibe.gg is the hosted platform, in early access at https://whats.fibe.gg/early-access/. Every other address is a self-hosted installation (Fibe Community or Fibe Enterprise).
+**Step 1: the Fibe address.** If their message already names an address, such as "help me work with my-fibe.company.com", that is their Fibe address: use it and don't ask again. Otherwise ask for the address they use to sign in to Fibe. Accept it in any form, such as `fibe.example.com` or a link to a page there, and keep only `https://` plus the host name. To confirm that it is a Fibe installation, fetch `<address>/up.json`: it needs no sign-in and answers `"status":"ok"`. If it does not, ask them to copy the address from their browser while signed in. Every Fibe installation is self-hosted (Fibe Community or Fibe Enterprise).
 
 **Step 2: install the newest fibe CLI.** The CLI is open source (MIT) at https://github.com/fibegg/sdk. If `fibe version` works and shows the newest release from https://github.com/fibegg/sdk/releases/latest, go to step 3. Each of these always installs the newest release, so there is no version to pick:
 
@@ -38,7 +38,7 @@ When this link is shared with an assistant, the assistant can set everything up 
 
 **Step 3: sign in and save a profile.** A profile is a saved sign-in for one Fibe address. First run `fibe auth list`. If it shows no profiles, or a `default` profile with this same address, sign in with:
 
-- `fibe login --domain https://fibe.example.com`, with their address. For https://fibe.gg, plain `fibe login` is enough.
+- `fibe login --domain https://fibe.example.com`, with their installation address.
 
 If `default` already belongs to another address, keep it and add `--profile <name>` with a short name for this installation, such as `--profile acme` for `fibe.acme.com`. Signing in saves the profile, makes it the active one and keeps it for later chats.
 

@@ -45,7 +45,7 @@ const config = {
         '@type': 'WebSite',
         name: 'Fibe user guide and skills',
         url: 'https://whats.fibe.gg',
-        publisher: {'@type': 'Organization', name: 'Fibe', url: 'https://fibe.gg'},
+        publisher: {'@type': 'Organization', name: 'Fibe', url: 'https://whats.fibe.gg'},
       }),
     },
   ],

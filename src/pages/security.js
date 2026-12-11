@@ -49,11 +49,11 @@ export default function Security() {
             local models—even in a completely offline network where no code ever leaves your walls.
           </p>
           <div className="fx-actions">
-            <Link className="button button--primary button--lg" to="/community/">
+            <Link className="button button--primary button--lg" to="/getting-started/">
               Deploy self-hosted
             </Link>
             <MoreLink to="/enterprise/">Explore Enterprise</MoreLink>
-            <MoreLink to="/early-access/">Get early access</MoreLink>
+            <MoreLink to="/ecosystem/">See the ecosystem</MoreLink>
           </div>
         </ProductHero>
         <div className="fx-wrap">
@@ -195,11 +195,11 @@ export default function Security() {
                 Vault, and Audit Logs.
               </p>
               <div className="fx-actions">
-                <Link className="button button--primary" to="/community/">
+                <Link className="button button--primary" to="/getting-started/docker-compose-community/">
                   Deploy Community
                 </Link>
                 <MoreLink to="/enterprise/">Enterprise guide</MoreLink>
-                <MoreLink to="/early-access/">Early access</MoreLink>
+                <MoreLink to="/early-access/">App early access</MoreLink>
               </div>
             </div>
             {MORE.map((item) => (

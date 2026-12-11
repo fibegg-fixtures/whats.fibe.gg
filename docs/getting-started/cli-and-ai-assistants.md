@@ -37,7 +37,7 @@ Other options:
 
 ### 2. Sign in and save a profile
 
-Authenticate against a self-hosted installation (omit `--domain` for `https://fibe.gg`):
+Authenticate against your self-hosted Fibe installation:
 
 ```sh
 fibe login --domain https://fibe.example.com

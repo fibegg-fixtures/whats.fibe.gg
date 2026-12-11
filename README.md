@@ -9,12 +9,12 @@ core. Operators supply their own installation URL, Hosts and integrations.
 | Route | Content |
 | --- | --- |
 | `/` | Home: both editions and key concepts |
-| `/getting-started/` | Getting started paths: Fibe Hosts + Fibe Agents, Docker Compose (Community & Enterprise), Helm Chart (coming soon), first Playground & Agent, CLI/MCP, hosted `fibe.gg`; sidebar `gettingStarted` in `sidebars.js` |
+| `/getting-started/` | Getting started paths: Fibe Hosts + Fibe Agents, Docker Compose (Community & Enterprise), Cloud Marketplaces (coming soon), first Playground & Agent, CLI/MCP; sidebar `gettingStarted` in `sidebars.js` |
 | `/community/`, `/enterprise/` | Section overviews; sidebars `community` and `enterprise` in `sidebars.js` |
 | `/use-cases/` | Why builders use Fibe (formerly why.fibe.gg), copy in `src/data/useCases.js` |
 | `/ecosystem/` | Fibe apps, CLI and open source tools, copy in `src/data/ecosystem.js` |
 | `/questions/` | Frequently asked questions (formerly faq.fibe.gg), copy in `src/data/questions.js` |
-| `/early-access/` | Newsletter sign-up and early-access request (formerly when.fibe.gg) |
+| `/early-access/` | Newsletter sign-up and Apple app beta early-access request (formerly when.fibe.gg) |
 
 The site's look is recorded in [DESIGN.md](DESIGN.md) and built in `src/css/custom.css`:
 white and grey bands, one indigo accent, the system SF Pro face with Inter Variable and

@@ -53,7 +53,7 @@ export default function Agents() {
               Configure an Agent
             </Link>
             <MoreLink to="/ecosystem/">See mobile apps</MoreLink>
-            <MoreLink to="/early-access/">Get early access</MoreLink>
+            <MoreLink to="/early-access/">App early access</MoreLink>
           </div>
         </ProductHero>
         <div className="fx-wrap">
@@ -173,7 +173,7 @@ export default function Agents() {
                 Built like your workstation.
               </h2>
               <p className="fx-lede">
-                Every configuration layer, trigger, and sharing primitive behind cloud-hosted Agents.
+                Every configuration layer, trigger, and sharing primitive behind self-hosted cloud Agents.
               </p>
             </div>
             <ul className={styles.index}>
@@ -200,13 +200,14 @@ export default function Agents() {
                 Put your Agents to work 24/7.
               </h2>
               <p>
-                Self-host Fibe Community on your own server for free today, or join early access for hosted fibe.gg and
-                the iPhone and Mac apps.
+                Self-host Fibe Community on your own server for free today, and join early access for the Fibe Agents
+                iPhone and Mac apps.
               </p>
               <div className="fx-actions">
-                <Link className="button button--primary" to="/early-access/">
-                  Get early access
+                <Link className="button button--primary" to="/getting-started/">
+                  Get started
                 </Link>
+                <MoreLink to="/early-access/">App early access</MoreLink>
                 <MoreLink to="/concepts/agents/">Read the Agents guide</MoreLink>
               </div>
             </div>

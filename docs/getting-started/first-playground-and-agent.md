@@ -8,7 +8,7 @@ image: /img/og/getting-started-first-playground-and-agent.png
 keywords: [Playground, Agent, Host, Docker Compose, fibe.gg labels, Bridge, getting started]
 ---
 
-Once a Fibe installation is running—whether self-hosted Community, self-hosted Enterprise, or hosted `fibe.gg`—going from an empty workspace to a live HTTPS Playground and a running AI coding Agent takes four steps.
+Once a Fibe installation is running—whether self-hosted Community or self-hosted Enterprise—going from an empty workspace to a live HTTPS Playground and a running AI coding Agent takes four steps.
 
 ## 1. Connect a Host
 

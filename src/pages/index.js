@@ -311,12 +311,12 @@ export default function Home() {
             <div className={styles.close}>
               <div className={styles.closeLead}>
                 <h2 className="fx-title">Ready to try Fibe?</h2>
-                <p>Self-host Community for free today, or join the next invite wave for hosted fibe.gg.</p>
+                <p>Self-host Community for free today, or deploy Enterprise for shared Team workspaces.</p>
                 <div className="fx-actions">
                   <Link className="button button--primary" to="/getting-started/">
                     Get started
                   </Link>
-                  <MoreLink to="/early-access/">Get early access</MoreLink>
+                  <MoreLink to="/early-access/">App early access</MoreLink>
                 </div>
               </div>
               {MORE.map((item) => (

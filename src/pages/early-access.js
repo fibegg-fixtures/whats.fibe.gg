@@ -7,20 +7,21 @@ export default function EarlyAccess() {
   return (
     <Layout
       title="Early access"
-      description="Self-host Fibe Community for free today, or join the next invite wave for hosted fibe.gg."
+      description="Self-host Fibe Community for free today, and join early access for the Fibe Hosts and Fibe Agents Apple apps plus upcoming ecosystem releases."
     >
       <main>
         <section className={`fx-band ${styles.band}`} aria-labelledby="early-access-heading">
           <div className="fx-wrap fx-wrap--narrow fx-center">
             <h1 id="early-access-heading" className={`fx-display ${styles.title}`}>
               Early access.
-              <span className="fx-quiet"> Opening in waves.</span>
+              <span className="fx-quiet"> Apps &amp; updates.</span>
             </h1>
             <p className="fx-lede">
               <MoreLink to="/getting-started/docker-compose-community/">Self-host Fibe Community for free</MoreLink>
             </p>
             <p>
-              Join the list for the next hosted Fibe invite wave.
+              Join the list for Fibe Hosts and Fibe Agents beta invites (iPhone, iPad, Mac) and upcoming platform and
+              cloud marketplace releases.
             </p>
 
             <form
@@ -58,28 +59,27 @@ export default function EarlyAccess() {
           <div className={`fx-wrap ${styles.paths}`}>
             <div className={styles.path}>
               <h2 id="request-heading" className={styles.pathTitle}>
-                Request early access
+                Request app beta access
               </h2>
-              <p>Tell us briefly what you&rsquo;re building or how your team plans to use Fibe. We read every request.</p>
-              <a className="fx-more" href="mailto:beta@fibe.gg?subject=Beta%20access%20request">
+              <p>Tell us briefly what you&rsquo;re building and which Apple devices you use. We read every request.</p>
+              <a className="fx-more" href="mailto:beta@fibe.gg?subject=Fibe%20app%20beta%20access%20request">
                 Email beta@fibe.gg
                 <Chevron />
               </a>
             </div>
             <div className={styles.path}>
-              <h2 className={styles.pathTitle}>Self-host Enterprise</h2>
-              <p>Deploy Enterprise on Linux for shared Team workspaces.</p>
+              <h2 className={styles.pathTitle}>Self-host Community</h2>
+              <p>Free single-container install on any Linux server with SQLite and built-in storage.</p>
               <div className={styles.pathLinks}>
-                <MoreLink to="/enterprise/">Enterprise guide</MoreLink>
+                <MoreLink to="/getting-started/docker-compose-community/">Community install</MoreLink>
               </div>
             </div>
             <div className={styles.path}>
-              <h2 className={styles.pathTitle}>Already approved?</h2>
-              <p>Head straight to the product.</p>
-              <a className="fx-more" href="https://fibe.gg/">
-                Go to fibe.gg
-                <Chevron />
-              </a>
+              <h2 className={styles.pathTitle}>Self-host Enterprise</h2>
+              <p>Deploy Enterprise on Linux for shared Team workspaces, Tasks, Library, and Audit Logs.</p>
+              <div className={styles.pathLinks}>
+                <MoreLink to="/getting-started/docker-compose-enterprise/">Enterprise install</MoreLink>
+              </div>
             </div>
           </div>
         </section>

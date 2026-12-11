@@ -30,10 +30,11 @@ for (const page of [
   'docker-compose-enterprise',
   'first-playground-and-agent',
   'cli-and-ai-assistants',
-  'hosted-and-cloud',
+  'cloud-marketplaces',
 ]) {
   assert(exists(`build/getting-started/${page}/index.html`), `Missing getting-started page ${page}`);
 }
+assert(!exists('build/getting-started/hosted-and-cloud'), 'Retired hosted-and-cloud route must not exist');
 for (const page of ['why', 'where', 'when', 'faq', 'blog', 'uk']) {
   assert(!exists(`build/${page}`), `Subdomain-era route must not exist: ${page}`);
 }
@@ -112,9 +113,12 @@ for (const name of ['llms.txt', 'llms-full.txt', 'search-index.json']) {
 assert(read('static/llm-skills.txt').includes(Buffer.from('/seed-skills/')));
 const removedDomains = /\b(?:marquees?|playspecs?|genies?|tricks?|scrolls|crumbs)\b|\bFIBE_(?:MARQUEE|PLAYSPEC|PROP)_ID\b/i;
 const removedFeatures = /\bbilling\b|\bwallet\b|\b(?:Mana|Sparks|Muti)\b|\bAI Gateway\b|\btutorial\b|mutation[-_ ](?:history|cure)|mutations:(?:read|write)|personal invitation codes?/i;
+const rejectedHostedSaaS = /(?<!self[- ])\bhosted\s+`?fibe(?:\.gg)?\b|\bmanaged\s+`?fibe\.gg\b|(?<!self[- ])\bhosted\s+platform\b|\binvite\s+wave\b|https:\/\/fibe\.gg\/?(?:["'\s<>)]|$)/i;
 for (const name of ['build/llms.txt', 'build/llms-full.txt', 'build/search-index.json', 'static/llm-skills.txt']) {
-  assert(!removedDomains.test(read(name).toString()), `Removed domain vocabulary in ${name}`);
-  assert(!removedFeatures.test(read(name).toString()), `Removed feature in public content: ${name}`);
+  const text = read(name).toString();
+  assert(!removedDomains.test(text), `Removed domain vocabulary in ${name}`);
+  assert(!removedFeatures.test(text), `Removed feature in public content: ${name}`);
+  assert(!rejectedHostedSaaS.test(text), `Rejected hosted/managed fibe.gg claim in ${name}`);
 }
 assert(!exists('build/source-contracts'), 'Exact source-only contracts must not be published');
 function checkPublicPages(dir) {
@@ -124,6 +128,7 @@ function checkPublicPages(dir) {
     else if (entry.name.endsWith('.html')) {
       const html = read(file).toString();
       assert(!removedFeatures.test(html), `Removed feature in rendered page: ${file}`);
+      assert(!rejectedHostedSaaS.test(html), `Rejected hosted/managed fibe.gg claim in rendered page: ${file}`);
       assert(!/href="[^"]+\.json\//.test(html), `Broken JSON asset trailing slash: ${file}`);
       for (const [, target] of html.matchAll(/href="https:\/\/whats\.fibe\.gg(\/[^"?#]+\.json)"/g)) {
         assert(exists(`build${target}`), `Missing contract download ${target} in ${file}`);
