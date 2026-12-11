@@ -83,8 +83,8 @@ export default function Agents() {
               <img
                 src="/img/screens/community/configure-agent.jpg"
                 alt="Configure Your AI Agent dialog with Gemini, Antigravity, Claude, Codex, and OpenCode providers alongside a Fibe API key selector"
-                width="1074"
-                height="739"
+                width="1440"
+                height="1000"
                 loading="lazy"
                 decoding="async"
               />
@@ -157,8 +157,8 @@ export default function Agents() {
               <img
                 src="/img/screens/enterprise/schedule.jpg"
                 alt="Schedule and Triggers dialog configuring a Git event CI trigger with Watch Repository, Trigger Host, Trigger Agent, and Agent prompt template"
-                width="765"
-                height="514"
+                width="1440"
+                height="1000"
                 loading="lazy"
                 decoding="async"
               />

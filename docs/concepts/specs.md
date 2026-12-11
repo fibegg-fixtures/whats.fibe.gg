@@ -27,8 +27,8 @@ A Spec stores a Compose definition (either raw YAML or a reference to an Enterpr
 Relaunching a Spec produces an equivalent environment because its Compose definition and variable values stay fixed while the target Host is chosen per launch.
 
 <figure className="screenshot">
-  <img src="/img/screens/community/spec.jpg" alt="Spec editor showing three nginx services on a canvas with Compose, Registry, Files, Playgrounds and Diff tabs" loading="lazy" />
-  <figcaption>A Spec with three services. Compose, Registry, Files and Diff are one click away.</figcaption>
+  <img src="/img/screens/community/spec.jpg" alt="Spec editor showing an example web service and Compose, Registry, Files, Playgrounds and Diff controls" loading="lazy" />
+  <figcaption>An example Spec with one web service. Compose, Registry, Files and Diff are one click away.</figcaption>
 </figure>
 
 ### Launching

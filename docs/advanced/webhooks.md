@@ -42,7 +42,7 @@ Open **Profile → Advanced Settings → Webhooks** in the intended workspace (P
 Save the generated signing secret immediately so the receiver can validate incoming requests.
 
 <figure className="screenshot">
-  <img src="/img/screens/enterprise/webhook-setup.jpg" alt="Webhook endpoint event picker listing playground events" loading="lazy" />
+  <img src="/img/screens/enterprise/webhook-setup.jpg" alt="New Webhook Endpoint form with an event picker listing Playground events" loading="lazy" />
   <figcaption>New webhook endpoint: subscribe to the exact event types needed.</figcaption>
 </figure>
 

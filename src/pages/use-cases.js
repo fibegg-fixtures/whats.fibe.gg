@@ -140,7 +140,7 @@ export default function UseCases() {
           title="Software, made to measure."
           subtitle="For every kind of builder."
           image="use-cases"
-          alt="The preview-app Spec with three services and the public and internal URLs they receive"
+          alt="An example Spec and running Playground in Fibe"
         >
           <p className="fx-lede">
             Turn any Docker Compose file into live, isolated Playgrounds on your own servers—paired with AI coding

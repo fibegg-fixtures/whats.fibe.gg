@@ -12,7 +12,7 @@ Fibe Community is the free self-hosted edition for solo builders. It ships as on
 
 :::tip[Handbook]
 
-Prefer a printable walkthrough? Download the [Fibe Community handbook](pathname:///handbooks/fibe-community-handbook.pdf) (PDF, 19 pages, 2.3 MB): connect a Host, launch a Compose app, write templates, deploy from GitHub and start an Agent.
+Prefer a printable walkthrough? Download the [Fibe Community handbook](pathname:///handbooks/fibe-community-handbook.pdf) (PDF, 19 pages): connect a Host, launch a Compose app, write templates, deploy from GitHub and start an Agent.
 
 :::
 
@@ -42,8 +42,8 @@ A Fibe Template is a Compose file with Fibe service labels and launch variables.
 - [Recipes](/authoring/recipes/) and [Playbooks](/authoring/playbooks/): copyable shapes for common apps.
 
 <figure className="screenshot">
-  <img src="/img/screens/community/launch.jpg" alt="Launch Docker Compose form with Host, Source and a Compose file using fibe.gg labels" loading="lazy" />
-  <figcaption>Launch → Docker Compose: a Compose file with three fibe.gg labels becomes a running Playground.</figcaption>
+  <img src="/img/screens/community/launch.jpg" alt="Launch Docker Compose form with Host, Source and an example Compose file" loading="lazy" />
+  <figcaption>Launch → Docker Compose: choose a Host and supply a Compose file.</figcaption>
 </figure>
 
 ## Connect an AI assistant

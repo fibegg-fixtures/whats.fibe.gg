@@ -187,8 +187,8 @@ A typical iteration loop:
 ## Example: minimal nginx → Fibe
 
 <figure className="screenshot">
-  <img src="/img/screens/community/launch.jpg" alt="Launch Docker Compose form with Host, Source and a Compose file using fibe.gg labels" loading="lazy" />
-  <figcaption>Launch → Docker Compose: paste a Compose file with fibe.gg labels and pick a Host.</figcaption>
+  <img src="/img/screens/community/launch.jpg" alt="Launch Docker Compose form with Host, Source and an example Compose file" loading="lazy" />
+  <figcaption>Launch → Docker Compose: paste a Compose file and pick a Host.</figcaption>
 </figure>
 
 ```yaml

@@ -83,8 +83,8 @@ export default function Security() {
               <img
                 src="/img/screens/community/host-autoconnect.jpg"
                 alt="Automatic connection dialog with certificate email, domain and Host IPv4 address fields"
-                width="764"
-                height="856"
+                width="1440"
+                height="1000"
                 loading="lazy"
                 decoding="async"
               />
@@ -113,8 +113,8 @@ export default function Security() {
               <img
                 src="/img/screens/community/api-key.jpg"
                 alt="Create API Key dialog with label, expiry, and granular per-resource scopes including hosts:read, hosts:write, hosts:delete, and hosts:manage"
-                width="766"
-                height="815"
+                width="512"
+                height="968"
                 loading="lazy"
                 decoding="async"
               />
@@ -147,8 +147,8 @@ export default function Security() {
               <img
                 src="/img/screens/community/configure-agent.jpg"
                 alt="Configure Your AI Agent dialog showing Gemini, Antigravity, Claude, Codex, and OpenCode providers alongside a Fibe API key selector"
-                width="1074"
-                height="739"
+                width="1440"
+                height="1000"
                 loading="lazy"
                 decoding="async"
               />

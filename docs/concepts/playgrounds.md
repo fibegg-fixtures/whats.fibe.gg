@@ -58,8 +58,8 @@ If a Playground expires while it has uncommitted Git changes, Fibe keeps it runn
 - **Status timeline:** step-by-step progress from build to ready.
 
 <figure className="screenshot">
-  <img src="/img/screens/community/open-service.jpg" alt="Service URLs panel listing three running services with public and internal URLs" loading="lazy" />
-  <figcaption>Console → Service URLs: each exposed service gets its own subdomain.</figcaption>
+  <img src="/img/screens/community/open-service.jpg" alt="Playground configuration showing an example running web service" loading="lazy" />
+  <figcaption>Playground configuration shows the running service and its controls.</figcaption>
 </figure>
 
 ## Plain Docker Compose

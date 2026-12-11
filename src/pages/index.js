@@ -129,8 +129,8 @@ export default function Home() {
               <img
                 src="/img/screens/community/host-autoconnect.jpg"
                 alt="Automatic connection dialog with certificate email, domain and Host IPv4 address fields"
-                width="764"
-                height="856"
+                width="1440"
+                height="1000"
                 loading="lazy"
                 decoding="async"
               />
@@ -158,14 +158,14 @@ export default function Home() {
                 <source
                   media="(max-width: 640px)"
                   srcSet="/img/screens/community/spec-mobile.jpg"
-                  width="920"
-                  height="830"
+                  width="1440"
+                  height="1000"
                 />
                 <img
                   src="/img/screens/community/spec.jpg"
-                  alt="Spec editor showing three nginx services on a canvas with Compose, Registry, Files, Playgrounds and Diff tabs"
-                  width="1530"
-                  height="1008"
+                  alt="Spec editor showing an example web service and Compose, Registry, Files, Playgrounds and Diff controls"
+                  width="1440"
+                  height="1000"
                   loading="lazy"
                   decoding="async"
                 />
@@ -194,8 +194,8 @@ export default function Home() {
               <img
                 src="/img/screens/community/configure-agent.jpg"
                 alt="Configure Your AI Agent dialog with Gemini, Antigravity, Claude, Codex and OpenCode providers"
-                width="1074"
-                height="739"
+                width="1440"
+                height="1000"
                 loading="lazy"
                 decoding="async"
               />
@@ -223,8 +223,8 @@ export default function Home() {
               <img
                 src="/img/screens/community/api-key.jpg"
                 alt="Create API Key dialog with label, expiry and granular per-resource scopes"
-                width="766"
-                height="815"
+                width="512"
+                height="968"
                 loading="lazy"
                 decoding="async"
               />

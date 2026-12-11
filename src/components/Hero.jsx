@@ -18,9 +18,9 @@ export default function Hero() {
               src="/img/heroes/playgrounds-960.webp"
               srcSet="/img/heroes/playgrounds-960.webp 960w, /img/heroes/playgrounds-1600.webp 1600w"
               sizes="(max-width: 760px) 145vw, (max-width: 1700px) 70vw, 66rem"
-              width="1920"
-              height="730"
-              alt="Fibe’s Playgrounds list showing running and stopped applications on dev-host"
+              width="1440"
+              height="560"
+              alt="Fibe Community Playgrounds list showing a running example Playground"
               fetchPriority="high"
             />
           </div>

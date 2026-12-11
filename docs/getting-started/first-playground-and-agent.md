@@ -35,8 +35,8 @@ services:
 ```
 
 <figure className="screenshot">
-  <img src="/img/screens/community/launch.jpg" alt="Launch Docker Compose form showing Host selection, Source, and a Compose file with fibe.gg routing labels" loading="lazy" />
-  <figcaption>Launch → Docker Compose: three labels turn a plain Compose service into a routed Playground.</figcaption>
+  <img src="/img/screens/community/launch.jpg" alt="Launch Docker Compose form showing Host and Source selection and an example Compose file" loading="lazy" />
+  <figcaption>Launch → Docker Compose: select a Host and supply a Compose file.</figcaption>
 </figure>
 
 Click **Launch**. Fibe saves a [Spec](/concepts/specs/), deploys the [Playground](/concepts/playgrounds/) on the Host, configures Traefik HTTPS routing, and surfaces the live URL (`https://hello.<host-domain>`) alongside live container logs and a browser terminal.
